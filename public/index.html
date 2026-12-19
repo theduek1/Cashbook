@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gruppenkasse</title>
+<style>
+:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#5d6e64;--line:#d9e0da;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--field:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:20px 0 8px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.who{font-size:14px;color:var(--mute);text-align:right}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--mute)}
+.sum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--red);white-space:nowrap}
+.total{display:flex;justify-content:space-between;padding:10px 12px;font-weight:700}
+button.btn,dialog button{font:inherit;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:8px 12px;cursor:pointer}
+button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+button.danger{background:none;color:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%}
+select#clubsel{width:auto;max-width:100%;font-weight:600;margin:4px 0 2px;padding:5px 8px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);padding:18px}
+dialog::backdrop{background:#0008}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.err{color:var(--red);min-height:1.4em;font-size:14px}
+.login{max-width:380px;margin:10vh auto 0}
+.inline{display:flex;gap:6px}
+.form-inline{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:12px}
+.off{opacity:.5}
+.paid .sum{color:var(--accent);text-decoration:line-through}
+.badge{font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
+@media (max-width:480px){.form-inline{grid-template-columns:1fr 90px}.form-inline button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = (c) => new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'}).format(c / 100);
+const when = (iso) => new Date(iso).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'});
+const day = (iso) => new Date(iso).toLocaleDateString('de-DE');
+const toCents = (s) => { const n = Number(String(s).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
+
+/*API*/
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body || method !== 'GET' ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || 'Fehler'); e.status = r.status; throw e; }
+  return data;
+}
+/*END-API*/
+/*LOGOUT*/
+async function doLogout() { await api('POST', '/api/logout'); state.me = null; renderLogin(); }
+/*END-LOGOUT*/
+
+const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null };
+const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${path}`, body);
+const T = () => ({ term_item: 'Strafe', term_items: 'Strafen', term_period: 'Strafenjahr', ...(state.club || {}) });
+const nItems = (n) => `${n} ${n === 1 ? T().term_item : T().term_items}`;
+const curSeason = () => state.seasons.find(x => !x.closed_at);
+const myClub = () => state.me.clubs.find(c => c.id === state.clubId);
+const isAdmin = () => !!myClub().is_admin;
+
+async function boot() {
+  try { state.cfg = await api('GET', '/api/config'); } catch {}
+  document.title = state.cfg.appName;
+  const jp = new URLSearchParams(location.search).get('join');
+  if (jp) { LS.set('pendingJoin', jp); history.replaceState(null, '', location.pathname); }
+  try { state.me = await api('GET', '/api/me'); } catch { return renderLogin(); }
+  const pj = LS.get('pendingJoin');
+  if (pj) {
+    LS.del('pendingJoin');
+    try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast('Beigetreten: ' + r.club_name); }
+    catch (e) { toast(e.message); }
+  }
+  await enter();
+}
+
+async function enter() {
+  if (!state.me.clubs.length) return renderWelcome();
+  const saved = Number(LS.get('club'));
+  if (!state.me.clubs.some(c => c.id === state.clubId))
+    state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
+  LS.set('club', state.clubId);
+  state.tab = 'board'; state.seasonView = null;
+  try { await load(); } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); return; }
+  render();
+}
+
+async function load() {
+  const reqs = [capi('GET', ''), capi('GET', '/users'), capi('GET', '/penalty-types'), capi('GET', '/penalties'), capi('GET', '/seasons')];
+  if (isAdmin()) reqs.push(capi('GET', '/penalty-types?all=1'));
+  const [club, u, t, p, sn, a] = await Promise.all(reqs);
+  Object.assign(state, { club, users: u, types: t, penalties: p, seasons: sn, allTypes: a || [] });
+}
+
+async function act(fn) {
+  try {
+    await fn();
+    state.me = await api('GET', '/api/me');
+    if (!state.me.clubs.some(c => c.id === state.clubId)) return enter();
+    await load(); render();
+  } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); }
+}
+
+function renderLogin() {
+  $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
+    <p class="sub">Gib deine E-Mail-Adresse ein. Du bekommst einen Link zum Anmelden. Neue Adressen werden automatisch registriert.</p>
+    <form id="lf"><label for="em">E-Mail-Adresse</label><input id="em" type="email" required autocomplete="email">
+    <p class="err" id="le"></p><button class="btn">Login-Link senden</button></form></div>`;
+  $('#lf').onsubmit = async (e) => {
+    e.preventDefault();
+    const mail = $('#em').value;
+    try { await api('POST', '/api/login', { email: mail });
+      $('#app').innerHTML = `<div class="login"><h1>Mail unterwegs</h1><p>Wir haben einen Link an <b>${esc(mail)}</b> gesendet. Er ist 15 Minuten gültig.</p></div>`;
+    } catch (er) { $('#le').textContent = er.message; }
+  };
+}
+
+function renderWelcome() {
+  const has = state.me.clubs.length > 0;
+  $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
+    ${has ? '<p><button class="ghost" id="wb">Zurück</button></p>' : `<p class="sub">Hallo ${esc(state.me.name)}. Lege einen Verein an oder tritt mit einem Einladungscode bei.</p>`}
+    <h2>Verein anlegen</h2>
+    <form id="cf"><label for="cvn">Name des Vereins</label><input id="cvn" required maxlength="60" placeholder="z. B. Stammtisch Freitag">
+      <label for="cvp">Vorlage</label><select id="cvp"><option value="strafe">Strafenkasse (Strafen, Katalog mit Beispielen)</option><option value="kaffee">Kaffeekasse (Getränke, Katalog mit Kaffeesorten)</option></select>
+      <p class="sub">Begriffe und Katalog lassen sich danach jederzeit ändern.</p><button class="btn">Verein anlegen</button></form>
+    <h2>Einem Verein beitreten</h2>
+    <form id="jf"><label for="jc">Einladungscode oder Link</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">Beitreten</button></form>
+    <p><button class="ghost" id="lo">Abmelden</button></p></div>`;
+  if (has) $('#wb').onclick = () => enter();
+  $('#lo').onclick = doLogout;
+  $('#cf').onsubmit = async (e) => { e.preventDefault();
+    try { const r = await api('POST', '/api/clubs', { name: $('#cvn').value, preset: $('#cvp').value }); state.me = await api('GET', '/api/me'); state.clubId = r.id; await enter(); }
+    catch (er) { toast(er.message); } };
+  $('#jf').onsubmit = async (e) => { e.preventDefault();
+    const code = $('#jc').value.trim().split('join=').pop().trim();
+    try { const r = await api('POST', '/api/join', { code }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast('Beigetreten: ' + r.club_name); await enter(); }
+    catch (er) { toast(er.message); } };
+}
+
+function render() {
+  const { me } = state, admin = isAdmin(), cur = curSeason();
+  const tabs = [['board','Rangliste'],['log', T().term_items],['archive','Archiv'],...(admin ? [['catalog','Katalog']] : []),['club','Verein']];
+  if (!tabs.some(t => t[0] === state.tab)) state.tab = 'board';
+  $('#app').innerHTML = `
+    <header><div><h1>${esc(state.cfg.appName)}</h1>
+      <select id="clubsel" aria-label="Verein">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">+ Verein anlegen oder beitreten</option></select>
+      <div class="sub">${esc(cur.name)}, seit ${day(cur.started_at)}</div></div>
+      <div class="who">${esc(me.name)}${admin ? '<span class="badge">Admin</span>' : ''}<br>
+      <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">Name ändern</button>
+      <button class="ghost" style="padding:2px 8px;font-size:13px" id="logout">Abmelden</button></div></header>
+    <nav role="tablist">${tabs.map(([k,l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${l}</button>`).join('')}</nav>
+    <section id="view"></section>`;
+  $('#clubsel').onchange = (e) => { if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
+  $('#logout').onclick = doLogout;
+  $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">Name ändern</h2><label for="nn">Anzeigename (in allen Vereinen)</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, 'Speichern',
+    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
+  ({ board: viewBoard, log: viewLog, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
+}
+
+function viewBoard() {
+  const sum = state.users.reduce((s, u) => s + u.total_cents, 0);
+  $('#view').innerHTML = state.users.map(u => `
+    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' (du)' : ''}</div>
+    <div class="sub">${nItems(u.count)}</div></div>
+    <div class="sum">${eur(u.total_cents)}</div>
+    <button class="btn" data-give="${u.id}" aria-label="${esc(T().term_item)} für ${esc(u.name)} eintragen">+ ${esc(T().term_item)}</button></div>`).join('')
+    + `<div class="total"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
+  document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
+}
+
+function giveDialog(receiverId) {
+  const u = state.users.find(x => x.id === receiverId), t = T();
+  if (!state.types.length) return toast('Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.');
+  openDialog(`<h2 style="margin-top:0">${esc(t.term_item)} für ${esc(u.name)}</h2>
+    <label for="gt">Auswahl</label><select id="gt">${state.types.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <label for="gq">Anzahl</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
+    <label for="gl">Ort (optional)</label><input id="gl" maxlength="100" placeholder="z. B. Vereinsheim">`, 'Eintragen',
+    () => act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
+}
+
+const penRow = (p, del) => `<div class="row"><div class="grow">
+  <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
+  <div class="sub">von ${esc(p.giver_name)} · ${when(p.created_at)}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
+  <div class="sum">${eur(p.amount_cents)}</div>
+  ${del ? `<button class="danger" data-del="${p.id}" aria-label="Eintrag löschen">Löschen</button>` : ''}</div>`;
+
+function viewLog() {
+  if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">Noch keine ${esc(T().term_items)} eingetragen. Auf der Rangliste kannst du den ersten Eintrag machen.</p>`; return; }
+  $('#view').innerHTML = state.penalties.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
+    openDialog('<h2 style="margin-top:0">Eintrag löschen?</h2><p class="sub">Der Eintrag wird entfernt und die Summe angepasst.</p>', 'Löschen',
+      () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+}
+
+function viewCatalog() {
+  $('#view').innerHTML = `
+    <form class="form-inline" id="nt"><input id="ntn" placeholder="Name, z. B. Kaffee" required maxlength="60">
+    <input id="nta" placeholder="Betrag in €" inputmode="decimal" required><button class="btn">Hinzufügen</button></form>
+    ${state.allTypes.map(t => `<div class="row ${t.active ? '' : 'off'}" data-id="${t.id}">
+      <div class="grow"><input class="en" value="${esc(t.name)}" maxlength="60" aria-label="Name"></div>
+      <input class="ea" style="width:90px" value="${(t.amount_cents / 100).toFixed(2).replace('.', ',')}" inputmode="decimal" aria-label="Betrag in Euro">
+      <button class="ghost" data-save>Speichern</button>
+      <button class="ghost" data-toggle>${t.active ? 'Ausblenden' : 'Einblenden'}</button></div>`).join('')}
+    <p class="sub">Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.</p>`;
+  $('#nt').onsubmit = (e) => { e.preventDefault(); const c = toCents($('#nta').value);
+    if (c === null) return toast('Bitte einen gültigen Betrag eingeben.');
+    act(() => capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c })); };
+  document.querySelectorAll('[data-id]').forEach(row => {
+    const id = row.dataset.id, t = state.allTypes.find(x => x.id == id);
+    const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast('Ungültiger Betrag.');
+      act(() => capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active })); };
+    $('[data-save]', row).onclick = () => save(!!t.active);
+    $('[data-toggle]', row).onclick = () => save(!t.active);
+  });
+}
+
+async function viewArchive() {
+  const v = $('#view'), t = T(), admin = isAdmin();
+  if (state.seasonView) {
+    v.innerHTML = '<p class="sub">Lädt …</p>';
+    let d;
+    try { d = await capi('GET', '/seasons/' + state.seasonView); }
+    catch (e) { state.seasonView = null; return viewArchive(); }
+    if (state.tab !== 'archive') return;
+    const s = d.season, total = d.users.reduce((a, u) => a + u.total_cents, 0);
+    const open = d.users.filter(u => !u.paid_at).reduce((a, u) => a + u.total_cents, 0);
+    v.innerHTML = `<button class="ghost" id="back">Zurück zum Archiv</button>
+      <h2>${esc(s.name)}</h2>
+      <div class="sub">Zeitraum: ${day(s.started_at)} bis ${s.closed_at ? day(s.closed_at) : 'heute (laufend)'}</div>
+      <h2>Abrechnung</h2>
+      ${d.users.length ? d.users.map(u => `<div class="row ${u.paid_at ? 'paid' : ''}"><div class="grow"><div class="name">${esc(u.name)}${u.paid_at ? `<span class="badge">bezahlt am ${day(u.paid_at)}</span>` : ''}</div>
+        <div class="sub">${nItems(u.count)}</div></div><div class="sum">${eur(u.total_cents)}</div>
+        ${admin ? `<button class="ghost" data-pay="${u.id}" data-to="${u.paid_at ? 0 : 1}">${u.paid_at ? 'Zurücksetzen' : 'Bezahlt'}</button>` : ''}</div>`).join('')
+        + `<div class="total"><span>Gesamt</span><span>${eur(total)}</span></div>
+           <div class="total" style="padding-top:0"><span>Noch offen</span><span>${eur(open)}</span></div>`
+        : `<p class="sub">In diesem Zeitraum gab es keine ${esc(t.term_items)}.</p>`}
+      ${d.penalties.length ? '<h2>Einzelne Einträge</h2>' + d.penalties.map(p => penRow(p, false)).join('') : ''}`;
+    $('#back').onclick = () => { state.seasonView = null; render(); };
+    document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () =>
+      act(() => capi('PUT', `/seasons/${s.id}/payments/${b.dataset.pay}`, { paid: b.dataset.to === '1' })));
+    return;
+  }
+  v.innerHTML = (admin ? `<div class="actions" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="settle">${esc(t.term_period)} abrechnen</button>`
+      + (state.seasons.some(x => x.closed_at) ? '<button class="ghost" id="undo">Letzte Abrechnung rückgängig</button>' : '') + '</div>' : '')
+    + state.seasons.map(s => `<div class="row"><div class="grow">
+      <div class="name">${esc(s.name)}${s.closed_at ? '' : '<span class="badge">laufend</span>'}</div>
+      <div class="sub">${day(s.started_at)} bis ${s.closed_at ? day(s.closed_at) : 'heute'} · ${nItems(s.count)}${s.closed_at && s.people ? ` · ${s.paid} von ${s.people} bezahlt` : ''}</div></div>
+      <div class="sum">${eur(s.total_cents)}</div><button class="ghost" data-season="${s.id}">Ansehen</button></div>`).join('');
+  document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { state.seasonView = Number(b.dataset.season); render(); });
+  if (admin) { $('#settle').onclick = settleDialog; if ($('#undo')) $('#undo').onclick = reopenDialog; }
+}
+
+function reopenDialog() {
+  const c = curSeason(), last = state.seasons.find(x => x.closed_at);
+  openDialog(`<h2 style="margin-top:0">Abrechnung rückgängig machen</h2>
+    <p class="sub">„${esc(last.name)}“ wird wieder der laufende Zeitraum, mit dem Namen vor der Abrechnung. Der aktuelle Zeitraum „${esc(c.name)}“ wird aufgelöst. Seine Einträge (${nItems(c.count)}, zusammen ${eur(c.total_cents)}) wandern in den wieder geöffneten Zeitraum. Bezahlt-Markierungen beider Zeiträume werden zurückgesetzt, weil sich die Beträge ändern.</p>`, 'Rückgängig machen',
+    () => act(async () => { await capi('POST', '/seasons/reopen', {}); state.seasonView = null; }));
+}
+
+function settleDialog() {
+  const c = curSeason(), y = (c.name.match(/\d{4}/) || [])[0], t = T();
+  const next = y ? c.name.replace(y, String(Number(y) + 1)) : '';
+  openDialog(`<h2 style="margin-top:0">${esc(t.term_period)} abrechnen</h2>
+    <p class="sub">„${esc(c.name)}“ wird mit allen Einträgen (${nItems(c.count)}, zusammen ${eur(c.total_cents)}) archiviert. Danach beginnt ein neuer Zeitraum mit leerer Rangliste. Im Archiv kannst du pro Person markieren, wer bezahlt hat. Die Abrechnung lässt sich über „Letzte Abrechnung rückgängig“ zurücknehmen.</p>
+    <label for="sc">Name des abgeschlossenen Zeitraums</label><input id="sc" maxlength="60" value="${esc(c.name)}">
+    <label for="sn">Name des neuen Zeitraums</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="z. B. ${esc(t.term_period)} ${new Date().getFullYear() + 1}">`, 'Jetzt abrechnen',
+    () => act(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
+}
+
+function viewClub() {
+  const admin = isAdmin(), c = state.club, me = state.me;
+  let h = `<h2 style="margin-top:0">${esc(c.name)}</h2>`;
+  if (admin) {
+    const link = `${location.origin}/?join=${c.invite_code}`;
+    h += `<label for="cn">Vereinsname</label><div class="inline"><input id="cn" maxlength="60" value="${esc(c.name)}"><button class="btn" id="cns">Speichern</button></div>
+      <h2>Begriffe</h2>
+      <p class="sub">So heißen die Einträge in diesem Verein, zum Beispiel Strafe, Kaffee oder Buchung.</p>
+      <div class="inline"><div style="flex:1"><label for="t1">Einzahl</label><input id="t1" maxlength="30" value="${esc(c.term_item)}"></div>
+        <div style="flex:1"><label for="t2">Mehrzahl</label><input id="t2" maxlength="30" value="${esc(c.term_items)}"></div></div>
+      <label for="t3">Zeitraum zwischen zwei Abrechnungen</label><div class="inline"><input id="t3" maxlength="30" value="${esc(c.term_period)}"><button class="btn" id="tsave">Speichern</button></div>
+      <label for="il">Einladungslink</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">Kopieren</button></div>
+      <p class="sub">Code: <b>${esc(c.invite_code)}</b>. Wer den Link öffnet oder den Code eingibt, wird Mitglied dieses Vereins.
+      <button class="ghost" id="regen" style="padding:2px 8px;font-size:13px">Neuen Code erzeugen</button></p>
+      <h2>Mitglieder</h2>` + state.users.map(u => `<div class="row"><div class="grow">
+        <div class="name">${esc(u.name)}${u.id === me.id ? ' (du)' : ''}${u.is_admin ? '<span class="badge">Admin</span>' : ''}</div><div class="sub">${esc(u.email)}</div></div>
+        <button class="ghost" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${u.is_admin ? 'Admin entziehen' : 'Zum Admin machen'}</button>
+        <button class="danger" data-rm="${u.id}">${u.id === me.id ? 'Verlassen' : 'Entfernen'}</button></div>`).join('');
+  } else {
+    h += `<p class="sub">${state.users.length} Mitglieder. Einladungen und Einstellungen verwalten die Administratoren.</p>
+      <button class="danger" data-rm="${me.id}">Verein verlassen</button>`;
+  }
+  $('#view').innerHTML = h;
+  if (admin) {
+    $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
+    $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
+    $('#cp').onclick = () => {
+      const l = $('#il').value;
+      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Link kopiert'), () => { $('#il').select(); toast('Bitte den markierten Link kopieren.'); });
+    };
+    $('#regen').onclick = () => openDialog('<h2 style="margin-top:0">Neuen Code erzeugen?</h2><p class="sub">Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben im Verein.</p>', 'Neuen Code erzeugen',
+      () => act(() => capi('POST', '/invite', {})));
+    document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
+  }
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
+    openDialog(self ? `<h2 style="margin-top:0">Verein verlassen?</h2><p class="sub">Du verlierst den Zugriff auf „${esc(c.name)}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.</p>`
+      : `<h2 style="margin-top:0">${esc(u.name)} entfernen?</h2><p class="sub">${esc(u.name)} verliert den Zugriff auf diesen Verein. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.</p>`,
+      self ? 'Verlassen' : 'Entfernen', () => act(() => capi('DELETE', '/users/' + u.id)));
+  });
+}
+
+function openDialog(html, okLabel, onOk) {
+  const f = $('#dlgForm');
+  f.innerHTML = html + `<div class="actions"><button type="button" class="ghost" id="dc">Abbrechen</button><button id="dok">${okLabel}</button></div>`;
+  $('#dc').onclick = () => $('#dlg').close();
+  f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
+  $('#dlg').showModal();
+}
+/*BOOT*/
+boot();
+</script>
+</body>
+</html>
