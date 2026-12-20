@@ -27,7 +27,7 @@ const MAIL_DAILY_LIMIT = Math.max(1, Number(process.env.MAIL_DAILY_LIMIT) || 150
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -234,6 +234,10 @@ addCol('memberships', 'display_name', 'TEXT');
 addCol('memberships', 'quick_type_id', 'INTEGER');
 // Standard-Art der Gruppe für den Ein-Tipp-Knopf (Admin legt sie im Katalog fest)
 addCol('clubs', 'default_type_id', 'INTEGER');
+// Angemeldete Geräte: Zeitpunkt der Anmeldung, letzte Nutzung und Gerätebeschreibung
+addCol('sessions', 'created_at', 'INTEGER');
+addCol('sessions', 'last_seen', 'INTEGER');
+addCol('sessions', 'device', 'TEXT');
 addCol('login_tokens', 'claim_code', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
@@ -528,16 +532,39 @@ app.post('/auth/verify', (req, res) => {
     db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(inviteClub.id, user.id, iso());
   const sid = rnd();
   const maxAge = 30 * 24 * 3600;
-  db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(sha(sid), user.id, now() + maxAge * 1000);
+  db.prepare('INSERT INTO sessions (id_hash, user_id, expires_at, created_at, last_seen, device) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(sha(sid), user.id, now() + maxAge * 1000, now(), now(), deviceOf(req));
   res.set('Set-Cookie', `sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${SECURE ? '; Secure' : ''}`);
   res.redirect(303, `/?lang=${langOf(req)}`);
 });
+
+// Kurze Gerätebeschreibung aus dem User-Agent, z. B. „Chrome · Android“ (es wird nur diese Beschreibung gespeichert)
+const deviceOf = (req) => {
+  const ua = String(req.headers['user-agent'] || '');
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [br, os].filter(Boolean).join(' · ') || null;
+};
+// Abgelaufene Anmeldungen und Anmeldelinks regelmäßig löschen
+const purgeExpired = () => {
+  db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now());
+  db.prepare('DELETE FROM login_tokens WHERE expires_at < ?').run(now());
+};
+purgeExpired();
+setInterval(purgeExpired, 60 * 60 * 1000).unref();
 
 function auth(req, res, next) {
   const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
   if (m) {
     const row = db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?').get(sha(m[1]), now());
-    if (row) { req.user = row; req.sid = m[1]; return next(); }
+    if (row) {
+      req.user = row; req.sid = m[1];
+      // letzte Nutzung höchstens alle 10 Minuten speichern
+      db.prepare('UPDATE sessions SET last_seen = ? WHERE id_hash = ? AND (last_seen IS NULL OR last_seen < ?)').run(now(), sha(m[1]), now() - 10 * 60 * 1000);
+      return next();
+    }
   }
   res.status(401).json({ error: M(req, 'e_unauth') });
 }
@@ -582,6 +609,32 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
   console.log(`[Konto] gelöscht: Nutzer ${uid}`);
   res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
   res.json({ ok: true });
+});
+
+// Angemeldete Geräte der eigenen Person; die ID ist ein Teil des gespeicherten Prüfwerts und taugt nicht zum Anmelden
+const sessId = (h) => h.slice(0, 16);
+app.get('/api/sessions', auth, (req, res) => {
+  const cur = sha(req.sid);
+  res.json(db.prepare('SELECT id_hash, created_at, last_seen, device FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY (id_hash = ?) DESC, COALESCE(last_seen, 0) DESC')
+    .all(req.user.id, now(), cur).map((s) => ({
+      id: sessId(s.id_hash), current: s.id_hash === cur, device: s.device,
+      created_at: s.created_at ? new Date(s.created_at).toISOString() : null, last_seen: s.last_seen ? new Date(s.last_seen).toISOString() : null,
+    })));
+});
+// Ein Gerät abmelden ({ id }) oder alle anderen ({ others: true })
+app.post('/api/sessions/revoke', auth, jsonOnly, (req, res) => {
+  const cur = sha(req.sid);
+  if (req.body.others === true) {
+    const r = db.prepare('DELETE FROM sessions WHERE user_id = ? AND id_hash != ?').run(req.user.id, cur);
+    return res.json({ ok: true, count: r.changes });
+  }
+  const id = String(req.body.id || '');
+  if (!/^[0-9a-f]{16}$/.test(id)) return res.status(400).json({ error: M(req, 'e_bad') });
+  const s = db.prepare('SELECT id_hash FROM sessions WHERE user_id = ? AND substr(id_hash, 1, 16) = ?').get(req.user.id, id);
+  if (!s) return res.status(404).json({ error: M(req, 'e_nf') });
+  db.prepare('DELETE FROM sessions WHERE id_hash = ?').run(s.id_hash);
+  if (s.id_hash === cur) res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ ok: true, count: 1 });
 });
 
 app.post('/api/logout', auth, jsonOnly, (req, res) => {
