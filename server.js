@@ -18,13 +18,31 @@ const isOperator = (email) => OPERATORS.includes(String(email).toLowerCase());
 const CLUB_CREATION = (process.env.CLUB_CREATION || (INVITE_ONLY ? 'operators' : 'everyone')).trim().toLowerCase();
 const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email);
 
-const db = new Database(process.env.DB_FILE || path.join(__dirname, 'data.sqlite'));
+const APP_VERSION = (process.env.APP_VERSION || 'dev').slice(0, 40);
+// Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
+const SCHEMA_VERSION = 1;
+
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
+const db = new Database(DB_FILE);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 const hasTable = (t) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
 const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
 const iso = () => new Date().toISOString();
+
+// Vor einer Strukturänderung: Sicherung neben der Datenbank (Ordner pre-update, die letzten 5 bleiben erhalten)
+if (hasTable('users') && db.pragma('user_version', { simple: true }) < SCHEMA_VERSION) {
+  try {
+    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
+    require('fs').mkdirSync(dir, { recursive: true });
+    const name = `vor-update-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`;
+    db.prepare('VACUUM INTO ?').run(path.join(dir, name));
+    const old = require('fs').readdirSync(dir).filter((f) => /^vor-update-.*\.sqlite$/.test(f)).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - 5))) require('fs').unlinkSync(path.join(dir, f));
+    console.log(`[Update] Sicherung vor der Datenbankumstellung: ${path.join(dir, name)}`);
+  } catch (e) { console.error('[Update] Sicherung vor der Umstellung fehlgeschlagen:', e.message); }
+}
 
 // Eine Datenbank aus der Ein-Verein-Version wird beim Start in einen ersten Verein überführt.
 const legacy = hasTable('users') && !hasTable('clubs');
@@ -152,6 +170,7 @@ if (!db.prepare('SELECT 1 FROM audit_log LIMIT 1').get()) {
            SELECT p.club_id, p.created_at, 'add', g.name, r.name, g.name, p.type_name, p.quantity, p.amount_cents, p.location
            FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id ORDER BY p.created_at, p.id`);
 }
+db.pragma(`user_version = ${SCHEMA_VERSION}`);
 const logEvent = (clubId, action, actorName, f = {}) =>
   db.prepare(`INSERT INTO audit_log (club_id, at, action, actor_name, receiver_name, giver_name, type_name, quantity, amount_cents, location, detail)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -209,7 +228,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY }));
+app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY, version: APP_VERSION }));
 
 // ---------- Anmeldung ----------
 const lastMail = new Map();
@@ -580,4 +599,4 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use((err, req, res, next) => res.status(err.status || 400).json({ error: 'Ungültige Anfrage.' }));
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
   console.warn('[Hinweis] INVITE_ONLY ist aktiv und ADMIN_EMAILS ist leer: Ohne Einladung kann sich niemand erstmals anmelden. Trage ADMIN_EMAILS=deine@adresse.de in die .env ein.');
-app.listen(PORT, () => console.log(`${APP_NAME} läuft auf ${BASE_URL}`));
+app.listen(PORT, () => console.log(`${APP_NAME} ${APP_VERSION} läuft auf ${BASE_URL}`));

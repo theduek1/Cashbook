@@ -13,9 +13,30 @@ docker compose up -d --build
 - **Lokal testen:** `BASE_URL=http://localhost:3010`, dann `docker compose --profile test up -d --build` und in `.env` `SMTP_HOST=mailpit`, `SMTP_PORT=1025` setzen. Login-Mails erscheinen auf http://localhost:8025. Ohne SMTP stehen die Links in `docker compose logs app`.
 - **Daten:** Die Datenbank liegt im Volume `data`, Sicherungen im Volume `backups` (täglich, die letzten 14). Sicherungen anzeigen: `docker compose run --rm --entrypoint ls backup /backups`.
 - **Wiederherstellen:** `docker compose stop app backup`, dann eine Sicherung als `/data/data.sqlite` zurückkopieren (z. B. `docker compose run --rm --entrypoint sh backup -c "cp /backups/DATEI.sqlite /data/data.sqlite && rm -f /data/data.sqlite-wal /data/data.sqlite-shm"`), danach `docker compose up -d`.
-- **Update:** neue Dateien einspielen, `docker compose up -d --build --remove-orphans`.
+- **Update:** siehe Abschnitt „Updates" unten.
 - **Mailversand schlägt fehl** und das Log zeigt `lookup … [::1]:53 … connection refused`: Der Container findet keinen DNS-Server (häufig auf NAS-Systemen). Die Compose-Datei setzt deshalb `DNS_SERVER` (Standard 9.9.9.9). Bei Bedarf in der `.env` ändern und `docker compose up -d --force-recreate` ausführen.
 - **Ohne eigenes HTTPS** läuft die Verbindung zwischen Proxy und App unverschlüsselt. Das ist im Heimnetz üblich. Wer Cloudflare nutzt, beachte, dass Cloudflare den Datenverkehr bei sich entschlüsselt.
+
+## Updates
+Ablauf: Änderungen landen auf GitHub (Zweig `main`). Dort baut eine Aktion (`.github/workflows/docker.yml`) automatisch das fertige Image und legt es in die GitHub Container Registry (`ghcr.io/theduek1/gruppenkasse`, Tags `latest` und eine Version wie `2026.12.20-ab12cd3`). Das NAS baut nichts selbst, es lädt nur das Image.
+
+**Einmalig einrichten**
+1. Nach dem ersten Lauf der Aktion (Reiter „Actions" im Repository) erscheint das Paket unter „Packages". Wenn das Repository privat ist, ist das Paket ebenfalls privat. Zwei Möglichkeiten:
+   - **Paket öffentlich stellen** (Paket öffnen, Package settings, Change visibility). Das Image enthält nur den Programmcode, keine Zugangsdaten oder Daten. Am einfachsten für NAS-Oberflächen.
+   - **Privat lassen** und das NAS anmelden: In GitHub ein Token (classic) mit dem Recht `read:packages` anlegen, dann `docker login ghcr.io -u <GitHub-Name>` mit dem Token als Passwort, oder in der Docker-Oberfläche des NAS unter „Registry" ghcr.io mit diesem Token eintragen.
+2. In der `.env` bleibt alles, wie es ist. Die `docker-compose.yml` nutzt automatisch das Image `ghcr.io/theduek1/gruppenkasse:latest` (änderbar mit `APP_IMAGE`).
+
+**Jedes Update**
+```
+docker compose pull
+docker compose up -d
+```
+Über eine NAS-Oberfläche: Projekt bearbeiten bzw. neu bereitstellen und dabei „neuestes Image laden" (Pull) wählen. Das Image muss nicht mehr von Hand gelöscht werden. Daten und Einstellungen bleiben erhalten (Volumes `data`, `backups`, Datei `.env`).
+
+- **Welche Version läuft?** Unten in der App steht „Version 2026.12.20-ab12cd3". Sie muss zur Version der letzten Aktion auf GitHub passen. Steht dort „dev", wurde selbst gebaut.
+- **Automatische Sicherung vor Umstellungen:** Ändert sich die Datenbankstruktur, legt die App beim Start vor der Umstellung eine Kopie im Volume `data` unter `pre-update/` an (die letzten 5). Zusätzlich läuft weiterhin die tägliche Sicherung.
+- **Zurück zur vorigen Version:** In der `.env` `APP_IMAGE=ghcr.io/theduek1/gruppenkasse:<frühere Version>` eintragen, `docker compose up -d`. Bei einer Strukturänderung zusätzlich die Datenbank aus `pre-update/` bzw. `backups` zurückspielen.
+- **Ohne Registry selbst bauen:** `docker compose build && docker compose up -d`. Dann zeigt die App die Version „dev".
 
 ## Start ohne Docker
 ```

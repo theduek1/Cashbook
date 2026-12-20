@@ -183,7 +183,8 @@ function render() {
       <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">Name ändern</button>
       <button class="ghost" style="padding:2px 8px;font-size:13px" id="logout">Abmelden</button></div></header>
     <nav role="tablist">${tabs.map(([k,l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${l}</button>`).join('')}</nav>
-    <section id="view"></section>`;
+    <section id="view"></section>
+    <p class="sub" style="text-align:center;margin-top:24px">Version ${esc(state.cfg.version || '')}</p>`;
   $('#clubsel').onchange = (e) => { if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
