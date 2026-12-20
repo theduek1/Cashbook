@@ -18,13 +18,13 @@ docker compose up -d --build
 - **Ohne eigenes HTTPS** läuft die Verbindung zwischen Proxy und App unverschlüsselt. Das ist im Heimnetz üblich. Wer Cloudflare nutzt, beachte, dass Cloudflare den Datenverkehr bei sich entschlüsselt.
 
 ## Updates
-Ablauf: Änderungen landen auf GitHub (Zweig `main`). Dort baut eine Aktion (`.github/workflows/docker.yml`) automatisch das fertige Image und legt es in die GitHub Container Registry (`ghcr.io/theduek1/gruppenkasse`, Tags `latest` und eine Version wie `2026.12.20-ab12cd3`). Das NAS baut nichts selbst, es lädt nur das Image.
+Ablauf: Änderungen landen auf GitHub (Zweig `main`). Dort baut eine Aktion (`.github/workflows/docker.yml`) automatisch das fertige Image und legt es in die GitHub Container Registry (`ghcr.io/theduek1/cashbook`, Tags `latest` und eine Version wie `2026.12.20-ab12cd3`). Das NAS baut nichts selbst, es lädt nur das Image.
 
 **Einmalig einrichten**
 1. Nach dem ersten Lauf der Aktion (Reiter „Actions" im Repository) erscheint das Paket unter „Packages". Wenn das Repository privat ist, ist das Paket ebenfalls privat. Zwei Möglichkeiten:
    - **Paket öffentlich stellen** (Paket öffnen, Package settings, Change visibility). Das Image enthält nur den Programmcode, keine Zugangsdaten oder Daten. Am einfachsten für NAS-Oberflächen.
    - **Privat lassen** und das NAS anmelden: In GitHub ein Token (classic) mit dem Recht `read:packages` anlegen, dann `docker login ghcr.io -u <GitHub-Name>` mit dem Token als Passwort, oder in der Docker-Oberfläche des NAS unter „Registry" ghcr.io mit diesem Token eintragen.
-2. In der `.env` bleibt alles, wie es ist. Die `docker-compose.yml` nutzt automatisch das Image `ghcr.io/theduek1/gruppenkasse:latest` (änderbar mit `APP_IMAGE`).
+2. In der `.env` bleibt alles, wie es ist. Die `docker-compose.yml` nutzt automatisch das Image `ghcr.io/theduek1/cashbook:latest` (änderbar mit `APP_IMAGE`).
 
 **Jedes Update**
 ```
@@ -35,7 +35,7 @@ docker compose up -d
 
 - **Welche Version läuft?** Unten in der App steht „Version 2026.12.20-ab12cd3". Sie muss zur Version der letzten Aktion auf GitHub passen. Steht dort „dev", wurde selbst gebaut.
 - **Automatische Sicherung vor Umstellungen:** Ändert sich die Datenbankstruktur, legt die App beim Start vor der Umstellung eine Kopie im Volume `data` unter `pre-update/` an (die letzten 5). Zusätzlich läuft weiterhin die tägliche Sicherung.
-- **Zurück zur vorigen Version:** In der `.env` `APP_IMAGE=ghcr.io/theduek1/gruppenkasse:<frühere Version>` eintragen, `docker compose up -d`. Bei einer Strukturänderung zusätzlich die Datenbank aus `pre-update/` bzw. `backups` zurückspielen.
+- **Zurück zur vorigen Version:** In der `.env` `APP_IMAGE=ghcr.io/theduek1/cashbook:<frühere Version>` eintragen, `docker compose up -d`. Bei einer Strukturänderung zusätzlich die Datenbank aus `pre-update/` bzw. `backups` zurückspielen.
 - **Ohne Registry selbst bauen:** `docker compose build && docker compose up -d`. Dann zeigt die App die Version „dev".
 
 ## Start ohne Docker

@@ -3,7 +3,7 @@ services:
     # Fertiges Image aus der GitHub Container Registry (wird bei jeder Änderung automatisch gebaut).
     # Update: docker compose pull && docker compose up -d
     # Ohne Registry selbst bauen: docker compose build && docker compose up -d
-    image: ${APP_IMAGE:-ghcr.io/theduek1/gruppenkasse:latest}
+    image: ${APP_IMAGE:-ghcr.io/theduek1/cashbook:latest}
     build: .
     restart: unless-stopped
     init: true
@@ -22,7 +22,7 @@ services:
 
   # Tägliche Sicherung der SQLite-Datenbank nach /backups (die letzten 14 werden behalten)
   backup:
-    image: ${APP_IMAGE:-ghcr.io/theduek1/gruppenkasse:latest}
+    image: ${APP_IMAGE:-ghcr.io/theduek1/cashbook:latest}
     restart: unless-stopped
     init: true
     command: ["node", "backup.js"]
