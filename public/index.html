@@ -30,6 +30,8 @@ button.ghost{background:none;color:var(--ink);border-color:var(--line)}
 button.danger{background:none;color:var(--red);border-color:var(--red)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%}
+.langsel{width:auto;padding:2px 6px;font-size:13px;margin-top:4px}
+.langrow{text-align:right;margin-bottom:8px}
 select#clubsel{width:auto;max-width:100%;font-weight:600;margin:4px 0 2px;padding:5px 8px}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);padding:18px}
@@ -54,22 +56,160 @@ dialog::backdrop{background:#0008}
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = (c) => new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'}).format(c / 100);
-const when = (iso) => new Date(iso).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'});
-const day = (iso) => new Date(iso).toLocaleDateString('de-DE');
-const toCents = (s) => { const n = Number(String(s).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
 const LS = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
+
+/*I18N*/
+const I18N = {
+de: {
+  lang_label: 'Sprache', loading: 'Lädt …', you: '(du)', cancel: 'Abbrechen', save: 'Speichern', delete: 'Löschen', back: 'Zurück', total: 'Gesamt', admin: 'Admin', error: 'Fehler',
+  login_invited: 'Du wurdest eingeladen. Gib deine E-Mail-Adresse ein, du bekommst einen Link zum Anmelden.',
+  login_only: 'Die Anmeldung ist nur mit Einladung möglich. Wenn du schon registriert bist, gib deine E-Mail-Adresse ein und du bekommst einen Link zum Anmelden.',
+  login_open: 'Gib deine E-Mail-Adresse ein. Du bekommst einen Link zum Anmelden. Neue Adressen werden automatisch registriert.',
+  invite_first: 'Einladungscode oder Link (nur beim ersten Mal)', invite_opt: 'Einladungscode oder Link (optional)', email: 'E-Mail-Adresse', send_link: 'Login-Link senden',
+  mail_sent_title: 'Mail unterwegs', mail_sent_text: 'Wir haben einen Link an {mail} gesendet. Er ist 15 Minuten gültig.',
+  hello: 'Hallo {name}.', welcome_can: 'Lege eine Gruppe an oder tritt mit einem Einladungscode bei.', welcome_cannot: 'Tritt mit einem Einladungscode bei. Den bekommst du von einem Admin deiner Gruppe.',
+  create_group: 'Gruppe anlegen', group_name_label: 'Name der Gruppe', group_name_ph: 'z. B. Stammtisch Freitag', template: 'Vorlage',
+  tpl_strafe: 'Strafenkasse (Strafen, Katalog mit Beispielen)', tpl_kaffee: 'Kaffeekasse (Getränke, Katalog mit Kaffeesorten)', terms_hint: 'Begriffe und Katalog lassen sich danach jederzeit ändern.',
+  join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
+  tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
+  sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
+  give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
+  give_title: '{item} für {name}', choice: 'Auswahl', quantity: 'Anzahl', place_opt: 'Ort (optional)', place_ph: 'z. B. Küche', enter: 'Eintragen',
+  by_line: 'von {name} · {when}', del_aria: 'Eintrag löschen', none_yet: 'Noch keine {items} eingetragen. Auf der Rangliste kannst du den ersten Eintrag machen.',
+  del_title: 'Eintrag löschen?', del_text: 'Der Eintrag wird entfernt und die Summe angepasst.',
+  audit_empty: 'Noch keine Einträge im Protokoll.', audit_self: '{a} hat sich selbst eingetragen: {what}', audit_add: '{a} hat {r} eingetragen: {what}',
+  audit_del: '{a} hat einen Eintrag gelöscht: {r}, {what}, eingetragen von {g}', audit_close: '{a} hat abgerechnet{detail}', audit_reopen: '{a} hat die Abrechnung rückgängig gemacht{detail}',
+  audit_note: 'Zeigt die letzten 500 Vorgänge, auch gelöschte Einträge. Das Protokoll ist für alle Mitglieder sichtbar.',
+  cat_name_ph: 'Name, z. B. Kaffee', cat_amount_ph: 'Betrag in €', add: 'Hinzufügen', name_aria: 'Name', amount_aria: 'Betrag in Euro', hide: 'Ausblenden', show: 'Einblenden',
+  cat_note: 'Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.', bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
+  back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Bezahlt', reset: 'Zurücksetzen',
+  still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
+  running: 'laufend', to_today: 'heute', paid_of: '{p} von {n} bezahlt', view: 'Ansehen',
+  reopen_title: 'Abrechnung rückgängig machen', reopen_text: '„{last}“ wird wieder der laufende Zeitraum, mit dem Namen vor der Abrechnung. Der aktuelle Zeitraum „{cur}“ wird aufgelöst. Seine Einträge ({n}, zusammen {sum}) wandern in den wieder geöffneten Zeitraum. Bezahlt-Markierungen beider Zeiträume werden zurückgesetzt, weil sich die Beträge ändern.', reopen_ok: 'Rückgängig machen',
+  settle_title: '{period} abrechnen', settle_text: '„{cur}“ wird mit allen Einträgen ({n}, zusammen {sum}) archiviert. Danach beginnt ein neuer Zeitraum mit leerer Rangliste. Im Archiv kannst du pro Person markieren, wer bezahlt hat. Die Abrechnung lässt sich über „Letzte Abrechnung rückgängig“ zurücknehmen.',
+  settle_closed_name: 'Name des abgeschlossenen Zeitraums', settle_new_name: 'Name des neuen Zeitraums', settle_ph: 'z. B. {period} {year}', settle_ok: 'Jetzt abrechnen',
+  group_name: 'Gruppenname', terms: 'Begriffe', terms_text: 'So heißen die Einträge in dieser Gruppe, zum Beispiel Strafe, Kaffee oder Buchung.', singular: 'Einzahl', plural: 'Mehrzahl', period_label: 'Zeitraum zwischen zwei Abrechnungen',
+  self_only_label: 'Jede Person trägt nur ihre eigenen {items} ein', self_only_hint: 'Empfohlen für Kaffeekassen: Niemand kann dann Einträge für andere anlegen. Administratoren können Einträge weiterhin löschen.',
+  invite_link: 'Einladungslink', copy: 'Kopieren', code_text: 'Code: {code}. Wer den Link öffnet oder den Code eingibt, wird Mitglied dieser Gruppe.', regen: 'Neuen Code erzeugen', members: 'Mitglieder',
+  revoke_admin: 'Admin entziehen', make_admin: 'Zum Admin machen', leave: 'Verlassen', remove: 'Entfernen', members_one: '{n} Mitglied. Einladungen und Einstellungen verwalten die Administratoren.', members_n: '{n} Mitglieder. Einladungen und Einstellungen verwalten die Administratoren.',
+  leave_group: 'Gruppe verlassen', copied: 'Link kopiert', copy_manual: 'Bitte den markierten Link kopieren.', regen_title: 'Neuen Code erzeugen?', regen_text: 'Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben in der Gruppe.',
+  leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
+  remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
+},
+en: {
+  lang_label: 'Language', loading: 'Loading …', you: '(you)', cancel: 'Cancel', save: 'Save', delete: 'Delete', back: 'Back', total: 'Total', admin: 'Admin', error: 'Error',
+  login_invited: 'You have been invited. Enter your email address and you will get a link to sign in.',
+  login_only: 'Sign-in is by invitation only. If you are already registered, enter your email address and you will get a link to sign in.',
+  login_open: 'Enter your email address. You will get a link to sign in. New addresses are registered automatically.',
+  invite_first: 'Invitation code or link (first time only)', invite_opt: 'Invitation code or link (optional)', email: 'Email address', send_link: 'Send sign-in link',
+  mail_sent_title: 'Email on its way', mail_sent_text: 'We have sent a link to {mail}. It is valid for 15 minutes.',
+  hello: 'Hello {name}.', welcome_can: 'Create a group or join one with an invitation code.', welcome_cannot: 'Join with an invitation code. You get it from an admin of your group.',
+  create_group: 'Create group', group_name_label: 'Group name', group_name_ph: 'e.g. Friday regulars', template: 'Template',
+  tpl_strafe: 'Fine box (fines, catalog with examples)', tpl_kaffee: 'Coffee fund (drinks, catalog with coffee types)', terms_hint: 'Terms and catalog can be changed at any time afterwards.',
+  join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
+  tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
+  sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
+  give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
+  give_title: '{item} for {name}', choice: 'Choice', quantity: 'Quantity', place_opt: 'Place (optional)', place_ph: 'e.g. Kitchen', enter: 'Add',
+  by_line: 'by {name} · {when}', del_aria: 'Delete entry', none_yet: 'No {items} entered yet. You can add the first entry on the ranking.',
+  del_title: 'Delete entry?', del_text: 'The entry will be removed and the total adjusted.',
+  audit_empty: 'The log is still empty.', audit_self: '{a} entered for themselves: {what}', audit_add: '{a} entered for {r}: {what}',
+  audit_del: '{a} deleted an entry: {r}, {what}, entered by {g}', audit_close: '{a} settled up{detail}', audit_reopen: '{a} undid the settlement{detail}',
+  audit_note: 'Shows the last 500 actions, including deleted entries. The log is visible to all members.',
+  cat_name_ph: 'Name, e.g. Coffee', cat_amount_ph: 'Amount in €', add: 'Add', name_aria: 'Name', amount_aria: 'Amount in euros', hide: 'Hide', show: 'Show',
+  cat_note: 'Hidden entries can no longer be chosen. Entries already booked keep their original name and amount.', bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
+  back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Paid', reset: 'Reset',
+  still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
+  running: 'running', to_today: 'today', paid_of: '{p} of {n} paid', view: 'View',
+  reopen_title: 'Undo settlement', reopen_text: '“{last}” becomes the running period again, with its name from before the settlement. The current period “{cur}” is dissolved. Its entries ({n}, total {sum}) move into the reopened period. Paid markers of both periods are reset because the amounts change.', reopen_ok: 'Undo',
+  settle_title: 'Settle {period}', settle_text: '“{cur}” will be archived with all entries ({n}, total {sum}). A new period with an empty ranking starts afterwards. In the archive you can mark per person who has paid. The settlement can be undone with “Undo last settlement”.',
+  settle_closed_name: 'Name of the closed period', settle_new_name: 'Name of the new period', settle_ph: 'e.g. {period} {year}', settle_ok: 'Settle now',
+  group_name: 'Group name', terms: 'Terms', terms_text: 'This is what entries are called in this group, for example fine, coffee or booking.', singular: 'Singular', plural: 'Plural', period_label: 'Period between two settlements',
+  self_only_label: 'Everyone enters only their own {items}', self_only_hint: 'Recommended for coffee funds: nobody can then create entries for others. Administrators can still delete entries.',
+  invite_link: 'Invitation link', copy: 'Copy', code_text: 'Code: {code}. Whoever opens the link or enters the code becomes a member of this group.', regen: 'Generate new code', members: 'Members',
+  revoke_admin: 'Remove admin', make_admin: 'Make admin', leave: 'Leave', remove: 'Remove', members_one: '{n} member. Administrators manage invitations and settings.', members_n: '{n} members. Administrators manage invitations and settings.',
+  leave_group: 'Leave group', copied: 'Link copied', copy_manual: 'Please copy the selected link.', regen_title: 'Generate new code?', regen_text: 'The current link and code will stop working. Existing members stay in the group.',
+  leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
+  remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
+},
+it: {
+  lang_label: 'Lingua', loading: 'Caricamento …', you: '(tu)', cancel: 'Annulla', save: 'Salva', delete: 'Elimina', back: 'Indietro', total: 'Totale', admin: 'Admin', error: 'Errore',
+  login_invited: 'Sei stato invitato. Inserisci il tuo indirizzo e-mail e riceverai un link per accedere.',
+  login_only: 'L’accesso è possibile solo su invito. Se sei già registrato, inserisci il tuo indirizzo e-mail e riceverai un link per accedere.',
+  login_open: 'Inserisci il tuo indirizzo e-mail. Riceverai un link per accedere. I nuovi indirizzi vengono registrati automaticamente.',
+  invite_first: 'Codice o link d’invito (solo la prima volta)', invite_opt: 'Codice o link d’invito (facoltativo)', email: 'Indirizzo e-mail', send_link: 'Invia link di accesso',
+  mail_sent_title: 'E-mail in arrivo', mail_sent_text: 'Abbiamo inviato un link a {mail}. È valido per 15 minuti.',
+  hello: 'Ciao {name}.', welcome_can: 'Crea un gruppo o unisciti con un codice d’invito.', welcome_cannot: 'Unisciti con un codice d’invito. Lo ricevi da un amministratore del tuo gruppo.',
+  create_group: 'Crea gruppo', group_name_label: 'Nome del gruppo', group_name_ph: 'es. Tavolo del venerdì', template: 'Modello',
+  tpl_strafe: 'Cassa multe (multe, catalogo con esempi)', tpl_kaffee: 'Cassa del caffè (bevande, catalogo con tipi di caffè)', terms_hint: 'Termini e catalogo si possono modificare in qualsiasi momento.',
+  join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
+  tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
+  sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
+  give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
+  give_title: '{item} per {name}', choice: 'Scelta', quantity: 'Quantità', place_opt: 'Luogo (facoltativo)', place_ph: 'es. Cucina', enter: 'Registra',
+  by_line: 'da {name} · {when}', del_aria: 'Elimina voce', none_yet: 'Ancora nessun {items} registrato. Puoi inserire la prima voce dalla classifica.',
+  del_title: 'Eliminare la voce?', del_text: 'La voce verrà rimossa e il totale aggiornato.',
+  audit_empty: 'Il registro è ancora vuoto.', audit_self: '{a} ha registrato per sé: {what}', audit_add: '{a} ha registrato per {r}: {what}',
+  audit_del: '{a} ha eliminato una voce: {r}, {what}, registrata da {g}', audit_close: '{a} ha chiuso il conteggio{detail}', audit_reopen: '{a} ha annullato il conteggio{detail}',
+  audit_note: 'Mostra le ultime 500 operazioni, comprese le voci eliminate. Il registro è visibile a tutti i membri.',
+  cat_name_ph: 'Nome, es. Caffè', cat_amount_ph: 'Importo in €', add: 'Aggiungi', name_aria: 'Nome', amount_aria: 'Importo in euro', hide: 'Nascondi', show: 'Mostra',
+  cat_note: 'Le voci nascoste non possono più essere scelte. Le voci già registrate mantengono nome e importo originali.', bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
+  back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Pagato', reset: 'Reimposta',
+  still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
+  running: 'in corso', to_today: 'oggi', paid_of: '{p} su {n} pagati', view: 'Apri',
+  reopen_title: 'Annulla conteggio', reopen_text: '«{last}» torna a essere il periodo in corso, con il nome precedente al conteggio. Il periodo attuale «{cur}» viene sciolto. Le sue voci ({n}, in totale {sum}) passano al periodo riaperto. I segni di pagamento di entrambi i periodi vengono azzerati perché gli importi cambiano.', reopen_ok: 'Annulla conteggio',
+  settle_title: 'Chiudi {period}', settle_text: '«{cur}» verrà archiviato con tutte le voci ({n}, in totale {sum}). Poi inizia un nuovo periodo con una classifica vuota. Nell’archivio puoi segnare per ogni persona chi ha pagato. Il conteggio si può annullare con «Annulla ultimo conteggio».',
+  settle_closed_name: 'Nome del periodo concluso', settle_new_name: 'Nome del nuovo periodo', settle_ph: 'es. {period} {year}', settle_ok: 'Chiudi ora',
+  group_name: 'Nome del gruppo', terms: 'Termini', terms_text: 'Così si chiamano le voci in questo gruppo, ad esempio multa, caffè o registrazione.', singular: 'Singolare', plural: 'Plurale', period_label: 'Periodo tra due conteggi',
+  self_only_label: 'Ognuno registra solo i propri {items}', self_only_hint: 'Consigliato per le casse del caffè: nessuno può registrare voci per altri. Gli amministratori possono comunque eliminare le voci.',
+  invite_link: 'Link d’invito', copy: 'Copia', code_text: 'Codice: {code}. Chi apre il link o inserisce il codice diventa membro di questo gruppo.', regen: 'Genera nuovo codice', members: 'Membri',
+  revoke_admin: 'Rimuovi admin', make_admin: 'Rendi admin', leave: 'Esci', remove: 'Rimuovi', members_one: '{n} membro. Inviti e impostazioni sono gestiti dagli amministratori.', members_n: '{n} membri. Inviti e impostazioni sono gestiti dagli amministratori.',
+  leave_group: 'Esci dal gruppo', copied: 'Link copiato', copy_manual: 'Copia il link selezionato.', regen_title: 'Generare un nuovo codice?', regen_text: 'Il link e il codice attuali non funzioneranno più. I membri esistenti restano nel gruppo.',
+  leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
+  remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
+},
+};
+
+/*END-I18N*/
+const LANGS = { de: 'Deutsch', en: 'English', it: 'Italiano' };
+const LOCALES = { de: 'de-DE', en: 'en-GB', it: 'it-IT' };
+const pickLang = () => {
+  const saved = LS.get('lang');
+  if (saved in LANGS) return saved;
+  const nav = String(navigator.language || '').slice(0, 2).toLowerCase();
+  return nav in LANGS ? nav : 'de';
+};
+let LANG = pickLang();
+document.documentElement.lang = LANG;
+// {platzhalter} werden eingesetzt; in HTML-Texten müssen Werte vorher mit esc() behandelt werden
+const t = (k, p = {}) => String((I18N[LANG] || I18N.de)[k] ?? I18N.de[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (p[n] ?? m));
+const eur = (c) => new Intl.NumberFormat(LOCALES[LANG], {style:'currency', currency:'EUR'}).format(c / 100);
+const when = (iso) => new Date(iso).toLocaleString(LOCALES[LANG], {dateStyle:'medium', timeStyle:'short'});
+const day = (iso) => new Date(iso).toLocaleDateString(LOCALES[LANG]);
+const toCents = (s) => { const n = Number(String(s).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
+const money = (c) => (c / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ',');
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
+const langSelect = () => `<select id="lang" class="langsel" aria-label="${esc(t('lang_label'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+function bindLang() {
+  const sel = $('#lang'); if (!sel) return;
+  sel.onchange = () => {
+    LANG = sel.value; LS.set('lang', LANG); document.documentElement.lang = LANG;
+    const typed = $('#em') ? $('#em').value : '';
+    if (!state.me) { renderLogin(); if (typed) $('#em').value = typed; }
+    else if (state.screen === 'welcome') renderWelcome();
+    else render();
+  };
+}
 
 /*API*/
 async function api(method, url, body) {
-  const r = await fetch(url, { method, headers: body || method !== 'GET' ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
+  const r = await fetch(url, { method, headers: { 'X-Lang': LANG, ...(body || method !== 'GET' ? {'Content-Type':'application/json'} : {}) }, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(data.error || 'Fehler'); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(data.error || t('error')); e.status = r.status; throw e; }
   return data;
 }
 /*END-API*/
@@ -77,7 +217,7 @@ async function api(method, url, body) {
 async function doLogout() { await api('POST', '/api/logout'); state.me = null; renderLogin(); }
 /*END-LOGOUT*/
 
-const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null };
+const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login' };
 const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${path}`, body);
 const T = () => ({ term_item: 'Strafe', term_items: 'Strafen', term_period: 'Strafenjahr', ...(state.club || {}) });
 const nItems = (n) => `${n} ${n === 1 ? T().term_item : T().term_items}`;
@@ -88,13 +228,16 @@ const isAdmin = () => !!myClub().is_admin;
 async function boot() {
   try { state.cfg = await api('GET', '/api/config'); } catch {}
   document.title = state.cfg.appName;
-  const jp = new URLSearchParams(location.search).get('join');
-  if (jp) { LS.set('pendingJoin', jp); history.replaceState(null, '', location.pathname); }
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('lang') in LANGS) { LANG = qp.get('lang'); LS.set('lang', LANG); document.documentElement.lang = LANG; }
+  const jp = qp.get('join');
+  if (jp) LS.set('pendingJoin', jp);
+  if (jp || qp.has('lang')) history.replaceState(null, '', location.pathname);
   try { state.me = await api('GET', '/api/me'); } catch { return renderLogin(); }
   const pj = LS.get('pendingJoin');
   if (pj) {
     LS.del('pendingJoin');
-    try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast('Beigetreten: ' + r.club_name); }
+    try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); }
     catch (e) { toast(e.message); }
   }
   await enter();
@@ -114,8 +257,8 @@ async function enter() {
 async function load() {
   const reqs = [capi('GET', ''), capi('GET', '/users'), capi('GET', '/penalty-types'), capi('GET', '/penalties'), capi('GET', '/seasons')];
   if (isAdmin()) reqs.push(capi('GET', '/penalty-types?all=1'));
-  const [club, u, t, p, sn, a] = await Promise.all(reqs);
-  Object.assign(state, { club, users: u, types: t, penalties: p, seasons: sn, allTypes: a || [] });
+  const [club, u, ty, p, sn, a] = await Promise.all(reqs);
+  Object.assign(state, { club, users: u, types: ty, penalties: p, seasons: sn, allTypes: a || [] });
 }
 
 async function act(fn) {
@@ -128,38 +271,40 @@ async function act(fn) {
 }
 
 function renderLogin() {
+  state.screen = 'login';
   const pending = LS.get('pendingJoin') || '';
   const only = state.cfg.inviteOnly !== false;
-  const intro = pending ? 'Du wurdest eingeladen. Gib deine E-Mail-Adresse ein, du bekommst einen Link zum Anmelden.'
-    : only ? 'Die Anmeldung ist nur mit Einladung möglich. Wenn du schon registriert bist, gib deine E-Mail-Adresse ein und du bekommst einen Link zum Anmelden.'
-    : 'Gib deine E-Mail-Adresse ein. Du bekommst einen Link zum Anmelden. Neue Adressen werden automatisch registriert.';
-  const codeField = pending ? '' : `<label for="ic">Einladungscode oder Link ${only ? '(nur beim ersten Mal)' : '(optional)'}</label><input id="ic" maxlength="200" autocomplete="off">`;
-  $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
-    <p class="sub">${intro}</p>
-    <form id="lf"><label for="em">E-Mail-Adresse</label><input id="em" type="email" required autocomplete="email">
+  const intro = pending ? t('login_invited') : only ? t('login_only') : t('login_open');
+  const codeField = pending ? '' : `<label for="ic">${esc(only ? t('invite_first') : t('invite_opt'))}</label><input id="ic" maxlength="200" autocomplete="off">`;
+  $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1>${esc(state.cfg.appName)}</h1>
+    <p class="sub">${esc(intro)}</p>
+    <form id="lf"><label for="em">${esc(t('email'))}</label><input id="em" type="email" required autocomplete="email">
     ${codeField}
-    <p class="err" id="le"></p><button class="btn">Login-Link senden</button></form></div>`;
+    <p class="err" id="le"></p><button class="btn">${esc(t('send_link'))}</button></form></div>`;
+  bindLang();
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
     const mail = $('#em').value;
     const invite = pending || ($('#ic') ? $('#ic').value.trim() : '');
     try { await api('POST', '/api/login', { email: mail, invite });
-      $('#app').innerHTML = `<div class="login"><h1>Mail unterwegs</h1><p>Wir haben einen Link an <b>${esc(mail)}</b> gesendet. Er ist 15 Minuten gültig.</p></div>`;
+      $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${t('mail_sent_text', { mail: `<b>${esc(mail)}</b>` })}</p></div>`;
     } catch (er) { if (pending) { LS.del('pendingJoin'); renderLogin(); $('#le').textContent = er.message; } else $('#le').textContent = er.message; }
   };
 }
 
 function renderWelcome() {
+  state.screen = 'welcome';
   const has = state.me.clubs.length > 0;
-  $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
-    ${has ? '<p><button class="ghost" id="wb">Zurück</button></p>' : `<p class="sub">Hallo ${esc(state.me.name)}. ${state.me.can_create_club ? 'Lege einen Verein an oder tritt mit einem Einladungscode bei.' : 'Tritt mit einem Einladungscode bei. Den bekommst du von einem Admin deines Vereins.'}</p>`}
-    ${state.me.can_create_club ? `<h2>Verein anlegen</h2>
-    <form id="cf"><label for="cvn">Name des Vereins</label><input id="cvn" required maxlength="60" placeholder="z. B. Stammtisch Freitag">
-      <label for="cvp">Vorlage</label><select id="cvp"><option value="strafe">Strafenkasse (Strafen, Katalog mit Beispielen)</option><option value="kaffee">Kaffeekasse (Getränke, Katalog mit Kaffeesorten)</option></select>
-      <p class="sub">Begriffe und Katalog lassen sich danach jederzeit ändern.</p><button class="btn">Verein anlegen</button></form>` : ''}
-    <h2>Einem Verein beitreten</h2>
-    <form id="jf"><label for="jc">Einladungscode oder Link</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">Beitreten</button></form>
-    <p><button class="ghost" id="lo">Abmelden</button></p></div>`;
+  $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1>${esc(state.cfg.appName)}</h1>
+    ${has ? `<p><button class="ghost" id="wb">${esc(t('back'))}</button></p>` : `<p class="sub">${esc(t('hello', { name: state.me.name }))} ${esc(state.me.can_create_club ? t('welcome_can') : t('welcome_cannot'))}</p>`}
+    ${state.me.can_create_club ? `<h2>${esc(t('create_group'))}</h2>
+    <form id="cf"><label for="cvn">${esc(t('group_name_label'))}</label><input id="cvn" required maxlength="60" placeholder="${esc(t('group_name_ph'))}">
+      <label for="cvp">${esc(t('template'))}</label><select id="cvp"><option value="strafe">${esc(t('tpl_strafe'))}</option><option value="kaffee">${esc(t('tpl_kaffee'))}</option></select>
+      <p class="sub">${esc(t('terms_hint'))}</p><button class="btn">${esc(t('create_group'))}</button></form>` : ''}
+    <h2>${esc(t('join_group'))}</h2>
+    <form id="jf"><label for="jc">${esc(t('invite_code_or_link'))}</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">${esc(t('join'))}</button></form>
+    <p><button class="ghost" id="lo">${esc(t('logout'))}</button></p></div>`;
+  bindLang();
   if (has) $('#wb').onclick = () => enter();
   $('#lo').onclick = doLogout;
   if ($('#cf')) $('#cf').onsubmit = async (e) => { e.preventDefault();
@@ -167,160 +312,162 @@ function renderWelcome() {
     catch (er) { toast(er.message); } };
   $('#jf').onsubmit = async (e) => { e.preventDefault();
     const code = $('#jc').value.trim().split('join=').pop().trim();
-    try { const r = await api('POST', '/api/join', { code }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast('Beigetreten: ' + r.club_name); await enter(); }
+    try { const r = await api('POST', '/api/join', { code }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); await enter(); }
     catch (er) { toast(er.message); } };
 }
 
 function render() {
+  state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board','Rangliste'],['log', T().term_items],['audit','Protokoll'],['archive','Archiv'],...(admin ? [['catalog','Katalog']] : []),['club','Verein']];
-  if (!tabs.some(t => t[0] === state.tab)) state.tab = 'board';
+  const tabs = [['board', t('tab_board')], ['log', T().term_items], ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div><h1>${esc(state.cfg.appName)}</h1>
-      <select id="clubsel" aria-label="Verein">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${me.can_create_club ? '+ Verein anlegen oder beitreten' : '+ Verein beitreten'}</option></select>
-      <div class="sub">${esc(cur.name)}, seit ${day(cur.started_at)}</div></div>
-      <div class="who">${esc(me.name)}${admin ? '<span class="badge">Admin</span>' : ''}<br>
-      <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">Name ändern</button>
-      <button class="ghost" style="padding:2px 8px;font-size:13px" id="logout">Abmelden</button></div></header>
-    <nav role="tablist">${tabs.map(([k,l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${l}</button>`).join('')}</nav>
+      <select id="clubsel" aria-label="${esc(t('group_aria'))}">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
+      <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
+      <div class="who">${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}<br>
+      <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">${esc(t('rename'))}</button>
+      <button class="ghost" style="padding:2px 8px;font-size:13px" id="logout">${esc(t('logout'))}</button><br>${langSelect()}</div></header>
+    <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
-    <p class="sub" style="text-align:center;margin-top:24px">Version ${esc(state.cfg.version || '')}</p>`;
+    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))}</p>`;
+  bindLang();
   $('#clubsel').onchange = (e) => { if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
-  $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">Name ändern</h2><label for="nn">Anzeigename (in allen Vereinen)</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, 'Speichern',
+  $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, t('save'),
     () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
   ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
 }
 
 function viewBoard() {
-  const sum = state.users.reduce((s, u) => s + u.total_cents, 0);
+  const sum = state.users.reduce((s, u) => s + u.total_cents, 0), it = T();
   $('#view').innerHTML = state.users.map(u => `
-    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' (du)' : ''}</div>
-    <div class="sub">${nItems(u.count)}</div></div>
+    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' ' + esc(t('you')) : ''}</div>
+    <div class="sub">${esc(nItems(u.count))}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
-    ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(T().term_item)} für ${esc(u.name)} eintragen">+ ${esc(T().term_item)}</button>`}</div>`).join('')
-    + (state.club.self_only ? `<p class="sub">Es trägt jede Person nur ihre eigenen ${esc(T().term_items)} ein.</p>` : '')
-    + `<div class="total"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
+    ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('')
+    + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
+    + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
   document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
 }
 
 function giveDialog(receiverId) {
-  const u = state.users.find(x => x.id === receiverId), t = T();
-  if (!state.types.length) return toast('Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.');
-  openDialog(`<h2 style="margin-top:0">${esc(t.term_item)} für ${esc(u.name)}</h2>
-    <label for="gt">Auswahl</label><select id="gt">${state.types.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
-    <label for="gq">Anzahl</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
-    <label for="gl">Ort (optional)</label><input id="gl" maxlength="100" placeholder="z. B. Vereinsheim">`, 'Eintragen',
+  const u = state.users.find(x => x.id === receiverId), it = T();
+  if (!state.types.length) return toast(t('catalog_empty'));
+  openDialog(`<h2 style="margin-top:0">${esc(t('give_title', { item: it.term_item, name: u.name }))}</h2>
+    <label for="gt">${esc(t('choice'))}</label><select id="gt">${state.types.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
+    <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
     () => act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
 }
 
 const penRow = (p, del) => `<div class="row"><div class="grow">
   <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
-  <div class="sub">von ${esc(p.giver_name)} · ${when(p.created_at)}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
+  <div class="sub">${esc(t('by_line', { name: p.giver_name, when: when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
   <div class="sum">${eur(p.amount_cents)}</div>
-  ${del ? `<button class="danger" data-del="${p.id}" aria-label="Eintrag löschen">Löschen</button>` : ''}</div>`;
+  ${del ? `<button class="danger" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button>` : ''}</div>`;
 
 function viewLog() {
-  if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">Noch keine ${esc(T().term_items)} eingetragen. Auf der Rangliste kannst du den ersten Eintrag machen.</p>`; return; }
+  if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
   $('#view').innerHTML = state.penalties.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('');
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
-    openDialog('<h2 style="margin-top:0">Eintrag löschen?</h2><p class="sub">Der Eintrag wird entfernt und die Summe angepasst.</p>', 'Löschen',
+    openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
       () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
 }
 
 async function viewAudit() {
-  const v = $('#view'), t = T();
-  v.innerHTML = '<p class="sub">Lädt …</p>';
+  const v = $('#view');
+  v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
   let rows;
   try { rows = await capi('GET', '/log'); } catch (e) { return toast(e.message); }
   if (state.tab !== 'audit') return;
-  if (!rows.length) { v.innerHTML = '<p class="sub">Noch keine Einträge im Protokoll.</p>'; return; }
+  if (!rows.length) { v.innerHTML = `<p class="sub">${esc(t('audit_empty'))}</p>`; return; }
   const what = (r) => `${r.quantity > 1 ? r.quantity + '× ' : ''}${esc(r.type_name)} (${eur(r.amount_cents)})${r.location ? ', ' + esc(r.location) : ''}`;
   const text = (r) => {
-    const a = `<b>${esc(r.actor_name)}</b>`;
-    if (r.action === 'add') return r.giver_name === r.receiver_name ? `${a} hat sich selbst eingetragen: ${what(r)}` : `${a} hat <b>${esc(r.receiver_name)}</b> eingetragen: ${what(r)}`;
-    if (r.action === 'delete') return `${a} hat einen Eintrag gelöscht: ${esc(r.receiver_name)}, ${what(r)}, eingetragen von ${esc(r.giver_name)}`;
-    if (r.action === 'close') return `${a} hat den ${esc(t.term_period)} abgerechnet${r.detail ? ': ' + esc(r.detail) : ''}`;
-    if (r.action === 'reopen') return `${a} hat die Abrechnung rückgängig gemacht${r.detail ? ': ' + esc(r.detail) : ''}`;
+    const a = `<b>${esc(r.actor_name)}</b>`, detail = r.detail ? ': ' + esc(r.detail) : '';
+    if (r.action === 'add') return r.giver_name === r.receiver_name ? t('audit_self', { a, what: what(r) }) : t('audit_add', { a, r: `<b>${esc(r.receiver_name)}</b>`, what: what(r) });
+    if (r.action === 'delete') return t('audit_del', { a, r: esc(r.receiver_name), what: what(r), g: esc(r.giver_name) });
+    if (r.action === 'close') return t('audit_close', { a, detail });
+    if (r.action === 'reopen') return t('audit_reopen', { a, detail });
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
-    + '<p class="sub">Zeigt die letzten 500 Vorgänge, auch gelöschte Einträge. Das Protokoll ist für alle Mitglieder sichtbar.</p>';
+    + `<p class="sub">${esc(t('audit_note'))}</p>`;
 }
 
 function viewCatalog() {
   $('#view').innerHTML = `
-    <form class="form-inline" id="nt"><input id="ntn" placeholder="Name, z. B. Kaffee" required maxlength="60">
-    <input id="nta" placeholder="Betrag in €" inputmode="decimal" required><button class="btn">Hinzufügen</button></form>
-    ${state.allTypes.map(t => `<div class="row ${t.active ? '' : 'off'}" data-id="${t.id}">
-      <div class="grow"><input class="en" value="${esc(t.name)}" maxlength="60" aria-label="Name"></div>
-      <input class="ea" style="width:90px" value="${(t.amount_cents / 100).toFixed(2).replace('.', ',')}" inputmode="decimal" aria-label="Betrag in Euro">
-      <button class="ghost" data-save>Speichern</button>
-      <button class="ghost" data-toggle>${t.active ? 'Ausblenden' : 'Einblenden'}</button></div>`).join('')}
-    <p class="sub">Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.</p>`;
+    <form class="form-inline" id="nt"><input id="ntn" placeholder="${esc(t('cat_name_ph'))}" required maxlength="60">
+    <input id="nta" placeholder="${esc(t('cat_amount_ph'))}" inputmode="decimal" required><button class="btn">${esc(t('add'))}</button></form>
+    ${state.allTypes.map(ty => `<div class="row ${ty.active ? '' : 'off'}" data-id="${ty.id}">
+      <div class="grow"><input class="en" value="${esc(ty.name)}" maxlength="60" aria-label="${esc(t('name_aria'))}"></div>
+      <input class="ea" style="width:90px" value="${money(ty.amount_cents)}" inputmode="decimal" aria-label="${esc(t('amount_aria'))}">
+      <button class="ghost" data-save>${esc(t('save'))}</button>
+      <button class="ghost" data-toggle>${esc(ty.active ? t('hide') : t('show'))}</button></div>`).join('')}
+    <p class="sub">${esc(t('cat_note'))}</p>`;
   $('#nt').onsubmit = (e) => { e.preventDefault(); const c = toCents($('#nta').value);
-    if (c === null) return toast('Bitte einen gültigen Betrag eingeben.');
+    if (c === null) return toast(t('bad_amount'));
     act(() => capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c })); };
   document.querySelectorAll('[data-id]').forEach(row => {
-    const id = row.dataset.id, t = state.allTypes.find(x => x.id == id);
-    const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast('Ungültiger Betrag.');
+    const id = row.dataset.id, ty = state.allTypes.find(x => x.id == id);
+    const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast(t('bad_amount_short'));
       act(() => capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active })); };
-    $('[data-save]', row).onclick = () => save(!!t.active);
-    $('[data-toggle]', row).onclick = () => save(!t.active);
+    $('[data-save]', row).onclick = () => save(!!ty.active);
+    $('[data-toggle]', row).onclick = () => save(!ty.active);
   });
 }
 
 async function viewArchive() {
-  const v = $('#view'), t = T(), admin = isAdmin();
+  const v = $('#view'), it = T(), admin = isAdmin();
   if (state.seasonView) {
-    v.innerHTML = '<p class="sub">Lädt …</p>';
+    v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
     let d;
     try { d = await capi('GET', '/seasons/' + state.seasonView); }
     catch (e) { state.seasonView = null; return viewArchive(); }
     if (state.tab !== 'archive') return;
     const s = d.season, total = d.users.reduce((a, u) => a + u.total_cents, 0);
     const open = d.users.filter(u => !u.paid_at).reduce((a, u) => a + u.total_cents, 0);
-    v.innerHTML = `<button class="ghost" id="back">Zurück zum Archiv</button>
+    v.innerHTML = `<button class="ghost" id="back">${esc(t('back_archive'))}</button>
       <h2>${esc(s.name)}</h2>
-      <div class="sub">Zeitraum: ${day(s.started_at)} bis ${s.closed_at ? day(s.closed_at) : 'heute (laufend)'}</div>
-      <h2>Abrechnung</h2>
-      ${d.users.length ? d.users.map(u => `<div class="row ${u.paid_at ? 'paid' : ''}"><div class="grow"><div class="name">${esc(u.name)}${u.paid_at ? `<span class="badge">bezahlt am ${day(u.paid_at)}</span>` : ''}</div>
-        <div class="sub">${nItems(u.count)}</div></div><div class="sum">${eur(u.total_cents)}</div>
-        ${admin ? `<button class="ghost" data-pay="${u.id}" data-to="${u.paid_at ? 0 : 1}">${u.paid_at ? 'Zurücksetzen' : 'Bezahlt'}</button>` : ''}</div>`).join('')
-        + `<div class="total"><span>Gesamt</span><span>${eur(total)}</span></div>
-           <div class="total" style="padding-top:0"><span>Noch offen</span><span>${eur(open)}</span></div>`
-        : `<p class="sub">In diesem Zeitraum gab es keine ${esc(t.term_items)}.</p>`}
-      ${d.penalties.length ? '<h2>Einzelne Einträge</h2>' + d.penalties.map(p => penRow(p, false)).join('') : ''}`;
+      <div class="sub">${esc(t('period_line', { from: day(s.started_at), to: s.closed_at ? day(s.closed_at) : t('today_running') }))}</div>
+      <h2>${esc(t('settlement'))}</h2>
+      ${d.users.length ? d.users.map(u => `<div class="row ${u.paid_at ? 'paid' : ''}"><div class="grow"><div class="name">${esc(u.name)}${u.paid_at ? `<span class="badge">${esc(t('paid_on', { d: day(u.paid_at) }))}</span>` : ''}</div>
+        <div class="sub">${esc(nItems(u.count))}</div></div><div class="sum">${eur(u.total_cents)}</div>
+        ${admin ? `<button class="ghost" data-pay="${u.id}" data-to="${u.paid_at ? 0 : 1}">${esc(u.paid_at ? t('reset') : t('mark_paid'))}</button>` : ''}</div>`).join('')
+        + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(total)}</span></div>
+           <div class="total" style="padding-top:0"><span>${esc(t('still_open'))}</span><span>${eur(open)}</span></div>`
+        : `<p class="sub">${esc(t('none_in_period', { items: it.term_items }))}</p>`}
+      ${d.penalties.length ? `<h2>${esc(t('single_entries'))}</h2>` + d.penalties.map(p => penRow(p, false)).join('') : ''}`;
     $('#back').onclick = () => { state.seasonView = null; render(); };
     document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () =>
       act(() => capi('PUT', `/seasons/${s.id}/payments/${b.dataset.pay}`, { paid: b.dataset.to === '1' })));
     return;
   }
-  v.innerHTML = (admin ? `<div class="actions" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="settle">${esc(t.term_period)} abrechnen</button>`
-      + (state.seasons.some(x => x.closed_at) ? '<button class="ghost" id="undo">Letzte Abrechnung rückgängig</button>' : '') + '</div>' : '')
+  v.innerHTML = (admin ? `<div class="actions" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="settle">${esc(t('settle_btn', { period: it.term_period }))}</button>`
+      + (state.seasons.some(x => x.closed_at) ? `<button class="ghost" id="undo">${esc(t('undo_btn'))}</button>` : '') + '</div>' : '')
     + state.seasons.map(s => `<div class="row"><div class="grow">
-      <div class="name">${esc(s.name)}${s.closed_at ? '' : '<span class="badge">laufend</span>'}</div>
-      <div class="sub">${day(s.started_at)} bis ${s.closed_at ? day(s.closed_at) : 'heute'} · ${nItems(s.count)}${s.closed_at && s.people ? ` · ${s.paid} von ${s.people} bezahlt` : ''}</div></div>
-      <div class="sum">${eur(s.total_cents)}</div><button class="ghost" data-season="${s.id}">Ansehen</button></div>`).join('');
+      <div class="name">${esc(s.name)}${s.closed_at ? '' : `<span class="badge">${esc(t('running'))}</span>`}</div>
+      <div class="sub">${esc(t('period_line', { from: day(s.started_at), to: s.closed_at ? day(s.closed_at) : t('to_today') }))} · ${esc(nItems(s.count))}${s.closed_at && s.people ? ` · ${esc(t('paid_of', { p: s.paid, n: s.people }))}` : ''}</div></div>
+      <div class="sum">${eur(s.total_cents)}</div><button class="ghost" data-season="${s.id}">${esc(t('view'))}</button></div>`).join('');
   document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { state.seasonView = Number(b.dataset.season); render(); });
   if (admin) { $('#settle').onclick = settleDialog; if ($('#undo')) $('#undo').onclick = reopenDialog; }
 }
 
 function reopenDialog() {
   const c = curSeason(), last = state.seasons.find(x => x.closed_at);
-  openDialog(`<h2 style="margin-top:0">Abrechnung rückgängig machen</h2>
-    <p class="sub">„${esc(last.name)}“ wird wieder der laufende Zeitraum, mit dem Namen vor der Abrechnung. Der aktuelle Zeitraum „${esc(c.name)}“ wird aufgelöst. Seine Einträge (${nItems(c.count)}, zusammen ${eur(c.total_cents)}) wandern in den wieder geöffneten Zeitraum. Bezahlt-Markierungen beider Zeiträume werden zurückgesetzt, weil sich die Beträge ändern.</p>`, 'Rückgängig machen',
+  openDialog(`<h2 style="margin-top:0">${esc(t('reopen_title'))}</h2>
+    <p class="sub">${esc(t('reopen_text', { last: last.name, cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>`, t('reopen_ok'),
     () => act(async () => { await capi('POST', '/seasons/reopen', {}); state.seasonView = null; }));
 }
 
 function settleDialog() {
-  const c = curSeason(), y = (c.name.match(/\d{4}/) || [])[0], t = T();
+  const c = curSeason(), y = (c.name.match(/\d{4}/) || [])[0], it = T();
   const next = y ? c.name.replace(y, String(Number(y) + 1)) : '';
-  openDialog(`<h2 style="margin-top:0">${esc(t.term_period)} abrechnen</h2>
-    <p class="sub">„${esc(c.name)}“ wird mit allen Einträgen (${nItems(c.count)}, zusammen ${eur(c.total_cents)}) archiviert. Danach beginnt ein neuer Zeitraum mit leerer Rangliste. Im Archiv kannst du pro Person markieren, wer bezahlt hat. Die Abrechnung lässt sich über „Letzte Abrechnung rückgängig“ zurücknehmen.</p>
-    <label for="sc">Name des abgeschlossenen Zeitraums</label><input id="sc" maxlength="60" value="${esc(c.name)}">
-    <label for="sn">Name des neuen Zeitraums</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="z. B. ${esc(t.term_period)} ${new Date().getFullYear() + 1}">`, 'Jetzt abrechnen',
+  openDialog(`<h2 style="margin-top:0">${esc(t('settle_title', { period: it.term_period }))}</h2>
+    <p class="sub">${esc(t('settle_text', { cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>
+    <label for="sc">${esc(t('settle_closed_name'))}</label><input id="sc" maxlength="60" value="${esc(c.name)}">
+    <label for="sn">${esc(t('settle_new_name'))}</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="${esc(t('settle_ph', { period: it.term_period, year: new Date().getFullYear() + 1 }))}">`, t('settle_ok'),
     () => act(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
 }
 
@@ -329,25 +476,25 @@ function viewClub() {
   let h = `<h2 style="margin-top:0">${esc(c.name)}</h2>`;
   if (admin) {
     const link = `${location.origin}/?join=${c.invite_code}`;
-    h += `<label for="cn">Vereinsname</label><div class="inline"><input id="cn" maxlength="60" value="${esc(c.name)}"><button class="btn" id="cns">Speichern</button></div>
-      <h2>Begriffe</h2>
-      <p class="sub">So heißen die Einträge in diesem Verein, zum Beispiel Strafe, Kaffee oder Buchung.</p>
-      <div class="inline"><div style="flex:1"><label for="t1">Einzahl</label><input id="t1" maxlength="30" value="${esc(c.term_item)}"></div>
-        <div style="flex:1"><label for="t2">Mehrzahl</label><input id="t2" maxlength="30" value="${esc(c.term_items)}"></div></div>
-      <label for="t3">Zeitraum zwischen zwei Abrechnungen</label><div class="inline"><input id="t3" maxlength="30" value="${esc(c.term_period)}"><button class="btn" id="tsave">Speichern</button></div>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> Jede Person trägt nur ihre eigenen ${esc(c.term_items)} ein</label>
-      <p class="sub">Empfohlen für Kaffeekassen: Niemand kann dann Einträge für andere anlegen. Administratoren können Einträge weiterhin löschen.</p>
-      <button class="btn" id="sos">Speichern</button>
-      <label for="il">Einladungslink</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">Kopieren</button></div>
-      <p class="sub">Code: <b>${esc(c.invite_code)}</b>. Wer den Link öffnet oder den Code eingibt, wird Mitglied dieses Vereins.
-      <button class="ghost" id="regen" style="padding:2px 8px;font-size:13px">Neuen Code erzeugen</button></p>
-      <h2>Mitglieder</h2>` + state.users.map(u => `<div class="row"><div class="grow">
-        <div class="name">${esc(u.name)}${u.id === me.id ? ' (du)' : ''}${u.is_admin ? '<span class="badge">Admin</span>' : ''}</div><div class="sub">${esc(u.email)}</div></div>
-        <button class="ghost" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${u.is_admin ? 'Admin entziehen' : 'Zum Admin machen'}</button>
-        <button class="danger" data-rm="${u.id}">${u.id === me.id ? 'Verlassen' : 'Entfernen'}</button></div>`).join('');
+    h += `<label for="cn">${esc(t('group_name'))}</label><div class="inline"><input id="cn" maxlength="60" value="${esc(c.name)}"><button class="btn" id="cns">${esc(t('save'))}</button></div>
+      <h2>${esc(t('terms'))}</h2>
+      <p class="sub">${esc(t('terms_text'))}</p>
+      <div class="inline"><div style="flex:1"><label for="t1">${esc(t('singular'))}</label><input id="t1" maxlength="30" value="${esc(c.term_item)}"></div>
+        <div style="flex:1"><label for="t2">${esc(t('plural'))}</label><input id="t2" maxlength="30" value="${esc(c.term_items)}"></div></div>
+      <label for="t3">${esc(t('period_label'))}</label><div class="inline"><input id="t3" maxlength="30" value="${esc(c.term_period)}"><button class="btn" id="tsave">${esc(t('save'))}</button></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> ${esc(t('self_only_label', { items: c.term_items }))}</label>
+      <p class="sub">${esc(t('self_only_hint'))}</p>
+      <button class="btn" id="sos">${esc(t('save'))}</button>
+      <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
+      <p class="sub">${t('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
+      <button class="ghost" id="regen" style="padding:2px 8px;font-size:13px">${esc(t('regen'))}</button></p>
+      <h2>${esc(t('members'))}</h2>` + state.users.map(u => `<div class="row"><div class="grow">
+        <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</div><div class="sub">${esc(u.email)}</div></div>
+        <button class="ghost" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
+        <button class="danger" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div>`).join('');
   } else {
-    h += `<p class="sub">${state.users.length} Mitglieder. Einladungen und Einstellungen verwalten die Administratoren.</p>
-      <button class="danger" data-rm="${me.id}">Verein verlassen</button>`;
+    h += `<p class="sub">${esc(t(state.users.length === 1 ? 'members_one' : 'members_n', { n: state.users.length }))}</p>
+      <button class="danger" data-rm="${me.id}">${esc(t('leave_group'))}</button>`;
   }
   $('#view').innerHTML = h;
   if (admin) {
@@ -356,23 +503,23 @@ function viewClub() {
     $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked }));
     $('#cp').onclick = () => {
       const l = $('#il').value;
-      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Link kopiert'), () => { $('#il').select(); toast('Bitte den markierten Link kopieren.'); });
+      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(t('copied')), () => { $('#il').select(); toast(t('copy_manual')); });
     };
-    $('#regen').onclick = () => openDialog('<h2 style="margin-top:0">Neuen Code erzeugen?</h2><p class="sub">Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben im Verein.</p>', 'Neuen Code erzeugen',
+    $('#regen').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('regen_title'))}</h2><p class="sub">${esc(t('regen_text'))}</p>`, t('regen'),
       () => act(() => capi('POST', '/invite', {})));
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
-    openDialog(self ? `<h2 style="margin-top:0">Verein verlassen?</h2><p class="sub">Du verlierst den Zugriff auf „${esc(c.name)}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.</p>`
-      : `<h2 style="margin-top:0">${esc(u.name)} entfernen?</h2><p class="sub">${esc(u.name)} verliert den Zugriff auf diesen Verein. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.</p>`,
-      self ? 'Verlassen' : 'Entfernen', () => act(() => capi('DELETE', '/users/' + u.id)));
+    openDialog(self ? `<h2 style="margin-top:0">${esc(t('leave_title'))}</h2><p class="sub">${esc(t('leave_text', { name: c.name }))}</p>`
+      : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>`,
+      self ? t('leave') : t('remove'), () => act(() => capi('DELETE', '/users/' + u.id)));
   });
 }
 
 function openDialog(html, okLabel, onOk) {
   const f = $('#dlgForm');
-  f.innerHTML = html + `<div class="actions"><button type="button" class="ghost" id="dc">Abbrechen</button><button id="dok">${okLabel}</button></div>`;
+  f.innerHTML = html + `<div class="actions"><button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button><button id="dok">${esc(okLabel)}</button></div>`;
   $('#dc').onclick = () => $('#dlg').close();
   f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
   $('#dlg').showModal();

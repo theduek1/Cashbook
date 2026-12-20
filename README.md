@@ -1,6 +1,6 @@
 # Cashbook
 
-Node.js + SQLite. Anmeldung per Login-Link an die E-Mail-Adresse. Mehrere Vereine möglich.
+Node.js + SQLite. Anmeldung per Login-Link an die E-Mail-Adresse. Mehrere Gruppen möglich. Oberfläche und E-Mails in Deutsch, Englisch und Italienisch (Umschalter oben bzw. auf der Anmeldeseite).
 
 ## Docker (empfohlen)
 Enthalten: die App mit SQLite-Datenbank, eine tägliche Datenbank-Sicherung und optional ein Test-Mailserver. Ein eigener HTTPS-Proxy ist nicht dabei: Die App lauscht auf `APP_PORT` (Standard 3010) per HTTP. HTTPS übernimmt, was davor sitzt, zum Beispiel ein Cloudflare-Tunnel oder ein Reverse-Proxy wie Caddy oder nginx.
@@ -49,20 +49,20 @@ Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen).
 
 ## Benennung und Begriffe
 - `APP_NAME` legt den Namen der Anwendung fest (Titel, Login-Seite, Mail). Standard ist „Gruppenkasse", setze zum Beispiel `APP_NAME=Kaffeekasse` oder `APP_NAME=Strafenkasse`.
-- Jeder Verein hat einen eigenen Namen und eigene Begriffe: Einzahl, Mehrzahl und Bezeichnung des Abrechnungszeitraums (z. B. Strafe/Strafen/Strafenjahr oder Getränk/Getränke/Abrechnungszeitraum). Admins ändern sie im Tab „Verein". Alle Beschriftungen der Oberfläche richten sich danach.
-- Beim Anlegen eines Vereins gibt es zwei Vorlagen: **Strafenkasse** (Feitel vergessen 0,80 €, Verloren 5,00 €) und **Kaffeekasse** (Kaffee, Espresso, Cappuccino, Milchkaffee). Katalog und Begriffe lassen sich danach frei ändern. Die Kaffeekasse eignet sich zum Beispiel für eine Büro- oder Vereinsküche.
+- Jede Gruppe hat einen eigenen Namen und eigene Begriffe: Einzahl, Mehrzahl und Bezeichnung des Abrechnungszeitraums (z. B. Strafe/Strafen/Strafenjahr oder Getränk/Getränke/Abrechnungszeitraum). Admins ändern sie im Tab „Gruppe". Alle Beschriftungen der Oberfläche richten sich danach.
+- Beim Anlegen einer Gruppe gibt es zwei Vorlagen: **Strafenkasse** (Feitel vergessen 0,80 €, Verloren 5,00 €) und **Kaffeekasse** (Kaffee, Espresso, Cappuccino, Milchkaffee). Katalog und Begriffe lassen sich danach frei ändern. Die Kaffeekasse eignet sich zum Beispiel für eine Büro- oder Gruppenküche.
 
-## Vereine
-- Jeder angemeldete Benutzer kann einen Verein anlegen und wird dessen Admin.
-- Beitritt per Einladungslink oder Code (Tab „Verein", nur für Admins sichtbar). „Neuen Code erzeugen" macht alte Links ungültig.
-- Eine Person kann in mehreren Vereinen Mitglied sein und oben zwischen ihnen wechseln. Jeder Verein hat eigene Mitglieder, Admins, Katalog, Einträge und Abrechnungszeiträume. Vereine sehen einander nicht.
-- Admins ernennen weitere Admins oder entziehen die Rolle und entfernen Mitglieder. Jedes Mitglied kann den Verein selbst verlassen. Es bleibt immer mindestens ein Admin. Bereits eingetragene Einträge bleiben beim Entfernen bestehen.
+## Gruppen
+- Jeder angemeldete Benutzer kann eine Gruppe anlegen und wird dessen Admin.
+- Beitritt per Einladungslink oder Code (Tab „Gruppe", nur für Admins sichtbar). „Neuen Code erzeugen" macht alte Links ungültig.
+- Eine Person kann in mehreren Gruppenn Mitglied sein und oben zwischen ihnen wechseln. Jede Gruppe hat eigene Mitglieder, Admins, Katalog, Einträge und Abrechnungszeiträume. Gruppen sehen einander nicht.
+- Admins ernennen weitere Admins oder entziehen die Rolle und entfernen Mitglieder. Jedes Mitglied kann den Gruppe selbst verlassen. Es bleibt immer mindestens ein Admin. Bereits eingetragene Einträge bleiben beim Entfernen bestehen.
 
 ## Einträge
 - Alle Mitglieder sehen sich gegenseitig mit der Summe im laufenden Zeitraum.
 - Jedes Mitglied kann für jedes andere (und für sich selbst) einen Eintrag aus dem Katalog machen, mit Anzahl (1 bis 99) und optionalem Ort. Der Zeitstempel wird automatisch gesetzt. Löschen darf, wer den Eintrag gemacht hat, oder ein Admin.
 - **Protokoll:** Der Tab „Protokoll" zeigt für alle Mitglieder, wer wann welchen Eintrag angelegt oder gelöscht hat, außerdem Abrechnungen und deren Rückgängigmachung (letzte 500 Vorgänge, auch gelöschte Einträge). Beim ersten Start nach dem Update werden vorhandene Einträge übernommen, frühere Löschungen sind nicht bekannt.
-- **Nur eigene Einträge:** Mit der Einstellung „Jede Person trägt nur ihre eigenen Einträge ein" (Tab „Verein", Admin) kann niemand Einträge für andere anlegen. Der Server prüft das, nicht nur die Oberfläche. Die Kaffeekasse-Vorlage schaltet das automatisch ein. Bereits bestehende Vereine behalten ihre bisherige Einstellung und lassen sich umstellen.
+- **Nur eigene Einträge:** Mit der Einstellung „Jede Person trägt nur ihre eigenen Einträge ein" (Tab „Gruppe", Admin) kann niemand Einträge für andere anlegen. Der Server prüft das, nicht nur die Oberfläche. Die Kaffeekasse-Vorlage schaltet das automatisch ein. Bereits bestehende Gruppen behalten ihre bisherige Einstellung und lassen sich umstellen.
 - Admins pflegen den Katalog (Name/Betrag ändern, ausblenden). Name und Betrag werden beim Eintrag festgehalten, spätere Änderungen betreffen alte Einträge nicht.
 
 ## Abrechnung und Archiv
@@ -72,10 +72,10 @@ Admins rechnen im Tab „Archiv" den laufenden Zeitraum ab. Er wird mit Start un
 
 ## Hinweise
 - Datenbank: Datei `data.sqlite` (Pfad über `DB_FILE`), regelmäßig sichern.
-- Ältere Datenbanken (Ein-Verein-Version oder Mehrvereinsversion ohne Begriffe, Anzahl und Bezahlt) werden beim Start automatisch migriert, vorhandene Daten bleiben erhalten. Eine Ein-Verein-Datenbank wird dabei in einen ersten Verein überführt (Name über `LEGACY_CLUB_NAME`, bisherige Admins bleiben Admins).
+- Ältere Datenbanken (Ein-Gruppen-Version oder Mehrgruppenversion ohne Begriffe, Anzahl und Bezahlt) werden beim Start automatisch migriert, vorhandene Daten bleiben erhalten. Eine Ein-Gruppen-Datenbank wird dabei in eine erste Gruppe überführt (Name über `LEGACY_CLUB_NAME`, bisherige Admins bleiben Admins).
 - Für den Betrieb HTTPS davorschalten (z. B. Caddy/nginx) und `BASE_URL` mit `https://` setzen.
-- **Anmeldung nur mit Einladung:** Mit `INVITE_ONLY=true` (Standard) bekommt eine unbekannte E-Mail-Adresse nur dann einen Login-Link, wenn sie dabei einen gültigen Einladungscode oder -link eines Vereins angibt. Ohne Einladung wird keine Mail verschickt, die Antwort sieht aber gleich aus, damit niemand erfährt, wer registriert ist. Bereits registrierte Personen melden sich wie bisher nur mit ihrer Adresse an. Wird der Code eines Vereins erneuert, sind ältere Einladungen sofort ungültig.
-- `ADMIN_EMAILS` (kommagetrennt) nennt die Betreiber. Sie dürfen sich ohne Einladung anmelden und neue Vereine anlegen. Trage dort deine Adresse ein.
-- `CLUB_CREATION=everyone` erlaubt allen angemeldeten Personen, Vereine anzulegen. Standard bei Einladungspflicht ist `operators`.
+- **Anmeldung nur mit Einladung:** Mit `INVITE_ONLY=true` (Standard) bekommt eine unbekannte E-Mail-Adresse nur dann einen Login-Link, wenn sie dabei einen gültigen Einladungscode oder -link einer Gruppe angibt. Ohne Einladung wird keine Mail verschickt, die Antwort sieht aber gleich aus, damit niemand erfährt, wer registriert ist. Bereits registrierte Personen melden sich wie bisher nur mit ihrer Adresse an. Wird der Code einer Gruppe erneuert, sind ältere Einladungen sofort ungültig.
+- `ADMIN_EMAILS` (kommagetrennt) nennt die Betreiber. Sie dürfen sich ohne Einladung anmelden und neue Gruppen anlegen. Trage dort deine Adresse ein.
+- `CLUB_CREATION=everyone` erlaubt allen angemeldeten Personen, Gruppen anzulegen. Standard bei Einladungspflicht ist `operators`.
 - `INVITE_ONLY=false` stellt das alte Verhalten wieder her: jede Adresse kann sich selbst registrieren.
 - `ALLOWED_DOMAIN` beschränkt die Registrierung zusätzlich auf eine E-Mail-Domain.

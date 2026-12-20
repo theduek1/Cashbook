@@ -10,11 +10,11 @@ const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\
 const SECURE = BASE_URL.startsWith('https');
 const APP_NAME = (process.env.APP_NAME || '').trim().slice(0, 40) || 'Gruppenkasse';
 const ALLOWED_DOMAIN = (process.env.ALLOWED_DOMAIN || '').trim().toLowerCase();
-// Anmeldung nur mit Einladung (Standard). Betreiber (ADMIN_EMAILS) dürfen sich immer anmelden und legen die ersten Vereine an.
+// Anmeldung nur mit Einladung (Standard). Betreiber (ADMIN_EMAILS) dürfen sich immer anmelden und legen die erste Gruppee an.
 const INVITE_ONLY = (process.env.INVITE_ONLY || 'true').trim().toLowerCase() !== 'false';
 const OPERATORS = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 const isOperator = (email) => OPERATORS.includes(String(email).toLowerCase());
-// Wer neue Vereine anlegen darf: 'operators' (nur ADMIN_EMAILS) oder 'everyone'
+// Wer neue Gruppen anlegen darf: 'operators' (nur ADMIN_EMAILS) oder 'everyone'
 const CLUB_CREATION = (process.env.CLUB_CREATION || (INVITE_ONLY ? 'operators' : 'everyone')).trim().toLowerCase();
 const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email);
 
@@ -26,6 +26,74 @@ const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+
+
+// ---------- Sprachen (Deutsch, Englisch, Italienisch) ----------
+const LANGS = ['de', 'en', 'it'];
+const MSG = {
+  de: {
+    e_email: 'Bitte eine gültige E-Mail-Adresse eingeben.', e_domain: 'Nur Adressen @{d} sind erlaubt.',
+    e_wait_link: 'Bitte warte kurz, bevor du einen neuen Link anforderst.', e_too_many: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
+    e_invite_login: 'Der Einladungscode ist ungültig. Bitte entferne ihn oder frage nach einem neuen Link.', e_mail_fail: 'Die E-Mail konnte nicht gesendet werden.',
+    e_unauth: 'Nicht angemeldet.', e_json: 'JSON erforderlich.', e_name_empty: 'Name darf nicht leer sein.',
+    e_no_create: 'Neue Gruppen legen nur Betreiber an. Tritt mit einem Einladungscode bei.', e_group_name: 'Bitte einen Gruppennamen eingeben.',
+    e_invite_join: 'Der Einladungscode ist ungültig.', e_group_nf: 'Gruppe nicht gefunden.', e_admin_only: 'Nur für Administratoren.',
+    e_group_name_empty: 'Der Gruppenname darf nicht leer sein.', e_terms_empty: 'Begriffe dürfen nicht leer sein.', e_nothing: 'Nichts zu ändern.',
+    e_member_nf: 'Mitglied nicht gefunden.', e_one_admin: 'Es muss mindestens ein Administrator bleiben.', e_name_amount: 'Name und Betrag prüfen.',
+    e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
+    e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.',
+    e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
+    e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.',
+    e_bad: 'Ungültige Anfrage.',
+    mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
+    page_title: 'Anmelden', page_btn: 'Jetzt anmelden', page_bad_link: 'Der Link ist ungültig oder abgelaufen.', page_new_link: 'Neuen Link anfordern',
+    page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
+  },
+  en: {
+    e_email: 'Please enter a valid email address.', e_domain: 'Only @{d} addresses are allowed.',
+    e_wait_link: 'Please wait a moment before requesting a new link.', e_too_many: 'Too many attempts. Please wait a few minutes.',
+    e_invite_login: 'The invitation code is invalid. Please remove it or ask for a new link.', e_mail_fail: 'The email could not be sent.',
+    e_unauth: 'Not signed in.', e_json: 'JSON required.', e_name_empty: 'The name must not be empty.',
+    e_no_create: 'Only operators can create new groups. Join with an invitation code.', e_group_name: 'Please enter a group name.',
+    e_invite_join: 'The invitation code is invalid.', e_group_nf: 'Group not found.', e_admin_only: 'Administrators only.',
+    e_group_name_empty: 'The group name must not be empty.', e_terms_empty: 'Terms must not be empty.', e_nothing: 'Nothing to change.',
+    e_member_nf: 'Member not found.', e_one_admin: 'At least one administrator must remain.', e_name_amount: 'Please check the name and amount.',
+    e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
+    e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.',
+    e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
+    e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.',
+    e_bad: 'Invalid request.',
+    mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
+    page_title: 'Sign in', page_btn: 'Sign in now', page_bad_link: 'The link is invalid or has expired.', page_new_link: 'Request a new link',
+    page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
+  },
+  it: {
+    e_email: 'Inserisci un indirizzo e-mail valido.', e_domain: 'Sono consentiti solo indirizzi @{d}.',
+    e_wait_link: 'Attendi un momento prima di richiedere un nuovo link.', e_too_many: 'Troppi tentativi. Attendi qualche minuto.',
+    e_invite_login: 'Il codice d\u2019invito non è valido. Rimuovilo o chiedi un nuovo link.', e_mail_fail: 'Impossibile inviare l\u2019e-mail.',
+    e_unauth: 'Accesso non effettuato.', e_json: 'JSON richiesto.', e_name_empty: 'Il nome non può essere vuoto.',
+    e_no_create: 'Solo i gestori possono creare nuovi gruppi. Unisciti con un codice d\u2019invito.', e_group_name: 'Inserisci un nome per il gruppo.',
+    e_invite_join: 'Il codice d\u2019invito non è valido.', e_group_nf: 'Gruppo non trovato.', e_admin_only: 'Solo per amministratori.',
+    e_group_name_empty: 'Il nome del gruppo non può essere vuoto.', e_terms_empty: 'I termini non possono essere vuoti.', e_nothing: 'Niente da modificare.',
+    e_member_nf: 'Membro non trovato.', e_one_admin: 'Deve rimanere almeno un amministratore.', e_name_amount: 'Controlla nome e importo.',
+    e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
+    e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.',
+    e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
+    e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.',
+    e_bad: 'Richiesta non valida.',
+    mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
+    page_title: 'Accedi', page_btn: 'Accedi ora', page_bad_link: 'Il link non è valido o è scaduto.', page_new_link: 'Richiedi un nuovo link',
+    page_bad_invite: 'Questo invito non è valido o è scaduto. Chiedi un nuovo link d\u2019invito.',
+  },
+};
+// Sprache einer Anfrage: ?lang / Formularfeld lang / Header X-Lang / Accept-Language, sonst Deutsch
+const langOf = (req) => {
+  const q = (req.query && req.query.lang) || (req.body && req.body.lang) || req.headers['x-lang'];
+  if (LANGS.includes(q)) return q;
+  const al = String(req.headers['accept-language'] || '').slice(0, 2).toLowerCase();
+  return LANGS.includes(al) ? al : 'de';
+};
+const M = (req, key, p = {}) => String((MSG[langOf(req)] || MSG.de)[key] ?? MSG.de[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
 
 const hasTable = (t) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
 const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
@@ -44,7 +112,7 @@ if (hasTable('users') && db.pragma('user_version', { simple: true }) < SCHEMA_VE
   } catch (e) { console.error('[Update] Sicherung vor der Umstellung fehlgeschlagen:', e.message); }
 }
 
-// Eine Datenbank aus der Ein-Verein-Version wird beim Start in einen ersten Verein überführt.
+// Eine Datenbank aus der Ein-Gruppen-Version wird beim Start in eine erste Gruppe überführt.
 const legacy = hasTable('users') && !hasTable('clubs');
 
 db.exec(`
@@ -126,7 +194,7 @@ function ensureOpenSeason(clubId, name) {
 if (legacy) {
   db.transaction(() => {
     const clubId = db.prepare('INSERT INTO clubs (name, invite_code, created_at) VALUES (?, ?, ?)')
-      .run(process.env.LEGACY_CLUB_NAME || 'Mein Verein', newCode(), iso()).lastInsertRowid;
+      .run(process.env.LEGACY_CLUB_NAME || 'Meine Gruppe', newCode(), iso()).lastInsertRowid;
     const adminCol = cols('users').includes('is_admin') ? 'is_admin' : '0';
     db.prepare(`INSERT INTO memberships (club_id, user_id, is_admin, joined_at) SELECT ?, id, ${adminCol}, created_at FROM users`).run(clubId);
     for (const t of ['penalty_types', 'seasons', 'penalties']) {
@@ -184,16 +252,24 @@ CREATE INDEX IF NOT EXISTS idx_types_club ON penalty_types(club_id);
 
 const currentSeason = (clubId) => db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NULL').get(clubId);
 
-// Startwerte für neue Vereine. Begriffe und Katalog lassen sich später ändern.
+// Startwerte für neue Gruppen. Begriffe und Katalog lassen sich später ändern.
 const PRESETS = {
-  strafe: { item: 'Strafe', items: 'Strafen', period: 'Strafenjahr', season: 'Strafenjahr',
-            types: [['Feitel vergessen', 80], ['Verloren', 500]] },
-  kaffee: { selfOnly: 1, item: 'Getränk', items: 'Getränke', period: 'Abrechnungszeitraum', season: 'Kaffeekasse',
-            types: [['Kaffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Milchkaffee', 80]] },
+  strafe: {
+    de: { item: 'Strafe', items: 'Strafen', period: 'Strafenjahr', season: 'Strafenjahr', types: [['Feitel vergessen', 80], ['Verloren', 500]] },
+    en: { item: 'Fine', items: 'Fines', period: 'Fine year', season: 'Fine year', types: [['Forgot pocketknife', 80], ['Lost', 500]] },
+    it: { item: 'Multa', items: 'Multe', period: 'Anno delle multe', season: 'Anno delle multe', types: [['Coltellino dimenticato', 80], ['Perso', 500]] },
+  },
+  kaffee: {
+    selfOnly: 1,
+    de: { item: 'Getränk', items: 'Getränke', period: 'Abrechnungszeitraum', season: 'Kaffeekasse', types: [['Kaffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Milchkaffee', 80]] },
+    en: { item: 'Drink', items: 'Drinks', period: 'Billing period', season: 'Coffee fund', types: [['Coffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Latte', 80]] },
+    it: { item: 'Bevanda', items: 'Bevande', period: 'Periodo di conteggio', season: 'Cassa del caffè', types: [['Caffè', 50], ['Espresso', 50], ['Cappuccino', 80], ['Caffelatte', 80]] },
+  },
 };
 
-function createClub(name, userId, presetKey) {
-  const pr = PRESETS[presetKey] || PRESETS.strafe;
+function createClub(name, userId, presetKey, lang) {
+  const set = PRESETS[presetKey] || PRESETS.strafe;
+  const pr = { ...(set[lang] || set.de), selfOnly: set.selfOnly || 0 };
   return db.transaction(() => {
     const id = db.prepare('INSERT INTO clubs (name, invite_code, created_at, term_item, term_items, term_period, self_only) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(name, newCode(), iso(), pr.item, pr.items, pr.period, pr.selfOnly || 0).lastInsertRowid;
@@ -238,14 +314,14 @@ const clientIp = (req) => String(req.headers['cf-connecting-ip'] || (req.headers
 app.post('/api/login', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200)
-    return res.status(400).json({ error: 'Bitte eine gültige E-Mail-Adresse eingeben.' });
+    return res.status(400).json({ error: M(req, 'e_email') });
   if (ALLOWED_DOMAIN && !email.endsWith('@' + ALLOWED_DOMAIN))
-    return res.status(403).json({ error: `Nur Adressen @${ALLOWED_DOMAIN} sind erlaubt.` });
+    return res.status(403).json({ error: M(req, 'e_domain', { d: ALLOWED_DOMAIN }) });
   if (now() - (lastMail.get(email) || 0) < 30000)
-    return res.status(429).json({ error: 'Bitte warte kurz, bevor du einen neuen Link anforderst.' });
+    return res.status(429).json({ error: M(req, 'e_wait_link') });
   lastMail.set(email, now());
 
-  // Einladung (Code eines Vereins): ein ungültiger Code wird immer abgelehnt, egal ob die Adresse bekannt ist
+  // Einladung (Code eines Gruppen): ein ungültiger Code wird immer abgelehnt, egal ob die Adresse bekannt ist
   let invite = clean(req.body.invite, 200);
   if (invite.includes('join=')) invite = invite.split('join=').pop().trim();
   let inviteOk = false;
@@ -253,10 +329,10 @@ app.post('/api/login', async (req, res) => {
     const ip = clientIp(req);
     const f = inviteFails.get(ip) || { n: 0, t: now() };
     if (now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = now(); }
-    if (f.n >= 10) return res.status(429).json({ error: 'Zu viele Versuche. Bitte warte ein paar Minuten.' });
+    if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
     if (!db.prepare('SELECT 1 FROM clubs WHERE invite_code = ?').get(invite)) {
       f.n++; inviteFails.set(ip, f);
-      return res.status(400).json({ error: 'Der Einladungscode ist ungültig. Bitte entferne ihn oder frage nach einem neuen Link.' });
+      return res.status(400).json({ error: M(req, 'e_invite_login') });
     }
     inviteOk = true;
   }
@@ -272,38 +348,38 @@ app.post('/api/login', async (req, res) => {
   db.prepare('DELETE FROM login_tokens WHERE expires_at < ?').run(now());
   db.prepare('INSERT INTO login_tokens (token_hash, email, expires_at, invite_code) VALUES (?, ?, ?, ?)')
     .run(sha(token), email, now() + 15 * 60 * 1000, inviteOk ? invite : null);
-  const link = `${BASE_URL}/auth/verify?token=${token}`;
+  const link = `${BASE_URL}/auth/verify?token=${token}&lang=${langOf(req)}`;
   try {
     if (mailer) {
       await mailer.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
         to: email,
-        subject: `Dein Login-Link für ${APP_NAME}`,
-        text: `Hier anmelden (15 Minuten gültig):\n\n${link}\n\nWenn du das nicht warst, ignoriere diese Mail.`,
+        subject: M(req, 'mail_subject', { app: APP_NAME }),
+        text: M(req, 'mail_text', { link }),
       });
     } else {
       console.log(`\n[DEV] Login-Link für ${email}:\n${link}\n`);
     }
   } catch (e) {
     console.error('Mailversand fehlgeschlagen:', e.message);
-    return res.status(500).json({ error: 'Die E-Mail konnte nicht gesendet werden.' });
+    return res.status(500).json({ error: M(req, 'e_mail_fail') });
   }
   res.json({ ok: true });
 });
 
 // Bestätigungsseite (verhindert, dass Mail-Scanner den Link verbrauchen)
 app.get('/auth/verify', (req, res) => {
-  res.type('html').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anmelden</title><body style="font-family:system-ui;max-width:360px;margin:20vh auto;padding:0 16px;text-align:center">
+  res.type('html').send(`<!doctype html><html lang="${langOf(req)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(M(req, 'page_title'))}</title><body style="font-family:system-ui;max-width:360px;margin:20vh auto;padding:0 16px;text-align:center">
 <h2>${esc(APP_NAME)}</h2><form method="post" action="/auth/verify">
-<input type="hidden" name="token" value="${esc(req.query.token || '')}">
-<button style="font-size:18px;padding:12px 24px">Jetzt anmelden</button></form>`);
+<input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
+<button style="font-size:18px;padding:12px 24px">${esc(M(req, 'page_btn'))}</button></form>`);
 });
 
 app.post('/auth/verify', (req, res) => {
   const row = db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').get(sha(String(req.body.token || '')));
   if (!row || row.expires_at < now()) {
-    return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">Der Link ist ungültig oder abgelaufen. <a href="/">Neuen Link anfordern</a></p>');
+    return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
   }
   db.prepare('DELETE FROM login_tokens WHERE token_hash = ?').run(row.token_hash);
   // Der Code wird beim Einlösen erneut geprüft: wurde er inzwischen erneuert, ist die Einladung ungültig
@@ -311,7 +387,7 @@ app.post('/auth/verify', (req, res) => {
   let user = db.prepare('SELECT * FROM users WHERE email = ?').get(row.email);
   if (!user) {
     if (INVITE_ONLY && !inviteClub && !isOperator(row.email))
-      return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.</p>');
+      return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_invite')) + '</p>');
     const info = db.prepare('INSERT INTO users (email, name, created_at) VALUES (?, ?, ?)')
       .run(row.email, row.email.split('@')[0].slice(0, 40), iso());
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
@@ -322,7 +398,7 @@ app.post('/auth/verify', (req, res) => {
   const maxAge = 30 * 24 * 3600;
   db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(sha(sid), user.id, now() + maxAge * 1000);
   res.set('Set-Cookie', `sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${SECURE ? '; Secure' : ''}`);
-  res.redirect(303, '/');
+  res.redirect(303, `/?lang=${langOf(req)}`);
 });
 
 function auth(req, res, next) {
@@ -331,10 +407,10 @@ function auth(req, res, next) {
     const row = db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?').get(sha(m[1]), now());
     if (row) { req.user = row; req.sid = m[1]; return next(); }
   }
-  res.status(401).json({ error: 'Nicht angemeldet.' });
+  res.status(401).json({ error: M(req, 'e_unauth') });
 }
 // CSRF-Schutz zusätzlich zu SameSite: Schreibzugriffe nur als JSON
-const jsonOnly = (req, res, next) => (req.is('application/json') ? next() : res.status(415).json({ error: 'JSON erforderlich.' }));
+const jsonOnly = (req, res, next) => (req.is('application/json') ? next() : res.status(415).json({ error: M(req, 'e_json') }));
 
 // ---------- Konto ----------
 function meInfo(u) {
@@ -347,7 +423,7 @@ app.get('/api/me', auth, (req, res) => res.json(meInfo(req.user)));
 
 app.patch('/api/me', auth, jsonOnly, (req, res) => {
   const name = clean(req.body.name, 40);
-  if (!name) return res.status(400).json({ error: 'Name darf nicht leer sein.' });
+  if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
   db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
   res.json({ ok: true });
 });
@@ -358,35 +434,35 @@ app.post('/api/logout', auth, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- Vereine anlegen / beitreten ----------
+// ---------- Gruppen anlegen / beitreten ----------
 app.post('/api/clubs', auth, jsonOnly, (req, res) => {
-  if (!canCreateClub(req.user)) return res.status(403).json({ error: 'Neue Vereine legen nur Betreiber an. Tritt mit einem Einladungscode bei.' });
+  if (!canCreateClub(req.user)) return res.status(403).json({ error: M(req, 'e_no_create') });
   const name = clean(req.body.name, 60);
-  if (!name) return res.status(400).json({ error: 'Bitte einen Vereinsnamen eingeben.' });
-  res.json({ id: createClub(name, req.user.id, req.body.preset) });
+  if (!name) return res.status(400).json({ error: M(req, 'e_group_name') });
+  res.json({ id: createClub(name, req.user.id, req.body.preset, langOf(req)) });
 });
 
 const joinFails = new Map();
 app.post('/api/join', auth, jsonOnly, (req, res) => {
   const f = joinFails.get(req.user.id) || { n: 0, t: now() };
   if (now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = now(); }
-  if (f.n >= 10) return res.status(429).json({ error: 'Zu viele Versuche. Bitte warte ein paar Minuten.' });
+  if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
   const club = db.prepare('SELECT * FROM clubs WHERE invite_code = ?').get(clean(req.body.code, 40));
-  if (!club) { f.n++; joinFails.set(req.user.id, f); return res.status(404).json({ error: 'Der Einladungscode ist ungültig.' }); }
+  if (!club) { f.n++; joinFails.set(req.user.id, f); return res.status(404).json({ error: M(req, 'e_invite_join') }); }
   db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(club.id, req.user.id, iso());
   res.json({ club_id: club.id, club_name: club.name });
 });
 
-// ---------- Vereinsbereich ----------
+// ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
   const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, m.is_admin FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
-  if (!m) return res.status(404).json({ error: 'Verein nicht gefunden.' });
+  if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
   next();
 }, club);
-const adminOnly = (req, res, next) => (req.club.is_admin ? next() : res.status(403).json({ error: 'Nur für Administratoren.' }));
+const adminOnly = (req, res, next) => (req.club.is_admin ? next() : res.status(403).json({ error: M(req, 'e_admin_only') }));
 const otherAdmins = (cid, exceptUser) =>
   db.prepare('SELECT COUNT(*) c FROM memberships WHERE club_id = ? AND is_admin = 1 AND user_id != ?').get(cid, exceptUser).c;
 
@@ -397,23 +473,23 @@ club.get('/', (req, res) => res.json({
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
 
-// Vereinsname und Begriffe (Mehrzahl, Zeitraum) ändern; es müssen nur die geänderten Felder gesendet werden
+// Gruppenname und Begriffe (Mehrzahl, Zeitraum) ändern; es müssen nur die geänderten Felder gesendet werden
 club.patch('/', adminOnly, jsonOnly, (req, res) => {
   const b = req.body, up = {};
   if ('name' in b) {
     const n = clean(b.name, 60);
-    if (!n) return res.status(400).json({ error: 'Der Vereinsname darf nicht leer sein.' });
+    if (!n) return res.status(400).json({ error: M(req, 'e_group_name_empty') });
     up.name = n;
   }
   for (const k of ['term_item', 'term_items', 'term_period']) {
     if (!(k in b)) continue;
     const v = clean(b[k], 30);
-    if (!v) return res.status(400).json({ error: 'Begriffe dürfen nicht leer sein.' });
+    if (!v) return res.status(400).json({ error: M(req, 'e_terms_empty') });
     up[k] = v;
   }
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
   const keys = Object.keys(up);
-  if (!keys.length) return res.status(400).json({ error: 'Nichts zu ändern.' });
+  if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   res.json({ ok: true });
 });
@@ -442,8 +518,8 @@ club.get('/users', (req, res) => {
 club.put('/users/:id/admin', adminOnly, jsonOnly, (req, res) => {
   const id = Number(req.params.id), make = req.body.is_admin ? 1 : 0;
   const m = db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id);
-  if (!m) return res.status(404).json({ error: 'Mitglied nicht gefunden.' });
-  if (!make && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: 'Es muss mindestens ein Administrator bleiben.' });
+  if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (!make && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
   db.prepare('UPDATE memberships SET is_admin = ? WHERE club_id = ? AND user_id = ?').run(make, req.club.id, id);
   res.json({ ok: true });
 });
@@ -451,10 +527,10 @@ club.put('/users/:id/admin', adminOnly, jsonOnly, (req, res) => {
 // Entfernen (Admin) oder Verlassen (jedes Mitglied für sich selbst). Eingetragene Strafen bleiben bestehen.
 club.delete('/users/:id', jsonOnly, (req, res) => {
   const id = Number(req.params.id);
-  if (id !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: 'Nur für Administratoren.' });
+  if (id !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_admin_only') });
   const m = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id);
-  if (!m) return res.status(404).json({ error: 'Mitglied nicht gefunden.' });
-  if (m.is_admin && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: 'Es muss mindestens ein Administrator bleiben.' });
+  if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (m.is_admin && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
   db.prepare('DELETE FROM memberships WHERE club_id = ? AND user_id = ?').run(req.club.id, id);
   res.json({ ok: true });
 });
@@ -470,16 +546,16 @@ club.get('/penalty-types', (req, res) => {
 });
 club.post('/penalty-types', adminOnly, jsonOnly, (req, res) => {
   const t = parseType(req.body);
-  if (!t) return res.status(400).json({ error: 'Name und Betrag prüfen.' });
+  if (!t) return res.status(400).json({ error: M(req, 'e_name_amount') });
   db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents) VALUES (?, ?, ?)').run(req.club.id, t.name, t.cents);
   res.json({ ok: true });
 });
 club.put('/penalty-types/:id', adminOnly, jsonOnly, (req, res) => {
   const t = parseType(req.body);
-  if (!t) return res.status(400).json({ error: 'Name und Betrag prüfen.' });
+  if (!t) return res.status(400).json({ error: M(req, 'e_name_amount') });
   const r = db.prepare('UPDATE penalty_types SET name = ?, amount_cents = ?, active = ? WHERE id = ? AND club_id = ?')
     .run(t.name, t.cents, req.body.active === false ? 0 : 1, Number(req.params.id), req.club.id);
-  r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'Nicht gefunden.' });
+  r.changes ? res.json({ ok: true }) : res.status(404).json({ error: M(req, 'e_nf') });
 });
 
 const userName = (id) => (db.prepare('SELECT name FROM users WHERE id = ?').get(id) || {}).name || 'Unbekannt';
@@ -498,11 +574,11 @@ club.get('/penalties', (req, res) => {
 club.post('/penalties', jsonOnly, (req, res) => {
   const receiver = db.prepare('SELECT user_id FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, Number(req.body.receiver_id));
   const type = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
-  if (!receiver || !type) return res.status(400).json({ error: 'Person oder Katalogeintrag ungültig.' });
+  if (!receiver || !type) return res.status(400).json({ error: M(req, 'e_person_type') });
   if (req.club.self_only && receiver.user_id !== req.user.id)
-    return res.status(403).json({ error: `Es darf jede Person nur eigene ${req.club.term_items} eintragen.` });
+    return res.status(403).json({ error: M(req, 'e_self_only', { items: req.club.term_items }) });
   const qty = req.body.quantity === undefined ? 1 : Number(req.body.quantity);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: 'Die Anzahl muss zwischen 1 und 99 liegen.' });
+  if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: M(req, 'e_qty') });
   const location = clean(req.body.location, 100) || null;
   // Name und Betrag werden als Momentaufnahme gespeichert, spätere Katalogänderungen verändern alte Einträge nicht.
   db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, location, created_at)
@@ -514,11 +590,11 @@ club.post('/penalties', jsonOnly, (req, res) => {
 
 club.delete('/penalties/:id', jsonOnly, (req, res) => {
   const p = db.prepare('SELECT * FROM penalties WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
-  if (!p) return res.status(404).json({ error: 'Nicht gefunden.' });
+  if (!p) return res.status(404).json({ error: M(req, 'e_nf') });
   if (p.season_id !== currentSeason(req.club.id).id)
-    return res.status(403).json({ error: 'Archivierte Einträge können nicht gelöscht werden.' });
+    return res.status(403).json({ error: M(req, 'e_archived') });
   if (p.giver_id !== req.user.id && !req.club.is_admin)
-    return res.status(403).json({ error: 'Nur der Vergebende oder ein Administrator darf löschen.' });
+    return res.status(403).json({ error: M(req, 'e_del_perm') });
   db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
   logEvent(req.club.id, 'delete', req.user.name, { receiver_name: userName(p.receiver_id), giver_name: userName(p.giver_id), type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, location: p.location });
   res.json({ ok: true });
@@ -542,7 +618,7 @@ club.get('/seasons', (req, res) => {
 
 club.get('/seasons/:id', (req, res) => {
   const season = db.prepare('SELECT id, name, started_at, closed_at FROM seasons WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
-  if (!season) return res.status(404).json({ error: 'Strafenjahr nicht gefunden.' });
+  if (!season) return res.status(404).json({ error: M(req, 'e_season_nf') });
   const users = db.prepare(`
     SELECT u.id, u.name, SUM(p.amount_cents) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count, sp.paid_at
     FROM penalties p JOIN users u ON u.id = p.receiver_id
@@ -556,9 +632,9 @@ club.get('/seasons/:id', (req, res) => {
 club.put('/seasons/:id/payments/:uid', adminOnly, jsonOnly, (req, res) => {
   const sid = Number(req.params.id), uid = Number(req.params.uid);
   const season = db.prepare('SELECT id FROM seasons WHERE id = ? AND club_id = ?').get(sid, req.club.id);
-  if (!season) return res.status(404).json({ error: 'Zeitraum nicht gefunden.' });
+  if (!season) return res.status(404).json({ error: M(req, 'e_season_nf') });
   if (!db.prepare('SELECT 1 FROM penalties WHERE season_id = ? AND receiver_id = ?').get(sid, uid))
-    return res.status(404).json({ error: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.' });
+    return res.status(404).json({ error: M(req, 'e_no_entries') });
   if (req.body.paid) db.prepare('INSERT OR REPLACE INTO season_payments (season_id, user_id, paid_at) VALUES (?, ?, ?)').run(sid, uid, iso());
   else db.prepare('DELETE FROM season_payments WHERE season_id = ? AND user_id = ?').run(sid, uid);
   res.json({ ok: true });
@@ -582,7 +658,7 @@ club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
 club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
   const cur = currentSeason(req.club.id);
   const last = db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NOT NULL ORDER BY id DESC LIMIT 1').get(req.club.id);
-  if (!last) return res.status(400).json({ error: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.' });
+  if (!last) return res.status(400).json({ error: M(req, 'e_no_undo') });
   db.transaction(() => {
     db.prepare('UPDATE penalties SET season_id = ? WHERE season_id = ?').run(last.id, cur.id);
     // Beträge ändern sich durch das Zusammenführen, daher werden Bezahlt-Markierungen beider Zeiträume zurückgesetzt
@@ -594,9 +670,9 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
-app.use('/api', (req, res) => res.status(404).json({ error: 'Nicht gefunden.' }));
+app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use((err, req, res, next) => res.status(err.status || 400).json({ error: 'Ungültige Anfrage.' }));
+app.use((err, req, res, next) => res.status(err.status || 400).json({ error: M(req, 'e_bad') }));
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
   console.warn('[Hinweis] INVITE_ONLY ist aktiv und ADMIN_EMAILS ist leer: Ohne Einladung kann sich niemand erstmals anmelden. Trage ADMIN_EMAILS=deine@adresse.de in die .env ein.');
 app.listen(PORT, () => console.log(`${APP_NAME} ${APP_VERSION} läuft auf ${BASE_URL}`));
