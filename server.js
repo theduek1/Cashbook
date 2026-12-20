@@ -222,6 +222,8 @@ addCol('users', 'claim_code', 'TEXT');
 addCol('memberships', 'display_name', 'TEXT');
 // Art für den Ein-Tipp-Knopf (+1), pro Person und Gruppe
 addCol('memberships', 'quick_type_id', 'INTEGER');
+// Standard-Art der Gruppe für den Ein-Tipp-Knopf (Admin legt sie im Katalog fest)
+addCol('clubs', 'default_type_id', 'INTEGER');
 addCol('login_tokens', 'claim_code', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
@@ -512,7 +514,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, m.is_admin, m.quick_type_id FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.default_type_id, m.is_admin, m.quick_type_id FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -526,20 +528,21 @@ club.get('/', (req, res) => res.json({
   id: req.club.id, name: req.club.name,
   term_item: req.club.term_item, term_items: req.club.term_items, term_period: req.club.term_period,
   self_only: !!req.club.self_only,
-  quick_type_id: req.club.quick_type_id || null,
+  default_type_id: req.club.default_type_id || null,
+  quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
 
-// Art für den Ein-Tipp-Knopf der angemeldeten Person festlegen (null = erste Art im Katalog)
-club.put('/quick', jsonOnly, (req, res) => {
+// Standard-Art für den Ein-Tipp-Knopf der Gruppe festlegen (null = keine, dann die erste im Katalog)
+club.put('/default-type', adminOnly, jsonOnly, (req, res) => {
   let id = null;
   if (req.body.type_id !== null && req.body.type_id !== undefined) {
     const ty = db.prepare('SELECT id FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
     if (!ty) return res.status(400).json({ error: M(req, 'e_person_type') });
     id = ty.id;
   }
-  db.prepare('UPDATE memberships SET quick_type_id = ? WHERE club_id = ? AND user_id = ?').run(id, req.club.id, req.user.id);
-  res.json({ ok: true, quick_type_id: id });
+  db.prepare('UPDATE clubs SET default_type_id = ? WHERE id = ?').run(id, req.club.id);
+  res.json({ ok: true, default_type_id: id });
 });
 
 // Gruppenname und Begriffe (Mehrzahl, Zeitraum) ändern; es müssen nur die geänderten Felder gesendet werden
@@ -701,7 +704,7 @@ club.post('/penalties', jsonOnly, (req, res) => {
 
   // Ein-Tipp-Art lernen: wählt die Person mehr als 3× hintereinander eine andere Art als die bisherige, wird diese ihre neue Ein-Tipp-Art
   if (req.club.self_only && receiver.user_id === req.user.id) {
-    const cur = req.club.quick_type_id || (db.prepare('SELECT id FROM penalty_types WHERE club_id = ? AND active = 1 ORDER BY name COLLATE NOCASE LIMIT 1').get(req.club.id) || {}).id;
+    const cur = req.club.quick_type_id || req.club.default_type_id || (db.prepare('SELECT id FROM penalty_types WHERE club_id = ? AND active = 1 ORDER BY name COLLATE NOCASE LIMIT 1').get(req.club.id) || {}).id;
     const last = db.prepare('SELECT type_id FROM penalties WHERE club_id = ? AND receiver_id = ? AND type_id IS NOT NULL ORDER BY id DESC LIMIT 4').all(req.club.id, req.user.id);
     if (last.length === 4 && last.every(x => x.type_id === type.id) && type.id !== cur)
       db.prepare('UPDATE memberships SET quick_type_id = ? WHERE club_id = ? AND user_id = ?').run(type.id, req.club.id, req.user.id);
