@@ -101,3 +101,6 @@ Die Oberfläche passt sich Handy, Tablet und Desktop an (Tabs und Zeilen brechen
 
 ## Suche und Reihenfolge
 In der Rangliste und in der Liste der Einträge gibt es oben ein Feld „Nach Namen filtern“ (ohne Beachtung von Groß-/Kleinschreibung und Akzenten; in der Liste wird nach Empfänger und Eintragendem gesucht). In Gruppen mit „nur eigene Einträge“, zum Beispiel Kaffee, steht die angemeldete Person in der Rangliste immer ganz oben.
+
+## Namen ändern
+Admins können im Tab „Gruppe“ bei jedem Mitglied „Name ändern“ wählen. Bei bereits angemeldeten Personen gilt der neue Name in allen ihren Gruppen. Jede Person kann ihren eigenen Namen außerdem oben unter „Name ändern“ selbst anpassen. Im Protokoll bleiben ältere Einträge mit dem Namen von damals stehen.

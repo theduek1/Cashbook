@@ -609,8 +609,9 @@ club.post('/people', adminOnly, jsonOnly, (req, res) => {
   })();
   res.json({ id, claim_code: code });
 });
+// Admin ändert den Namen eines Mitglieds (auch angemeldeter Personen; der Name gilt dann in allen Gruppen dieser Person)
 club.patch('/people/:id', adminOnly, jsonOnly, (req, res) => {
-  const u = pendingMember(req.club.id, Number(req.params.id));
+  const u = db.prepare('SELECT u.* FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.club_id = ? AND u.id = ?').get(req.club.id, Number(req.params.id));
   if (!u) return res.status(404).json({ error: M(req, 'e_member_nf') });
   const name = clean(req.body.name, 40);
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });

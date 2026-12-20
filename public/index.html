@@ -124,6 +124,7 @@ de: {
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
   pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
+  rename_global: 'Der Name gilt für diese Person in allen ihren Gruppen.',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -163,6 +164,7 @@ en: {
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
   pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   filter_ph: 'Filter by name', filter_none: 'No matches.',
+  rename_global: 'The name applies to this person in all of their groups.',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -202,6 +204,7 @@ it: {
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
   pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
+  rename_global: 'Il nome vale per questa persona in tutti i suoi gruppi.',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -567,7 +570,7 @@ function viewClub() {
         <button class="danger small" data-rm="${u.id}">${esc(t('remove'))}</button></div></div>`
       : `<div class="row"><div class="grow">
         <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</div><div class="sub">${esc(u.email)}</div></div>
-        <div class="btns"><button class="ghost small" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
+        <div class="btns"><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button><button class="ghost small" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
         <button class="danger small" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div></div>`).join('');
     h += `<h2>${esc(t('danger_zone'))}</h2><p class="sub">${esc(t('reset_hint'))}</p><button class="danger" id="reset">${esc(t('reset_btn'))}</button>`;
   } else {
@@ -603,7 +606,7 @@ function viewClub() {
         () => act(() => capi('POST', `/people/${u.id}/claim`, {}))); });
     document.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => {
       const u = state.users.find(x => x.id === Number(b.dataset.pn));
-      openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="pnn">${esc(t('rename_label'))}</label><input id="pnn" maxlength="40" value="${esc(u.name)}">`, t('save'),
+      openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="pnn">${esc(t('rename_label'))}</label><input id="pnn" maxlength="40" value="${esc(u.name)}">${u.pending ? '' : `<p class="sub">${esc(t('rename_global'))}</p>`}`, t('save'),
         () => act(() => capi('PATCH', `/people/${u.id}`, { name: $('#pnn').value }))); });
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
