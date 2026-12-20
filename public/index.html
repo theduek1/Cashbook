@@ -16,43 +16,58 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}}
 :root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 14px 80px}
 h1{font-size:22px;margin:0}h2{font-size:18px;margin:20px 0 8px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
-.who{font-size:14px;color:var(--mute);text-align:right}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;margin-bottom:12px}
+.hl{min-width:0;flex:1 1 auto}
+.who{font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 1 auto;min-width:0}
+.whobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+button{font:inherit;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 12px;cursor:pointer;min-height:40px}
+button.small{padding:4px 10px;font-size:13px;min-height:32px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
 nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
-.grow{flex:1;min-width:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.grow{flex:1 1 140px;min-width:0}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .name{font-weight:600;overflow-wrap:anywhere}
-.sub{font-size:13px;color:var(--mute)}
+.sub{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .sum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--red);white-space:nowrap}
 .total{display:flex;justify-content:space-between;padding:10px 12px;font-weight:700}
 button.btn,dialog button{font:inherit;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:8px 12px;cursor:pointer}
 button.ghost{background:none;color:var(--ink);border-color:var(--line)}
 button.danger{background:none;color:var(--red);border-color:var(--red)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%}
-.langsel{width:auto;padding:2px 6px;font-size:13px;margin-top:4px}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%;min-width:0;max-width:100%}
+.langsel{width:auto;padding:4px 6px;font-size:13px;margin:0;min-height:32px}
 .langrow{text-align:right;margin-bottom:8px}
 select#clubsel{width:auto;max-width:100%;font-weight:600;margin:4px 0 2px;padding:5px 8px}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);padding:18px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);max-height:90vh;overflow:auto;padding:18px}
 dialog::backdrop{background:#0008}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .err{color:var(--red);min-height:1.4em;font-size:14px}
 .login{max-width:380px;margin:10vh auto 0}
-.inline{display:flex;gap:6px}
+.inline{display:flex;gap:6px;flex-wrap:wrap}
+.inline>input{flex:1 1 140px}
 .form-inline{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:12px}
 .off{opacity:.5}
 .paid .sum{color:var(--accent);text-decoration:line-through}
-.badge{font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
-@media (max-width:480px){.form-inline{grid-template-columns:1fr 90px}.form-inline button{grid-column:1/-1}}
+@media (max-width:480px){
+  .form-inline{grid-template-columns:1fr 110px}.form-inline button{grid-column:1/-1}
+  main{padding:12px 10px 80px}
+  header{flex-direction:column}
+  .who{align-items:flex-start}.whobtns{justify-content:flex-start}
+  .row .ea{width:100%!important}
+  .row>button,.row .btns{margin-left:auto}
+  .login{margin-top:4vh}
+}
 </style>
 </head>
 <body>
@@ -106,6 +121,7 @@ de: {
   leave_group: 'Gruppe verlassen', copied: 'Link kopiert', copy_manual: 'Bitte den markierten Link kopieren.', regen_title: 'Neuen Code erzeugen?', regen_text: 'Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben in der Gruppe.',
   leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
+  pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -143,6 +159,7 @@ en: {
   leave_group: 'Leave group', copied: 'Link copied', copy_manual: 'Please copy the selected link.', regen_title: 'Generate new code?', regen_text: 'The current link and code will stop working. Existing members stay in the group.',
   leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
+  pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -180,6 +197,7 @@ it: {
   leave_group: 'Esci dal gruppo', copied: 'Link copiato', copy_manual: 'Copia il link selezionato.', regen_title: 'Generare un nuovo codice?', regen_text: 'Il link e il codice attuali non funzioneranno più. I membri esistenti restano nel gruppo.',
   leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
+  pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -247,10 +265,12 @@ async function boot() {
   document.title = state.cfg.appName;
   const qp = new URLSearchParams(location.search);
   if (qp.get('lang') in LANGS) { LANG = qp.get('lang'); LS.set('lang', LANG); document.documentElement.lang = LANG; }
-  const jp = qp.get('join');
+  const jp = qp.get('join'), cp = qp.get('claim');
   if (jp) LS.set('pendingJoin', jp);
-  if (jp || qp.has('lang')) history.replaceState(null, '', location.pathname);
+  if (cp) { LS.set('pendingClaim', cp); LS.del('pendingJoin'); }
+  if (jp || cp || qp.has('lang')) history.replaceState(null, '', location.pathname);
   try { state.me = await api('GET', '/api/me'); } catch { return renderLogin(); }
+  LS.del('pendingClaim');
   const pj = LS.get('pendingJoin');
   if (pj) {
     LS.del('pendingJoin');
@@ -287,23 +307,29 @@ async function act(fn) {
   } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); }
 }
 
-function renderLogin() {
+async function renderLogin() {
   state.screen = 'login';
-  const pending = LS.get('pendingJoin') || '';
+  const claim = LS.get('pendingClaim') || '';
+  let claimInfo = null, claimBad = false;
+  if (claim) {
+    try { claimInfo = await api('GET', '/api/claim/' + encodeURIComponent(claim)); }
+    catch { claimBad = true; LS.del('pendingClaim'); }
+  }
+  const pending = claimInfo ? '' : (LS.get('pendingJoin') || '');
   const only = state.cfg.inviteOnly !== false;
-  const intro = pending ? t('login_invited') : only ? t('login_only') : t('login_open');
-  const codeField = pending ? '' : `<label for="ic">${esc(only ? t('invite_first') : t('invite_opt'))}</label><input id="ic" maxlength="200" autocomplete="off">`;
+  const intro = claimInfo ? t('login_claim', { name: claimInfo.name, group: claimInfo.group }) : pending ? t('login_invited') : only ? t('login_only') : t('login_open');
+  const codeField = (pending || claimInfo) ? '' : `<label for="ic">${esc(only ? t('invite_first') : t('invite_opt'))}</label><input id="ic" maxlength="200" autocomplete="off">`;
   $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1>${esc(state.cfg.appName)}</h1>
     <p class="sub">${esc(intro)}</p>
     <form id="lf"><label for="em">${esc(t('email'))}</label><input id="em" type="email" required autocomplete="email">
     ${codeField}
-    <p class="err" id="le"></p><button class="btn">${esc(t('send_link'))}</button></form></div>`;
+    <p class="err" id="le">${claimBad ? esc(t('claim_invalid')) : ''}</p><button class="btn">${esc(t('send_link'))}</button></form></div>`;
   bindLang();
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
     const mail = $('#em').value;
     const invite = pending || ($('#ic') ? $('#ic').value.trim() : '');
-    try { await api('POST', '/api/login', { email: mail, invite });
+    try { await api('POST', '/api/login', { email: mail, invite, claim: claimInfo ? claim : '' });
       $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${t('mail_sent_text', { mail: `<b>${esc(mail)}</b>` })}</p></div>`;
     } catch (er) { if (pending) { LS.del('pendingJoin'); renderLogin(); $('#le').textContent = er.message; } else $('#le').textContent = er.message; }
   };
@@ -339,12 +365,12 @@ function render() {
   const tabs = [['board', t('tab_board')], ['log', T().term_items], ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
-    <header><div><h1>${esc(state.cfg.appName)}</h1>
+    <header><div class="hl"><h1>${esc(state.cfg.appName)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
       <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
-      <div class="who">${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}<br>
-      <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">${esc(t('rename'))}</button>
-      <button class="ghost" style="padding:2px 8px;font-size:13px" id="logout">${esc(t('logout'))}</button><br>${langSelect()}</div></header>
+      <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
+      <span class="whobtns"><button class="ghost small" id="rename">${esc(t('rename'))}</button>
+      <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
     <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))}</p>`;
@@ -360,7 +386,7 @@ function render() {
 function viewBoard() {
   const sum = state.users.reduce((s, u) => s + u.total_cents, 0), it = T();
   $('#view').innerHTML = state.users.map(u => `
-    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' ' + esc(t('you')) : ''}</div>
+    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
     <div class="sub">${esc(nItems(u.count))}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
     ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('')
@@ -505,11 +531,19 @@ function viewClub() {
       <button class="btn" id="sos">${esc(t('save'))}</button>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
       <p class="sub">${t('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
-      <button class="ghost" id="regen" style="padding:2px 8px;font-size:13px">${esc(t('regen'))}</button></p>
-      <h2>${esc(t('members'))}</h2>` + state.users.map(u => `<div class="row"><div class="grow">
+      <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
+      <h2>${esc(t('add_person'))}</h2>
+      <p class="sub">${esc(t('add_person_hint'))}</p>
+      <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>
+      <h2>${esc(t('members'))}</h2>` + state.users.map(u => u.pending ? `<div class="row"><div class="grow">
+        <div class="name">${esc(u.name)}<span class="badge">${esc(t('pending_badge'))}</span></div></div>
+        <div class="btns"><button class="ghost small" data-cc="${u.id}">${esc(t('claim_copy'))}</button>${navigator.share ? `<button class="ghost small" data-cs="${u.id}">${esc(t('share'))}</button>` : ''}
+        <button class="ghost small" data-cn="${u.id}">${esc(t('claim_regen'))}</button><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>
+        <button class="danger small" data-rm="${u.id}">${esc(t('remove'))}</button></div></div>`
+      : `<div class="row"><div class="grow">
         <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</div><div class="sub">${esc(u.email)}</div></div>
-        <button class="ghost" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
-        <button class="danger" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div>`).join('');
+        <div class="btns"><button class="ghost small" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
+        <button class="danger small" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div></div>`).join('');
     h += `<h2>${esc(t('danger_zone'))}</h2><p class="sub">${esc(t('reset_hint'))}</p><button class="danger" id="reset">${esc(t('reset_btn'))}</button>`;
   } else {
     h += `<p class="sub">${esc(t(state.users.length === 1 ? 'members_one' : 'members_n', { n: state.users.length }))}</p>
@@ -528,6 +562,24 @@ function viewClub() {
       () => act(() => capi('POST', '/invite', {})));
     $('#reset').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('reset_title'))}</h2><p class="sub">${esc(t('reset_text'))}</p><input id="rc" autocomplete="off" aria-label="${esc(t('group_name'))}" placeholder="${esc(c.name)}">`, t('reset_ok'),
       () => act(async () => { await capi('POST', '/reset', { confirm: $('#rc').value }); state.seasonView = null; toast(t('reset_done')); }));
+    const claimLink = (code) => `${location.origin}/?claim=${code}`;
+    const codeOf = (id) => state.users.find(x => x.id === Number(id)).claim_code;
+    $('#apf').onsubmit = (e) => { e.preventDefault();
+      act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value });
+        try { await navigator.clipboard.writeText(claimLink(r.claim_code)); } catch {}
+        toast(t('person_added')); }); };
+    document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () =>
+      (navigator.clipboard ? navigator.clipboard.writeText(claimLink(codeOf(b.dataset.cc))) : Promise.reject()).then(() => toast(t('copied')), () => toast(claimLink(codeOf(b.dataset.cc)))));
+    document.querySelectorAll('[data-cs]').forEach(b => b.onclick = () =>
+      navigator.share({ text: t('share_text', { group: c.name }), url: claimLink(codeOf(b.dataset.cs)) }).catch(() => {}));
+    document.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
+      const u = state.users.find(x => x.id === Number(b.dataset.cn));
+      openDialog(`<h2 style="margin-top:0">${esc(t('claim_regen_title'))}</h2><p class="sub">${esc(t('claim_regen_text', { name: u.name }))}</p>`, t('claim_regen'),
+        () => act(() => capi('POST', `/people/${u.id}/claim`, {}))); });
+    document.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => {
+      const u = state.users.find(x => x.id === Number(b.dataset.pn));
+      openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="pnn">${esc(t('rename_label'))}</label><input id="pnn" maxlength="40" value="${esc(u.name)}">`, t('save'),
+        () => act(() => capi('PATCH', `/people/${u.id}`, { name: $('#pnn').value }))); });
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {

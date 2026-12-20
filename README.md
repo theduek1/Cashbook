@@ -92,3 +92,9 @@ Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfl�
 
 ## Gruppe leeren
 Admins finden im Tab „Gruppe“ unter „Gefahrenzone“ die Funktion „Gruppe leeren“. Sie löscht alle Einträge, das Archiv mit den Bezahlt-Markierungen und das Protokoll. Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher wird automatisch eine Sicherung der Datenbank im Ordner `pre-update` neben der Datenbank angelegt (`vor-leeren-….sqlite`, die letzten 5 bleiben).
+
+## Personen ohne Anmeldung
+Admins können im Tab „Gruppe“ unter „Person ohne Anmeldung hinzufügen“ eine Person nur mit Namen eintragen. Für sie lassen sich sofort Einträge erfassen, auch in Gruppen mit „nur eigene Einträge“. Jede Person bekommt einen persönlichen Link (`/?claim=…`), den der Admin kopiert oder teilt. Wer ihn öffnet, gibt seine E-Mail-Adresse ein, bekommt den Login-Link und ist danach mit dem Namen und allen Einträgen verknüpft. Der Link gilt nur einmal und umgeht die Einladungspflicht nur für diese Person. Hat die Adresse schon ein Konto, werden die Einträge diesem Konto zugeordnet. „Neuer Link“ macht den alten ungültig.
+
+## Darstellung
+Die Oberfläche passt sich Handy, Tablet und Desktop an (Tabs und Zeilen brechen um, nichts wird abgeschnitten).
