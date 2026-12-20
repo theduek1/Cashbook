@@ -2,35 +2,25 @@ services:
   app:
     build: .
     restart: unless-stopped
+    init: true
+    # Eigener DNS-Server: auf manchen NAS-Systemen zeigt der Container sonst auf [::1] und findet keine Server (Mailversand)
+    dns:
+      - ${DNS_SERVER:-9.9.9.9}
     env_file: .env
     environment:
       PORT: "3000"
       DB_FILE: /data/data.sqlite
     volumes:
       - data:/data
-    expose:
-      - "3000"
-
-  # HTTPS-Reverse-Proxy mit automatischem Zertifikat (Let's Encrypt)
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
+    # Von außen erreichbar auf APP_PORT (Standard 3010), z. B. als Ziel für Cloudflare Tunnel oder einen Reverse-Proxy
     ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      DOMAIN: ${DOMAIN:-http://localhost}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - app
+      - "${APP_PORT:-3010}:3000"
 
-  # Tägliche Sicherung der SQLite-Datenbank nach /backups (letzte 14 werden behalten)
+  # Tägliche Sicherung der SQLite-Datenbank nach /backups (die letzten 14 werden behalten)
   backup:
     build: .
     restart: unless-stopped
+    init: true
     command: ["node", "backup.js"]
     environment:
       DB_FILE: /data/data.sqlite
@@ -53,5 +43,3 @@ services:
 volumes:
   data:
   backups:
-  caddy_data:
-  caddy_config:

@@ -3,16 +3,19 @@
 Node.js + SQLite. Anmeldung per Login-Link an die E-Mail-Adresse. Mehrere Vereine möglich.
 
 ## Docker (empfohlen)
-Enthalten: die App, Caddy als HTTPS-Proxy mit automatischem Zertifikat, tägliche Datenbank-Sicherung und optional ein Test-Mailserver.
+Enthalten: die App mit SQLite-Datenbank, eine tägliche Datenbank-Sicherung und optional ein Test-Mailserver. Ein eigener HTTPS-Proxy ist nicht dabei: Die App lauscht auf `APP_PORT` (Standard 3010) per HTTP. HTTPS übernimmt, was davor sitzt, zum Beispiel ein Cloudflare-Tunnel oder ein Reverse-Proxy wie Caddy oder nginx.
 ```
-cp .env.example .env     # DOMAIN, BASE_URL, APP_NAME und SMTP eintragen
+cp .env.example .env     # BASE_URL, APP_NAME und SMTP eintragen
 docker compose up -d --build
 ```
-- **Mit eigener Domain:** `DOMAIN=kasse.example.de` und `BASE_URL=https://kasse.example.de` setzen. Die Domain muss auf den Server zeigen, Port 80 und 443 müssen erreichbar sein. Caddy holt das Zertifikat selbst.
-- **Lokal testen:** `DOMAIN=http://localhost`, `BASE_URL=http://localhost`, dann `docker compose --profile test up -d --build` und in `.env` `SMTP_HOST=mailpit`, `SMTP_PORT=1025` setzen. Login-Mails erscheinen auf http://localhost:8025. Ohne SMTP stehen die Links in `docker compose logs app`.
+- **Erreichbar:** auf `http://<Server>:3010`. Beim Cloudflare-Tunnel zeigt das Ziel auf diese Adresse. `BASE_URL` ist die öffentliche Adresse mit `https://`, sie steckt in der Login-Mail und entscheidet, ob das Sitzungs-Cookie „Secure" ist.
+- **Anderen Port:** `APP_PORT` in der `.env` ändern.
+- **Lokal testen:** `BASE_URL=http://localhost:3010`, dann `docker compose --profile test up -d --build` und in `.env` `SMTP_HOST=mailpit`, `SMTP_PORT=1025` setzen. Login-Mails erscheinen auf http://localhost:8025. Ohne SMTP stehen die Links in `docker compose logs app`.
 - **Daten:** Die Datenbank liegt im Volume `data`, Sicherungen im Volume `backups` (täglich, die letzten 14). Sicherungen anzeigen: `docker compose run --rm --entrypoint ls backup /backups`.
 - **Wiederherstellen:** `docker compose stop app backup`, dann eine Sicherung als `/data/data.sqlite` zurückkopieren (z. B. `docker compose run --rm --entrypoint sh backup -c "cp /backups/DATEI.sqlite /data/data.sqlite && rm -f /data/data.sqlite-wal /data/data.sqlite-shm"`), danach `docker compose up -d`.
-- **Update:** neue Dateien einspielen, `docker compose up -d --build`.
+- **Update:** neue Dateien einspielen, `docker compose up -d --build --remove-orphans`.
+- **Mailversand schlägt fehl** und das Log zeigt `lookup … [::1]:53 … connection refused`: Der Container findet keinen DNS-Server (häufig auf NAS-Systemen). Die Compose-Datei setzt deshalb `DNS_SERVER` (Standard 9.9.9.9). Bei Bedarf in der `.env` ändern und `docker compose up -d --force-recreate` ausführen.
+- **Ohne eigenes HTTPS** läuft die Verbindung zwischen Proxy und App unverschlüsselt. Das ist im Heimnetz üblich. Wer Cloudflare nutzt, beachte, dass Cloudflare den Datenverkehr bei sich entschlüsselt.
 
 ## Start ohne Docker
 ```

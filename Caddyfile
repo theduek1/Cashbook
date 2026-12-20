@@ -1,6 +1,0 @@
-# DOMAIN kommt aus der .env. Eine echte Domain (z. B. kasse.example.de) bekommt automatisch ein HTTPS-Zertifikat.
-# Zum lokalen Testen DOMAIN=http://localhost setzen, dann läuft es ohne HTTPS.
-{$DOMAIN:http://localhost} {
-	encode gzip
-	reverse_proxy app:3000
-}
