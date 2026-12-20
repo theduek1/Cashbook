@@ -111,3 +111,6 @@ Die Rangliste lässt sich nach Betrag, Vorname oder Nachname sortieren (Auswahl 
 ## Ein-Tipp-Eintrag und Einträge ändern
 - In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) gibt es in der Rangliste bei der eigenen Zeile den Knopf „+1 <Getränk>“. Ein Tipp trägt einen Eintrag ein, danach erscheint sieben Sekunden lang „Rückgängig“. Welches Getränk gilt, bestimmt die zuletzt über „+ Getränk“ gewählte Art, sonst die erste im Katalog.
 - In der Liste der Einträge können die eintragende Person und Admins mit „Ändern“ Art, Anzahl und Ort nachträglich anpassen (nur im laufenden Zeitraum, archivierte Einträge bleiben unverändert). Bei gleicher Art bleibt der ursprüngliche Einzelpreis, bei einer anderen Art gilt der aktuelle Katalogpreis. Das Protokoll zeigt „vorher“ und „jetzt“.
+
+## Gruppenname als Titel und App-Name
+Oben steht der Name der gewählten Gruppe statt des App-Namens; dasselbe gilt für den Browser-Tab. Wer die Seite als App installiert, bekommt die Gruppe als App-Namen und startet direkt in ihr. Wer mehrere Gruppen hat, installiert sie einzeln: Gruppe wählen, dann installieren. Eine schon installierte App behält ihren bisherigen Namen, bis sie neu installiert wird. Gewechselt wird über die Auswahl „Gruppe wechseln …“ unter dem Titel.

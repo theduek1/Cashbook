@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gruppenkasse">
 <style>
 :root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#5d6e64;--line:#d9e0da;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--field:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}}
@@ -101,7 +102,7 @@ de: {
   create_group: 'Gruppe anlegen', group_name_label: 'Name der Gruppe', group_name_ph: 'z. B. Stammtisch Freitag', template: 'Vorlage',
   tpl_strafe: 'Strafenkasse (Strafen, Katalog mit Beispielen)', tpl_kaffee: 'Kaffeekasse (Getränke, Katalog mit Kaffeesorten)', terms_hint: 'Begriffe und Katalog lassen sich danach jederzeit ändern.',
   join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
-  tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
+  switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
   give_title: '{item} für {name}', choice: 'Auswahl', quantity: 'Anzahl', place_opt: 'Ort (optional)', place_ph: 'z. B. Küche', enter: 'Eintragen',
@@ -143,7 +144,7 @@ en: {
   create_group: 'Create group', group_name_label: 'Group name', group_name_ph: 'e.g. Friday regulars', template: 'Template',
   tpl_strafe: 'Fine box (fines, catalog with examples)', tpl_kaffee: 'Coffee fund (drinks, catalog with coffee types)', terms_hint: 'Terms and catalog can be changed at any time afterwards.',
   join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
-  tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
+  switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
   give_title: '{item} for {name}', choice: 'Choice', quantity: 'Quantity', place_opt: 'Place (optional)', place_ph: 'e.g. Kitchen', enter: 'Add',
@@ -185,7 +186,7 @@ it: {
   create_group: 'Crea gruppo', group_name_label: 'Nome del gruppo', group_name_ph: 'es. Tavolo del venerdì', template: 'Modello',
   tpl_strafe: 'Cassa multe (multe, catalogo con esempi)', tpl_kaffee: 'Cassa del caffè (bevande, catalogo con tipi di caffè)', terms_hint: 'Termini e catalogo si possono modificare in qualsiasi momento.',
   join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
-  tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
+  switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
   give_title: '{item} per {name}', choice: 'Scelta', quantity: 'Quantità', place_opt: 'Luogo (facoltativo)', place_ph: 'es. Cucina', enter: 'Registra',
@@ -301,9 +302,18 @@ async function boot() {
   await enter();
 }
 
+// Titel, Tab-Name und installierter App-Name = Name der gewählten Gruppe
+function applyBrand(name) {
+  const n = name || state.cfg.appName;
+  document.title = n;
+  const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = n;
+  const l = document.querySelector('link[rel="manifest"]');
+  if (l) l.href = '/manifest.webmanifest' + (name ? '?n=' + encodeURIComponent(name) + '&c=' + state.clubId : '');
+}
+
 async function enter() {
   if (!state.me.clubs.length) return renderWelcome();
-  const saved = Number(LS.get('club'));
+  const saved = Number(new URLSearchParams(location.search).get('c')) || Number(LS.get('club'));
   if (!state.me.clubs.some(c => c.id === state.clubId))
     state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
   LS.set('club', state.clubId);
@@ -329,6 +339,7 @@ async function act(fn) {
 }
 
 async function renderLogin() {
+  applyBrand();
   state.screen = 'login';
   const claim = LS.get('pendingClaim') || '';
   let claimInfo = null, claimBad = false;
@@ -357,6 +368,7 @@ async function renderLogin() {
 }
 
 function renderWelcome() {
+  applyBrand();
   state.screen = 'welcome';
   const has = state.me.clubs.length > 0;
   $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1>${esc(state.cfg.appName)}</h1>
@@ -386,8 +398,8 @@ function render() {
   const tabs = [['board', t('tab_board')], ['log', T().term_items], ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
-    <header><div class="hl"><h1>${esc(state.cfg.appName)}</h1>
-      <select id="clubsel" aria-label="${esc(t('group_aria'))}">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
+    <header><div class="hl"><h1>${esc(myClub().name)}</h1>
+      <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
       <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
       <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
       <span class="whobtns"><button class="ghost small" id="rename">${esc(t('rename'))}</button>
@@ -395,8 +407,9 @@ function render() {
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
     <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))}</p>`;
+  applyBrand(myClub().name);
   bindLang();
-  $('#clubsel').onchange = (e) => { if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
+  $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
   $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, t('save'),

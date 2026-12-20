@@ -819,9 +819,13 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));
 // Web-App-Manifest (Installation auf Startbildschirm/Desktop); Name aus APP_NAME
+// Mit ?n=<Gruppenname>&c=<Gruppen-ID> heißt die installierte App wie die gewählte Gruppe und startet direkt dort
 app.get('/manifest.webmanifest', (req, res) => {
+  const gn = typeof req.query.n === 'string' ? req.query.n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
+  const gid = /^\d{1,9}$/.test(String(req.query.c || '')) ? String(req.query.c) : '';
+  const nm = gn || APP_NAME;
   res.type('application/manifest+json').json({
-    name: APP_NAME, short_name: APP_NAME.slice(0, 12), start_url: '/', scope: '/', display: 'standalone',
+    name: nm, short_name: nm.slice(0, 12), start_url: gn && gid ? '/?c=' + gid : '/', id: gn && gid ? '/?c=' + gid : '/', scope: '/', display: 'standalone',
     background_color: '#f1f4f0', theme_color: '#1d6b49',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
