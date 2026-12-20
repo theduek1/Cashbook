@@ -584,7 +584,8 @@ function viewClub() {
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
       <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>
-      <h2>${esc(t('members'))}</h2><p class="sub">${esc(countLine())}</p>` + sortUsers(state.users).map(u => u.pending ? `<div class="row"><div class="grow">
+      <h2>${esc(t('members'))}</h2><p class="sub">${esc(countLine())}</p>
+      <div class="filterrow"><select id="msort" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>` + sortUsers(state.users).map(u => u.pending ? `<div class="row"><div class="grow">
         <div class="name">${esc(u.name)}<span class="badge">${esc(t('pending_badge'))}</span></div></div>
         <div class="btns"><button class="ghost small" data-cc="${u.id}">${esc(t('claim_copy'))}</button>${navigator.share ? `<button class="ghost small" data-cs="${u.id}">${esc(t('share'))}</button>` : ''}
         <button class="ghost small" data-cn="${u.id}">${esc(t('claim_regen'))}</button><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>
@@ -611,6 +612,7 @@ function viewClub() {
       () => act(() => capi('POST', '/invite', {})));
     $('#reset').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('reset_title'))}</h2><p class="sub">${esc(t('reset_text'))}</p><input id="rc" autocomplete="off" aria-label="${esc(t('group_name'))}" placeholder="${esc(c.name)}">`, t('reset_ok'),
       () => act(async () => { await capi('POST', '/reset', { confirm: $('#rc').value }); state.seasonView = null; toast(t('reset_done')); }));
+    $('#msort').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewClub(); };
     const claimLink = (code) => `${location.origin}/?claim=${code}`;
     const codeOf = (id) => state.users.find(x => x.id === Number(id)).claim_code;
     $('#apf').onsubmit = (e) => { e.preventDefault();
