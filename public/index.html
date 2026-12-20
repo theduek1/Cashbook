@@ -129,6 +129,7 @@ de: {
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
   rename_global: 'Der Name gilt nur in dieser Gruppe.',
   sort_sum: 'Nach Betrag', sort_first: 'Nach Vorname', sort_last: 'Nach Nachname', sort_aria: 'Sortierung', count_line: '{n} Personen, davon {r} angemeldet', count_all: '{n} Personen, alle angemeldet', count_one: '1 Person, angemeldet',
+  edit_btn: 'Ändern', edit_title: 'Eintrag ändern', edit_done: 'Eintrag geändert.', undo: 'Rückgängig', undone: 'Rückgängig gemacht.', quick_done: '{name} eingetragen.', audit_edit: '{a} hat einen Eintrag für {r} geändert: vorher {old}, jetzt {what}',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -170,6 +171,7 @@ en: {
   filter_ph: 'Filter by name', filter_none: 'No matches.',
   rename_global: 'The name applies only in this group.',
   sort_sum: 'By amount', sort_first: 'By first name', sort_last: 'By last name', sort_aria: 'Sort order', count_line: '{n} people, {r} signed in', count_all: '{n} people, all signed in', count_one: '1 person, signed in',
+  edit_btn: 'Edit', edit_title: 'Edit entry', edit_done: 'Entry changed.', undo: 'Undo', undone: 'Undone.', quick_done: '{name} added.', audit_edit: '{a} changed an entry for {r}: before {old}, now {what}',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -211,6 +213,7 @@ it: {
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
   rename_global: 'Il nome vale solo in questo gruppo.',
   sort_sum: 'Per importo', sort_first: 'Per nome', sort_last: 'Per cognome', sort_aria: 'Ordinamento', count_line: '{n} persone, {r} registrate', count_all: '{n} persone, tutte registrate', count_one: '1 persona, registrata',
+  edit_btn: 'Modifica', edit_title: 'Modifica voce', edit_done: 'Voce modificata.', undo: 'Annulla', undone: 'Annullato.', quick_done: '{name} aggiunto.', audit_edit: '{a} ha modificato una voce per {r}: prima {old}, ora {what}',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -233,6 +236,11 @@ const when = (iso) => new Date(iso).toLocaleString(LOCALES[LANG], {dateStyle:'me
 const day = (iso) => new Date(iso).toLocaleDateString(LOCALES[LANG]);
 const toCents = (s) => { const n = Number(String(s).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
 const money = (c) => (c / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ',');
+function toastUndo(msg, fn) {
+  const el = $('#toast'); el.innerHTML = `${esc(msg)} <button class="ghost small" id="undoBtn" style="color:inherit;border-color:currentColor;margin-left:8px">${esc(t('undo'))}</button>`;
+  el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 7000);
+  $('#undoBtn').onclick = () => { el.style.display = 'none'; clearTimeout(toast.h); fn(); };
+}
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
 const langSelect = () => `<select id="lang" class="langsel" aria-label="${esc(t('lang_label'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 function bindLang() {
@@ -430,37 +438,57 @@ function viewBoard() {
     <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
     <div class="sub">${esc(nItems(u.count))}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
+    ${state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin())) ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}
     ${state.club.self_only && u.id !== me && !(u.pending && isAdmin()) ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
       + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
       + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
     document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
+    document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => quickAdd(Number(b.dataset.quick)));
   };
   $('#sortsel').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewBoard(); };
   filterBox(draw); draw();
 }
 
+const quickKey = () => 'quick_' + state.clubId;
+// Art für „+1“: zuletzt gewählte, sonst die erste aktive
+const quickType = () => state.types.find(x => x.id === Number(LS.get(quickKey()))) || state.types[0];
+async function quickAdd(receiverId) {
+  const ty = quickType(); if (!ty) return toast(t('catalog_empty'));
+  let id = null;
+  await act(async () => { const r = await capi('POST', '/penalties', { receiver_id: receiverId, type_id: ty.id, quantity: 1 }); id = r.id; });
+  if (id) toastUndo(t('quick_done', { name: ty.name }), () => act(async () => { await capi('DELETE', '/penalties/' + id); toast(t('undone')); }));
+}
 function giveDialog(receiverId) {
   const u = state.users.find(x => x.id === receiverId), it = T();
   if (!state.types.length) return toast(t('catalog_empty'));
   openDialog(`<h2 style="margin-top:0">${esc(t('give_title', { item: it.term_item, name: u.name }))}</h2>
-    <label for="gt">${esc(t('choice'))}</label><select id="gt">${state.types.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <label for="gt">${esc(t('choice'))}</label><select id="gt">${state.types.map(x => `<option value="${x.id}" ${x === quickType() ? 'selected' : ''}>${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
-    () => act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
+    () => { LS.set(quickKey(), $('#gt').value); act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
 }
 
 const penRow = (p, del) => `<div class="row"><div class="grow">
   <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
   <div class="sub">${esc(t('by_line', { name: p.giver_name, when: when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
   <div class="sum">${eur(p.amount_cents)}</div>
-  ${del ? `<button class="danger" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button>` : ''}</div>`;
+  ${del ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
 
+function editDialog(p) {
+  const opts = state.types.some(x => x.id === p.type_id) ? state.types : [{ id: p.type_id, name: p.type_name, amount_cents: p.amount_cents / p.quantity }, ...state.types];
+  openDialog(`<h2 style="margin-top:0">${esc(t('edit_title'))}</h2><p class="sub">${esc(p.receiver_name)}</p>
+    <label for="et">${esc(t('choice'))}</label><select id="et">${opts.map(x => `<option value="${x.id}" ${x.id === p.type_id ? 'selected' : ''}>${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <label for="eq">${esc(t('quantity'))}</label><input id="eq" type="number" inputmode="numeric" min="1" max="99" step="1" value="${p.quantity}">
+    <label for="el">${esc(t('place_opt'))}</label><input id="el" maxlength="100" value="${esc(p.location || '')}" placeholder="${esc(t('place_ph'))}">`, t('save'),
+    () => act(async () => { await capi('PUT', '/penalties/' + p.id, { type_id: Number($('#et').value), quantity: Number($('#eq').value) || 1, location: $('#el').value }); toast(t('edit_done')); }));
+}
 function viewLog() {
   if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
   $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
   const draw = () => {
     const list = state.penalties.filter(p => matches(state.q, p.receiver_name, p.giver_name));
     $('#list').innerHTML = list.length ? list.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDialog(state.penalties.find(x => x.id === Number(b.dataset.edit))));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
       openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
         () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
@@ -482,6 +510,9 @@ async function viewAudit() {
     if (r.action === 'delete') return t('audit_del', { a, r: esc(r.receiver_name), what: what(r), g: esc(r.giver_name) });
     if (r.action === 'close') return t('audit_close', { a, detail });
     if (r.action === 'reopen') return t('audit_reopen', { a, detail });
+    if (r.action === 'edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
+      const old = `${o.q > 1 ? o.q + '× ' : ''}${esc(o.n)} (${eur(o.c || 0)})${o.l ? ', ' + esc(o.l) : ''}`;
+      return t('audit_edit', { a, r: `<b>${esc(r.receiver_name)}</b>`, old, what: what(r) }); }
     if (r.action === 'reset') return t('audit_reset', { a });
     return `${a}: ${esc(r.action)}`;
   };

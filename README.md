@@ -107,3 +107,7 @@ Admins können im Tab „Gruppe“ bei jedem Mitglied „Name ändern“ wählen
 
 ## Sortierung und Anzahl
 Die Rangliste lässt sich nach Betrag, Vorname oder Nachname sortieren (Auswahl neben dem Filterfeld, wird im Browser gemerkt). Als Vorname gilt das erste, als Nachname das letzte Wort des Namens. In Gruppen mit „nur eigene Einträge“ bleibt die angemeldete Person immer oben. Dieselbe Auswahl gibt es über der Mitgliederliste im Tab „Gruppe“. Über der Rangliste und im Tab „Gruppe“ steht, wie viele Personen es gibt und wie viele davon angemeldet sind (Personen, die ein Admin nur mit Namen eingetragen hat, zählen als noch nicht angemeldet).
+
+## Ein-Tipp-Eintrag und Einträge ändern
+- In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) gibt es in der Rangliste bei der eigenen Zeile den Knopf „+1 <Getränk>“. Ein Tipp trägt einen Eintrag ein, danach erscheint sieben Sekunden lang „Rückgängig“. Welches Getränk gilt, bestimmt die zuletzt über „+ Getränk“ gewählte Art, sonst die erste im Katalog.
+- In der Liste der Einträge können die eintragende Person und Admins mit „Ändern“ Art, Anzahl und Ort nachträglich anpassen (nur im laufenden Zeitraum, archivierte Einträge bleiben unverändert). Bei gleicher Art bleibt der ursprüngliche Einzelpreis, bei einer anderen Art gilt der aktuelle Katalogpreis. Das Protokoll zeigt „vorher“ und „jetzt“.

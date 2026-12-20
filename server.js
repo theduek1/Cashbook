@@ -41,7 +41,7 @@ const MSG = {
     e_group_name_empty: 'Der Gruppenname darf nicht leer sein.', e_terms_empty: 'Begriffe dürfen nicht leer sein.', e_nothing: 'Nichts zu ändern.',
     e_member_nf: 'Mitglied nicht gefunden.', e_one_admin: 'Es muss mindestens ein Administrator bleiben.', e_name_amount: 'Name und Betrag prüfen.',
     e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
-    e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.',
+    e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     e_bad: 'Ungültige Anfrage.',
@@ -59,7 +59,7 @@ const MSG = {
     e_group_name_empty: 'The group name must not be empty.', e_terms_empty: 'Terms must not be empty.', e_nothing: 'Nothing to change.',
     e_member_nf: 'Member not found.', e_one_admin: 'At least one administrator must remain.', e_name_amount: 'Please check the name and amount.',
     e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
-    e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.',
+    e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     e_bad: 'Invalid request.',
@@ -77,7 +77,7 @@ const MSG = {
     e_group_name_empty: 'Il nome del gruppo non può essere vuoto.', e_terms_empty: 'I termini non possono essere vuoti.', e_nothing: 'Niente da modificare.',
     e_member_nf: 'Membro non trovato.', e_one_admin: 'Deve rimanere almeno un amministratore.', e_name_amount: 'Controlla nome e importo.',
     e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
-    e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.',
+    e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     e_bad: 'Richiesta non valida.',
@@ -657,7 +657,7 @@ const mName = (cid, uid) => (db.prepare('SELECT COALESCE(m.display_name, u.name)
 
 // Strafen
 const PEN_SELECT = `
-  SELECT p.id, p.type_name, p.amount_cents, p.quantity, p.location, p.created_at,
+  SELECT p.id, p.type_id, p.type_name, p.amount_cents, p.quantity, p.location, p.created_at,
          p.receiver_id, COALESCE(mr.display_name, r.name) AS receiver_name, p.giver_id, COALESCE(mg.display_name, g.name) AS giver_name
   FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id
   LEFT JOIN memberships mr ON mr.club_id = p.club_id AND mr.user_id = p.receiver_id
@@ -679,10 +679,32 @@ club.post('/penalties', jsonOnly, (req, res) => {
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: M(req, 'e_qty') });
   const location = clean(req.body.location, 100) || null;
   // Name und Betrag werden als Momentaufnahme gespeichert, spätere Katalogänderungen verändern alte Einträge nicht.
-  db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, location, created_at)
+  const ins = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, location, created_at)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(req.club.id, currentSeason(req.club.id).id, receiver.user_id, req.user.id, type.id, type.name, type.amount_cents * qty, qty, location, iso());
   logEvent(req.club.id, 'add', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, receiver.user_id), giver_name: mName(req.club.id, req.user.id), type_name: type.name, quantity: qty, amount_cents: type.amount_cents * qty, location });
+  res.json({ ok: true, id: ins.lastInsertRowid });
+});
+
+// Eintrag ändern (Art, Anzahl, Ort): nur im laufenden Zeitraum, nur durch die eintragende Person oder einen Admin
+club.put('/penalties/:id', jsonOnly, (req, res) => {
+  const p = db.prepare('SELECT * FROM penalties WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!p) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (p.season_id !== currentSeason(req.club.id).id) return res.status(403).json({ error: M(req, 'e_edit_archived') });
+  if (p.giver_id !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_edit_perm') });
+  const qty = req.body.quantity === undefined ? p.quantity : Number(req.body.quantity);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: M(req, 'e_qty') });
+  const location = req.body.location === undefined ? p.location : (clean(req.body.location, 100) || null);
+  let typeId = p.type_id, typeName = p.type_name, unit = p.amount_cents / p.quantity;
+  if (req.body.type_id !== undefined && Number(req.body.type_id) !== p.type_id) {
+    const type = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
+    if (!type) return res.status(400).json({ error: M(req, 'e_person_type') });
+    typeId = type.id; typeName = type.name; unit = type.amount_cents;
+  }
+  const amount = Math.round(unit * qty);
+  db.prepare('UPDATE penalties SET type_id = ?, type_name = ?, quantity = ?, amount_cents = ?, location = ? WHERE id = ?').run(typeId, typeName, qty, amount, location, p.id);
+  logEvent(req.club.id, 'edit', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, p.receiver_id), giver_name: mName(req.club.id, p.giver_id),
+    type_name: typeName, quantity: qty, amount_cents: amount, location, detail: JSON.stringify({ n: p.type_name, q: p.quantity, c: p.amount_cents, l: p.location }) });
   res.json({ ok: true });
 });
 
