@@ -43,7 +43,7 @@ const MSG = {
     e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
-    e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.',
+    e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.',
     e_bad: 'Ungültige Anfrage.',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
     page_title: 'Anmelden', page_btn: 'Jetzt anmelden', page_bad_link: 'Der Link ist ungültig oder abgelaufen.', page_new_link: 'Neuen Link anfordern',
@@ -61,7 +61,7 @@ const MSG = {
     e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
-    e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.',
+    e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.',
     e_bad: 'Invalid request.',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
     page_title: 'Sign in', page_btn: 'Sign in now', page_bad_link: 'The link is invalid or has expired.', page_new_link: 'Request a new link',
@@ -79,7 +79,7 @@ const MSG = {
     e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
-    e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.',
+    e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.',
     e_bad: 'Richiesta non valida.',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
     page_title: 'Accedi', page_btn: 'Accedi ora', page_bad_link: 'Il link non è valido o è scaduto.', page_new_link: 'Richiedi un nuovo link',
@@ -650,6 +650,32 @@ club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
       .run(req.club.id, clean(req.body.new_name, 60) || `${req.club.term_period} ${new Date().getFullYear() + 1}`, ts);
   })();
   logEvent(req.club.id, 'close', req.user.name, { detail: clean(req.body.closed_name, 60) || null });
+  res.json({ ok: true });
+});
+
+// Gruppe komplett leeren: alle Einträge, Abrechnungen/Archiv und das Protokoll werden gelöscht.
+// Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Sicherheit: Gruppenname bestätigen + automatische Sicherung.
+club.post('/reset', adminOnly, jsonOnly, (req, res) => {
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
+  try {
+    const fs = require('fs');
+    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
+    fs.mkdirSync(dir, { recursive: true });
+    db.prepare('VACUUM INTO ?').run(path.join(dir, `vor-leeren-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
+    const old = fs.readdirSync(dir).filter((f) => /^vor-leeren-.*\.sqlite$/.test(f)).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
+  } catch (e) { console.error('[Leeren] Sicherung fehlgeschlagen:', e.message); }
+  const cid = req.club.id;
+  db.transaction(() => {
+    const cur = currentSeason(cid);
+    db.prepare('DELETE FROM season_payments WHERE season_id IN (SELECT id FROM seasons WHERE club_id = ?)').run(cid);
+    db.prepare('DELETE FROM penalties WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
+    db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
+    db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);
+  })();
+  logEvent(cid, 'reset', req.user.name);
   res.json({ ok: true });
 });
 

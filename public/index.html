@@ -105,6 +105,7 @@ de: {
   revoke_admin: 'Admin entziehen', make_admin: 'Zum Admin machen', leave: 'Verlassen', remove: 'Entfernen', members_one: '{n} Mitglied. Einladungen und Einstellungen verwalten die Administratoren.', members_n: '{n} Mitglieder. Einladungen und Einstellungen verwalten die Administratoren.',
   leave_group: 'Gruppe verlassen', copied: 'Link kopiert', copy_manual: 'Bitte den markierten Link kopieren.', regen_title: 'Neuen Code erzeugen?', regen_text: 'Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben in der Gruppe.',
   leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
+  danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -141,6 +142,7 @@ en: {
   revoke_admin: 'Remove admin', make_admin: 'Make admin', leave: 'Leave', remove: 'Remove', members_one: '{n} member. Administrators manage invitations and settings.', members_n: '{n} members. Administrators manage invitations and settings.',
   leave_group: 'Leave group', copied: 'Link copied', copy_manual: 'Please copy the selected link.', regen_title: 'Generate new code?', regen_text: 'The current link and code will stop working. Existing members stay in the group.',
   leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
+  danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -177,6 +179,7 @@ it: {
   revoke_admin: 'Rimuovi admin', make_admin: 'Rendi admin', leave: 'Esci', remove: 'Rimuovi', members_one: '{n} membro. Inviti e impostazioni sono gestiti dagli amministratori.', members_n: '{n} membri. Inviti e impostazioni sono gestiti dagli amministratori.',
   leave_group: 'Esci dal gruppo', copied: 'Link copiato', copy_manual: 'Copia il link selezionato.', regen_title: 'Generare un nuovo codice?', regen_text: 'Il link e il codice attuali non funzioneranno più. I membri esistenti restano nel gruppo.',
   leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
+  danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -404,6 +407,7 @@ async function viewAudit() {
     if (r.action === 'delete') return t('audit_del', { a, r: esc(r.receiver_name), what: what(r), g: esc(r.giver_name) });
     if (r.action === 'close') return t('audit_close', { a, detail });
     if (r.action === 'reopen') return t('audit_reopen', { a, detail });
+    if (r.action === 'reset') return t('audit_reset', { a });
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
@@ -506,6 +510,7 @@ function viewClub() {
         <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</div><div class="sub">${esc(u.email)}</div></div>
         <button class="ghost" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
         <button class="danger" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div>`).join('');
+    h += `<h2>${esc(t('danger_zone'))}</h2><p class="sub">${esc(t('reset_hint'))}</p><button class="danger" id="reset">${esc(t('reset_btn'))}</button>`;
   } else {
     h += `<p class="sub">${esc(t(state.users.length === 1 ? 'members_one' : 'members_n', { n: state.users.length }))}</p>
       <button class="danger" data-rm="${me.id}">${esc(t('leave_group'))}</button>`;
@@ -521,6 +526,8 @@ function viewClub() {
     };
     $('#regen').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('regen_title'))}</h2><p class="sub">${esc(t('regen_text'))}</p>`, t('regen'),
       () => act(() => capi('POST', '/invite', {})));
+    $('#reset').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('reset_title'))}</h2><p class="sub">${esc(t('reset_text'))}</p><input id="rc" autocomplete="off" aria-label="${esc(t('group_name'))}" placeholder="${esc(c.name)}">`, t('reset_ok'),
+      () => act(async () => { await capi('POST', '/reset', { confirm: $('#rc').value }); state.seasonView = null; toast(t('reset_done')); }));
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {

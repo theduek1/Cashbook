@@ -89,3 +89,6 @@ Die Seite ist eine installierbare Web-App (Manifest, Icon, Service Worker) und b
 - Android (Chrome): Menü ⋮ → „App installieren“.
 - PC/Mac (Chrome/Edge): Installieren-Symbol in der Adressleiste.
 Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfläche angezeigt, Daten gibt es nur online.
+
+## Gruppe leeren
+Admins finden im Tab „Gruppe“ unter „Gefahrenzone“ die Funktion „Gruppe leeren“. Sie löscht alle Einträge, das Archiv mit den Bezahlt-Markierungen und das Protokoll. Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher wird automatisch eine Sicherung der Datenbank im Ordner `pre-update` neben der Datenbank angelegt (`vor-leeren-….sqlite`, die letzten 5 bleiben).
