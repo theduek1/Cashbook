@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gruppenkasse</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1d6b49">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#5d6e64;--line:#d9e0da;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--field:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}}
@@ -531,6 +538,7 @@ function openDialog(html, okLabel, onOk) {
   f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
   $('#dlg').showModal();
 }
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /*BOOT*/
 boot();
 </script>

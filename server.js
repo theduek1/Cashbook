@@ -671,6 +671,18 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));
+// Web-App-Manifest (Installation auf Startbildschirm/Desktop); Name aus APP_NAME
+app.get('/manifest.webmanifest', (req, res) => {
+  res.type('application/manifest+json').json({
+    name: APP_NAME, short_name: APP_NAME.slice(0, 12), start_url: '/', scope: '/', display: 'standalone',
+    background_color: '#f1f4f0', theme_color: '#1d6b49',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  });
+});
+app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('application/javascript').sendFile(path.join(__dirname, 'public', 'sw.js')); });
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((err, req, res, next) => res.status(err.status || 400).json({ error: M(req, 'e_bad') }));
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)

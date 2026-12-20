@@ -79,3 +79,10 @@ Admins rechnen im Tab „Archiv" den laufenden Zeitraum ab. Er wird mit Start un
 - `CLUB_CREATION=everyone` erlaubt allen angemeldeten Personen, Gruppen anzulegen. Standard bei Einladungspflicht ist `operators`.
 - `INVITE_ONLY=false` stellt das alte Verhalten wieder her: jede Adresse kann sich selbst registrieren.
 - `ALLOWED_DOMAIN` beschränkt die Registrierung zusätzlich auf eine E-Mail-Domain.
+
+## Als App installieren
+Die Seite ist eine installierbare Web-App (Manifest, Icon, Service Worker) und braucht https, zum Beispiel über Cloudflare.
+- iPhone/iPad (Safari): Teilen → „Zum Home-Bildschirm“.
+- Android (Chrome): Menü ⋮ → „App installieren“.
+- PC/Mac (Chrome/Edge): Installieren-Symbol in der Adressleiste.
+Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfläche angezeigt, Daten gibt es nur online.
