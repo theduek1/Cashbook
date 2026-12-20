@@ -10,6 +10,13 @@ const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\
 const SECURE = BASE_URL.startsWith('https');
 const APP_NAME = (process.env.APP_NAME || '').trim().slice(0, 40) || 'Gruppenkasse';
 const ALLOWED_DOMAIN = (process.env.ALLOWED_DOMAIN || '').trim().toLowerCase();
+// Anmeldung nur mit Einladung (Standard). Betreiber (ADMIN_EMAILS) dürfen sich immer anmelden und legen die ersten Vereine an.
+const INVITE_ONLY = (process.env.INVITE_ONLY || 'true').trim().toLowerCase() !== 'false';
+const OPERATORS = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+const isOperator = (email) => OPERATORS.includes(String(email).toLowerCase());
+// Wer neue Vereine anlegen darf: 'operators' (nur ADMIN_EMAILS) oder 'everyone'
+const CLUB_CREATION = (process.env.CLUB_CREATION || (INVITE_ONLY ? 'operators' : 'everyone')).trim().toLowerCase();
+const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email);
 
 const db = new Database(process.env.DB_FILE || path.join(__dirname, 'data.sqlite'));
 db.pragma('journal_mode = WAL');
@@ -120,6 +127,7 @@ addCol('clubs', 'term_item', "TEXT NOT NULL DEFAULT 'Strafe'");
 addCol('clubs', 'term_items', "TEXT NOT NULL DEFAULT 'Strafen'");
 addCol('clubs', 'term_period', "TEXT NOT NULL DEFAULT 'Strafenjahr'");
 addCol('penalties', 'quantity', 'INTEGER NOT NULL DEFAULT 1');
+addCol('login_tokens', 'invite_code', 'TEXT');
 db.exec(`
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_season ON seasons(club_id) WHERE closed_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_pen_season ON penalties(season_id);
@@ -173,10 +181,12 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/api/config', (req, res) => res.json({ appName: APP_NAME }));
+app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY }));
 
 // ---------- Anmeldung ----------
 const lastMail = new Map();
+const inviteFails = new Map();
+const clientIp = (req) => String(req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || req.ip || '').trim();
 
 app.post('/api/login', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -188,9 +198,33 @@ app.post('/api/login', async (req, res) => {
     return res.status(429).json({ error: 'Bitte warte kurz, bevor du einen neuen Link anforderst.' });
   lastMail.set(email, now());
 
+  // Einladung (Code eines Vereins): ein ungültiger Code wird immer abgelehnt, egal ob die Adresse bekannt ist
+  let invite = clean(req.body.invite, 200);
+  if (invite.includes('join=')) invite = invite.split('join=').pop().trim();
+  let inviteOk = false;
+  if (invite) {
+    const ip = clientIp(req);
+    const f = inviteFails.get(ip) || { n: 0, t: now() };
+    if (now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = now(); }
+    if (f.n >= 10) return res.status(429).json({ error: 'Zu viele Versuche. Bitte warte ein paar Minuten.' });
+    if (!db.prepare('SELECT 1 FROM clubs WHERE invite_code = ?').get(invite)) {
+      f.n++; inviteFails.set(ip, f);
+      return res.status(400).json({ error: 'Der Einladungscode ist ungültig. Bitte entferne ihn oder frage nach einem neuen Link.' });
+    }
+    inviteOk = true;
+  }
+  const known = !!db.prepare('SELECT 1 FROM users WHERE email = ?').get(email);
+  if (INVITE_ONLY && !known && !inviteOk && !isOperator(email)) {
+    // Unbekannte Adresse ohne Einladung: keine Mail. Die Antwort gleicht absichtlich der bei Erfolg,
+    // damit sich nicht herausfinden lässt, wer registriert ist.
+    console.log(`[Login] ohne Einladung abgelehnt: ${email}`);
+    return res.json({ ok: true });
+  }
+
   const token = rnd();
   db.prepare('DELETE FROM login_tokens WHERE expires_at < ?').run(now());
-  db.prepare('INSERT INTO login_tokens VALUES (?, ?, ?)').run(sha(token), email, now() + 15 * 60 * 1000);
+  db.prepare('INSERT INTO login_tokens (token_hash, email, expires_at, invite_code) VALUES (?, ?, ?, ?)')
+    .run(sha(token), email, now() + 15 * 60 * 1000, inviteOk ? invite : null);
   const link = `${BASE_URL}/auth/verify?token=${token}`;
   try {
     if (mailer) {
@@ -225,12 +259,18 @@ app.post('/auth/verify', (req, res) => {
     return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">Der Link ist ungültig oder abgelaufen. <a href="/">Neuen Link anfordern</a></p>');
   }
   db.prepare('DELETE FROM login_tokens WHERE token_hash = ?').run(row.token_hash);
+  // Der Code wird beim Einlösen erneut geprüft: wurde er inzwischen erneuert, ist die Einladung ungültig
+  const inviteClub = row.invite_code ? db.prepare('SELECT id FROM clubs WHERE invite_code = ?').get(row.invite_code) : null;
   let user = db.prepare('SELECT * FROM users WHERE email = ?').get(row.email);
   if (!user) {
+    if (INVITE_ONLY && !inviteClub && !isOperator(row.email))
+      return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.</p>');
     const info = db.prepare('INSERT INTO users (email, name, created_at) VALUES (?, ?, ?)')
       .run(row.email, row.email.split('@')[0].slice(0, 40), iso());
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
   }
+  if (inviteClub)
+    db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(inviteClub.id, user.id, iso());
   const sid = rnd();
   const maxAge = 30 * 24 * 3600;
   db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(sha(sid), user.id, now() + maxAge * 1000);
@@ -254,7 +294,7 @@ function meInfo(u) {
   const clubs = db.prepare(`
     SELECT c.id, c.name, m.is_admin FROM memberships m JOIN clubs c ON c.id = m.club_id
     WHERE m.user_id = ? ORDER BY c.name COLLATE NOCASE`).all(u.id).map((c) => ({ id: c.id, name: c.name, is_admin: !!c.is_admin }));
-  return { id: u.id, name: u.name, email: u.email, clubs };
+  return { id: u.id, name: u.name, email: u.email, can_create_club: canCreateClub(u), clubs };
 }
 app.get('/api/me', auth, (req, res) => res.json(meInfo(req.user)));
 
@@ -273,6 +313,7 @@ app.post('/api/logout', auth, jsonOnly, (req, res) => {
 
 // ---------- Vereine anlegen / beitreten ----------
 app.post('/api/clubs', auth, jsonOnly, (req, res) => {
+  if (!canCreateClub(req.user)) return res.status(403).json({ error: 'Neue Vereine legen nur Betreiber an. Tritt mit einem Einladungscode bei.' });
   const name = clean(req.body.name, 60);
   if (!name) return res.status(400).json({ error: 'Bitte einen Vereinsnamen eingeben.' });
   res.json({ id: createClub(name, req.user.id, req.body.preset) });
@@ -494,4 +535,6 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'Nicht gefunden.' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((err, req, res, next) => res.status(err.status || 400).json({ error: 'Ungültige Anfrage.' }));
+if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
+  console.warn('[Hinweis] INVITE_ONLY ist aktiv und ADMIN_EMAILS ist leer: Ohne Einladung kann sich niemand erstmals anmelden. Trage ADMIN_EMAILS=deine@adresse.de in die .env ein.');
 app.listen(PORT, () => console.log(`${APP_NAME} läuft auf ${BASE_URL}`));

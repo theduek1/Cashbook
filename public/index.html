@@ -128,33 +128,41 @@ async function act(fn) {
 }
 
 function renderLogin() {
+  const pending = LS.get('pendingJoin') || '';
+  const only = state.cfg.inviteOnly !== false;
+  const intro = pending ? 'Du wurdest eingeladen. Gib deine E-Mail-Adresse ein, du bekommst einen Link zum Anmelden.'
+    : only ? 'Die Anmeldung ist nur mit Einladung möglich. Wenn du schon registriert bist, gib deine E-Mail-Adresse ein und du bekommst einen Link zum Anmelden.'
+    : 'Gib deine E-Mail-Adresse ein. Du bekommst einen Link zum Anmelden. Neue Adressen werden automatisch registriert.';
+  const codeField = pending ? '' : `<label for="ic">Einladungscode oder Link ${only ? '(nur beim ersten Mal)' : '(optional)'}</label><input id="ic" maxlength="200" autocomplete="off">`;
   $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
-    <p class="sub">Gib deine E-Mail-Adresse ein. Du bekommst einen Link zum Anmelden. Neue Adressen werden automatisch registriert.</p>
+    <p class="sub">${intro}</p>
     <form id="lf"><label for="em">E-Mail-Adresse</label><input id="em" type="email" required autocomplete="email">
+    ${codeField}
     <p class="err" id="le"></p><button class="btn">Login-Link senden</button></form></div>`;
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
     const mail = $('#em').value;
-    try { await api('POST', '/api/login', { email: mail });
+    const invite = pending || ($('#ic') ? $('#ic').value.trim() : '');
+    try { await api('POST', '/api/login', { email: mail, invite });
       $('#app').innerHTML = `<div class="login"><h1>Mail unterwegs</h1><p>Wir haben einen Link an <b>${esc(mail)}</b> gesendet. Er ist 15 Minuten gültig.</p></div>`;
-    } catch (er) { $('#le').textContent = er.message; }
+    } catch (er) { if (pending) { LS.del('pendingJoin'); renderLogin(); $('#le').textContent = er.message; } else $('#le').textContent = er.message; }
   };
 }
 
 function renderWelcome() {
   const has = state.me.clubs.length > 0;
   $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1>
-    ${has ? '<p><button class="ghost" id="wb">Zurück</button></p>' : `<p class="sub">Hallo ${esc(state.me.name)}. Lege einen Verein an oder tritt mit einem Einladungscode bei.</p>`}
-    <h2>Verein anlegen</h2>
+    ${has ? '<p><button class="ghost" id="wb">Zurück</button></p>' : `<p class="sub">Hallo ${esc(state.me.name)}. ${state.me.can_create_club ? 'Lege einen Verein an oder tritt mit einem Einladungscode bei.' : 'Tritt mit einem Einladungscode bei. Den bekommst du von einem Admin deines Vereins.'}</p>`}
+    ${state.me.can_create_club ? `<h2>Verein anlegen</h2>
     <form id="cf"><label for="cvn">Name des Vereins</label><input id="cvn" required maxlength="60" placeholder="z. B. Stammtisch Freitag">
       <label for="cvp">Vorlage</label><select id="cvp"><option value="strafe">Strafenkasse (Strafen, Katalog mit Beispielen)</option><option value="kaffee">Kaffeekasse (Getränke, Katalog mit Kaffeesorten)</option></select>
-      <p class="sub">Begriffe und Katalog lassen sich danach jederzeit ändern.</p><button class="btn">Verein anlegen</button></form>
+      <p class="sub">Begriffe und Katalog lassen sich danach jederzeit ändern.</p><button class="btn">Verein anlegen</button></form>` : ''}
     <h2>Einem Verein beitreten</h2>
     <form id="jf"><label for="jc">Einladungscode oder Link</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">Beitreten</button></form>
     <p><button class="ghost" id="lo">Abmelden</button></p></div>`;
   if (has) $('#wb').onclick = () => enter();
   $('#lo').onclick = doLogout;
-  $('#cf').onsubmit = async (e) => { e.preventDefault();
+  if ($('#cf')) $('#cf').onsubmit = async (e) => { e.preventDefault();
     try { const r = await api('POST', '/api/clubs', { name: $('#cvn').value, preset: $('#cvp').value }); state.me = await api('GET', '/api/me'); state.clubId = r.id; await enter(); }
     catch (er) { toast(er.message); } };
   $('#jf').onsubmit = async (e) => { e.preventDefault();
@@ -169,7 +177,7 @@ function render() {
   if (!tabs.some(t => t[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div><h1>${esc(state.cfg.appName)}</h1>
-      <select id="clubsel" aria-label="Verein">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">+ Verein anlegen oder beitreten</option></select>
+      <select id="clubsel" aria-label="Verein">${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${me.can_create_club ? '+ Verein anlegen oder beitreten' : '+ Verein beitreten'}</option></select>
       <div class="sub">${esc(cur.name)}, seit ${day(cur.started_at)}</div></div>
       <div class="who">${esc(me.name)}${admin ? '<span class="badge">Admin</span>' : ''}<br>
       <button class="ghost" style="padding:2px 8px;font-size:13px" id="rename">Name ändern</button>

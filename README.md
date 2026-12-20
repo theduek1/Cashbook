@@ -51,4 +51,8 @@ Admins rechnen im Tab „Archiv" den laufenden Zeitraum ab. Er wird mit Start un
 - Datenbank: Datei `data.sqlite` (Pfad über `DB_FILE`), regelmäßig sichern.
 - Ältere Datenbanken (Ein-Verein-Version oder Mehrvereinsversion ohne Begriffe, Anzahl und Bezahlt) werden beim Start automatisch migriert, vorhandene Daten bleiben erhalten. Eine Ein-Verein-Datenbank wird dabei in einen ersten Verein überführt (Name über `LEGACY_CLUB_NAME`, bisherige Admins bleiben Admins).
 - Für den Betrieb HTTPS davorschalten (z. B. Caddy/nginx) und `BASE_URL` mit `https://` setzen.
-- `ALLOWED_DOMAIN` beschränkt die Registrierung auf eine E-Mail-Domain.
+- **Anmeldung nur mit Einladung:** Mit `INVITE_ONLY=true` (Standard) bekommt eine unbekannte E-Mail-Adresse nur dann einen Login-Link, wenn sie dabei einen gültigen Einladungscode oder -link eines Vereins angibt. Ohne Einladung wird keine Mail verschickt, die Antwort sieht aber gleich aus, damit niemand erfährt, wer registriert ist. Bereits registrierte Personen melden sich wie bisher nur mit ihrer Adresse an. Wird der Code eines Vereins erneuert, sind ältere Einladungen sofort ungültig.
+- `ADMIN_EMAILS` (kommagetrennt) nennt die Betreiber. Sie dürfen sich ohne Einladung anmelden und neue Vereine anlegen. Trage dort deine Adresse ein.
+- `CLUB_CREATION=everyone` erlaubt allen angemeldeten Personen, Vereine anzulegen. Standard bei Einladungspflicht ist `operators`.
+- `INVITE_ONLY=false` stellt das alte Verhalten wieder her: jede Adresse kann sich selbst registrieren.
+- `ALLOWED_DOMAIN` beschränkt die Registrierung zusätzlich auf eine E-Mail-Domain.
