@@ -173,7 +173,7 @@ function renderWelcome() {
 
 function render() {
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board','Rangliste'],['log', T().term_items],['archive','Archiv'],...(admin ? [['catalog','Katalog']] : []),['club','Verein']];
+  const tabs = [['board','Rangliste'],['log', T().term_items],['audit','Protokoll'],['archive','Archiv'],...(admin ? [['catalog','Katalog']] : []),['club','Verein']];
   if (!tabs.some(t => t[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div><h1>${esc(state.cfg.appName)}</h1>
@@ -189,7 +189,7 @@ function render() {
   $('#logout').onclick = doLogout;
   $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">Name ändern</h2><label for="nn">Anzeigename (in allen Vereinen)</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, 'Speichern',
     () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
-  ({ board: viewBoard, log: viewLog, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
+  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
 }
 
 function viewBoard() {
@@ -198,7 +198,8 @@ function viewBoard() {
     <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' (du)' : ''}</div>
     <div class="sub">${nItems(u.count)}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
-    <button class="btn" data-give="${u.id}" aria-label="${esc(T().term_item)} für ${esc(u.name)} eintragen">+ ${esc(T().term_item)}</button></div>`).join('')
+    ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(T().term_item)} für ${esc(u.name)} eintragen">+ ${esc(T().term_item)}</button>`}</div>`).join('')
+    + (state.club.self_only ? `<p class="sub">In diesem Verein trägt jede Person nur ihre eigenen ${esc(T().term_items)} ein.</p>` : '')
     + `<div class="total"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
   document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
 }
@@ -225,6 +226,26 @@ function viewLog() {
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
     openDialog('<h2 style="margin-top:0">Eintrag löschen?</h2><p class="sub">Der Eintrag wird entfernt und die Summe angepasst.</p>', 'Löschen',
       () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+}
+
+async function viewAudit() {
+  const v = $('#view'), t = T();
+  v.innerHTML = '<p class="sub">Lädt …</p>';
+  let rows;
+  try { rows = await capi('GET', '/log'); } catch (e) { return toast(e.message); }
+  if (state.tab !== 'audit') return;
+  if (!rows.length) { v.innerHTML = '<p class="sub">Noch keine Einträge im Protokoll.</p>'; return; }
+  const what = (r) => `${r.quantity > 1 ? r.quantity + '× ' : ''}${esc(r.type_name)} (${eur(r.amount_cents)})${r.location ? ', ' + esc(r.location) : ''}`;
+  const text = (r) => {
+    const a = `<b>${esc(r.actor_name)}</b>`;
+    if (r.action === 'add') return r.giver_name === r.receiver_name ? `${a} hat sich selbst eingetragen: ${what(r)}` : `${a} hat <b>${esc(r.receiver_name)}</b> eingetragen: ${what(r)}`;
+    if (r.action === 'delete') return `${a} hat einen Eintrag gelöscht: ${esc(r.receiver_name)}, ${what(r)}, eingetragen von ${esc(r.giver_name)}`;
+    if (r.action === 'close') return `${a} hat den ${esc(t.term_period)} abgerechnet${r.detail ? ': ' + esc(r.detail) : ''}`;
+    if (r.action === 'reopen') return `${a} hat die Abrechnung rückgängig gemacht${r.detail ? ': ' + esc(r.detail) : ''}`;
+    return `${a}: ${esc(r.action)}`;
+  };
+  v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
+    + '<p class="sub">Zeigt die letzten 500 Vorgänge, auch gelöschte Einträge. Das Protokoll ist für alle Mitglieder sichtbar.</p>';
 }
 
 function viewCatalog() {
@@ -313,6 +334,9 @@ function viewClub() {
       <div class="inline"><div style="flex:1"><label for="t1">Einzahl</label><input id="t1" maxlength="30" value="${esc(c.term_item)}"></div>
         <div style="flex:1"><label for="t2">Mehrzahl</label><input id="t2" maxlength="30" value="${esc(c.term_items)}"></div></div>
       <label for="t3">Zeitraum zwischen zwei Abrechnungen</label><div class="inline"><input id="t3" maxlength="30" value="${esc(c.term_period)}"><button class="btn" id="tsave">Speichern</button></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> Jede Person trägt nur ihre eigenen ${esc(c.term_items)} ein</label>
+      <p class="sub">Empfohlen für Kaffeekassen: Niemand kann dann Einträge für andere anlegen. Administratoren können Einträge weiterhin löschen.</p>
+      <button class="btn" id="sos">Speichern</button>
       <label for="il">Einladungslink</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">Kopieren</button></div>
       <p class="sub">Code: <b>${esc(c.invite_code)}</b>. Wer den Link öffnet oder den Code eingibt, wird Mitglied dieses Vereins.
       <button class="ghost" id="regen" style="padding:2px 8px;font-size:13px">Neuen Code erzeugen</button></p>
@@ -328,6 +352,7 @@ function viewClub() {
   if (admin) {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
+    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked }));
     $('#cp').onclick = () => {
       const l = $('#il').value;
       (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Link kopiert'), () => { $('#il').select(); toast('Bitte den markierten Link kopieren.'); });

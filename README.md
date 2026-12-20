@@ -40,6 +40,8 @@ Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen).
 ## Einträge
 - Alle Mitglieder sehen sich gegenseitig mit der Summe im laufenden Zeitraum.
 - Jedes Mitglied kann für jedes andere (und für sich selbst) einen Eintrag aus dem Katalog machen, mit Anzahl (1 bis 99) und optionalem Ort. Der Zeitstempel wird automatisch gesetzt. Löschen darf, wer den Eintrag gemacht hat, oder ein Admin.
+- **Protokoll:** Der Tab „Protokoll" zeigt für alle Mitglieder, wer wann welchen Eintrag angelegt oder gelöscht hat, außerdem Abrechnungen und deren Rückgängigmachung (letzte 500 Vorgänge, auch gelöschte Einträge). Beim ersten Start nach dem Update werden vorhandene Einträge übernommen, frühere Löschungen sind nicht bekannt.
+- **Nur eigene Einträge:** Mit der Einstellung „Jede Person trägt nur ihre eigenen Einträge ein" (Tab „Verein", Admin) kann niemand Einträge für andere anlegen. Der Server prüft das, nicht nur die Oberfläche. Die Kaffeekasse-Vorlage schaltet das automatisch ein. Bereits bestehende Vereine behalten ihre bisherige Einstellung und lassen sich umstellen.
 - Admins pflegen den Katalog (Name/Betrag ändern, ausblenden). Name und Betrag werden beim Eintrag festgehalten, spätere Änderungen betreffen alte Einträge nicht.
 
 ## Abrechnung und Archiv
