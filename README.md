@@ -98,3 +98,6 @@ Admins können im Tab „Gruppe“ unter „Person ohne Anmeldung hinzufügen“
 
 ## Darstellung
 Die Oberfläche passt sich Handy, Tablet und Desktop an (Tabs und Zeilen brechen um, nichts wird abgeschnitten).
+
+## Suche und Reihenfolge
+In der Rangliste und in der Liste der Einträge gibt es oben ein Feld „Nach Namen filtern“ (ohne Beachtung von Groß-/Kleinschreibung und Akzenten; in der Liste wird nach Empfänger und Eintragendem gesucht). In Gruppen mit „nur eigene Einträge“, zum Beispiel Kaffee, steht die angemeldete Person in der Rangliste immer ganz oben.

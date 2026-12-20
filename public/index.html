@@ -27,6 +27,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px
 .who{font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 1 auto;min-width:0}
 .whobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 button{font:inherit;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 12px;cursor:pointer;min-height:40px}
+input.filter{margin-bottom:10px}
 button.small{padding:4px 10px;font-size:13px;min-height:32px}
 nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin-bottom:14px}
 nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
@@ -122,6 +123,7 @@ de: {
   leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
   pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
+  filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -160,6 +162,7 @@ en: {
   leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
   pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
+  filter_ph: 'Filter by name', filter_none: 'No matches.',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -198,6 +201,7 @@ it: {
   leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
   pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
+  filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -245,7 +249,7 @@ async function api(method, url, body) {
 async function doLogout() { await api('POST', '/api/logout'); state.me = null; renderLogin(); }
 /*END-LOGOUT*/
 
-const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login' };
+const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login', q: '' };
 const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${path}`, body);
 // Standard-Begriffe der Vorlagen werden in der gewählten Sprache angezeigt; eigene Begriffe bleiben unverändert
 const TERM_SETS = [
@@ -286,7 +290,7 @@ async function enter() {
   if (!state.me.clubs.some(c => c.id === state.clubId))
     state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
   LS.set('club', state.clubId);
-  state.tab = 'board'; state.seasonView = null;
+  state.tab = 'board'; state.seasonView = null; state.q = '';
   try { await load(); } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); return; }
   render();
 }
@@ -383,16 +387,32 @@ function render() {
   ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
 }
 
+// Suche ohne Groß-/Kleinschreibung und ohne Akzente
+const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const matches = (q, ...names) => { const n = norm(q).trim(); return !n || names.some(x => norm(x).includes(n)); };
+function filterBox(onChange) {
+  const q = $('#q'); q.value = state.q;
+  q.oninput = () => { state.q = q.value; onChange(); };
+}
+const filterHtml = () => `<input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">`;
+
 function viewBoard() {
-  const sum = state.users.reduce((s, u) => s + u.total_cents, 0), it = T();
-  $('#view').innerHTML = state.users.map(u => `
-    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === state.me.id ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
+  const it = T(), me = state.me.id;
+  // In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) steht die angemeldete Person ganz oben
+  const users = state.club.self_only ? [...state.users.filter(u => u.id === me), ...state.users.filter(u => u.id !== me)] : state.users;
+  $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
+  const draw = () => {
+    const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
+    $('#list').innerHTML = (list.length ? list.map(u => `
+    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
     <div class="sub">${esc(nItems(u.count))}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
-    ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('')
-    + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
-    + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
-  document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
+    ${state.club.self_only && u.id !== me && !(u.pending && isAdmin()) ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
+      + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
+      + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
+    document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
+  };
+  filterBox(draw); draw();
 }
 
 function giveDialog(receiverId) {
@@ -413,10 +433,15 @@ const penRow = (p, del) => `<div class="row"><div class="grow">
 
 function viewLog() {
   if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
-  $('#view').innerHTML = state.penalties.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('');
-  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
-    openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
-      () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+  $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
+  const draw = () => {
+    const list = state.penalties.filter(p => matches(state.q, p.receiver_name, p.giver_name));
+    $('#list').innerHTML = list.length ? list.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
+      openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
+        () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+  };
+  filterBox(draw); draw();
 }
 
 async function viewAudit() {
