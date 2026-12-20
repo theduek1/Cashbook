@@ -218,6 +218,8 @@ addCol('clubs', 'self_only', 'INTEGER NOT NULL DEFAULT 0');
 // Personen, die ein Admin eingetragen hat und die sich noch nicht angemeldet haben (pending), mit persönlichem Anmeldelink (claim_code)
 addCol('users', 'pending', 'INTEGER NOT NULL DEFAULT 0');
 addCol('users', 'claim_code', 'TEXT');
+// Anzeigename pro Gruppe (vom Admin gesetzt); ohne Eintrag gilt der Name des Kontos
+addCol('memberships', 'display_name', 'TEXT');
 addCol('login_tokens', 'claim_code', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
@@ -322,7 +324,7 @@ app.get('/api/claim/:code', (req, res) => {
   const f = inviteFails.get(ip) || { n: 0, t: now() };
   if (now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = now(); }
   if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
-  const r = db.prepare(`SELECT u.name, c.name AS club FROM users u JOIN memberships m ON m.user_id = u.id JOIN clubs c ON c.id = m.club_id
+  const r = db.prepare(`SELECT COALESCE(m.display_name, u.name) AS name, c.name AS club FROM users u JOIN memberships m ON m.user_id = u.id JOIN clubs c ON c.id = m.club_id
     WHERE u.claim_code = ? AND u.pending = 1 ORDER BY m.joined_at LIMIT 1`).get(clean(req.params.code, 200));
   if (!r) { f.n++; inviteFails.set(ip, f); return res.status(404).json({ error: M(req, 'e_claim_invalid') }); }
   res.json({ name: r.name, group: r.club });
@@ -555,11 +557,11 @@ club.post('/invite', adminOnly, jsonOnly, (req, res) => {
 // Mitglieder
 club.get('/users', (req, res) => {
   const rows = db.prepare(`
-    SELECT u.id, u.name, u.email, u.pending, u.claim_code, m.is_admin,
+    SELECT u.id, COALESCE(m.display_name, u.name) AS name, u.email, u.pending, u.claim_code, m.is_admin,
            COALESCE(SUM(p.amount_cents), 0) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count
     FROM memberships m JOIN users u ON u.id = m.user_id
     LEFT JOIN penalties p ON p.receiver_id = u.id AND p.club_id = m.club_id AND p.season_id = ?
-    WHERE m.club_id = ? GROUP BY u.id ORDER BY total_cents DESC, u.name COLLATE NOCASE`)
+    WHERE m.club_id = ? GROUP BY u.id ORDER BY total_cents DESC, COALESCE(m.display_name, u.name) COLLATE NOCASE`)
     .all(currentSeason(req.club.id).id, req.club.id);
   res.json(rows.map((r) => ({
     id: r.id, name: r.name, is_admin: !!r.is_admin, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
@@ -609,13 +611,14 @@ club.post('/people', adminOnly, jsonOnly, (req, res) => {
   })();
   res.json({ id, claim_code: code });
 });
-// Admin ändert den Namen eines Mitglieds (auch angemeldeter Personen; der Name gilt dann in allen Gruppen dieser Person)
+// Admin ändert den Namen eines Mitglieds, nur für diese Gruppe
 club.patch('/people/:id', adminOnly, jsonOnly, (req, res) => {
   const u = db.prepare('SELECT u.* FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.club_id = ? AND u.id = ?').get(req.club.id, Number(req.params.id));
   if (!u) return res.status(404).json({ error: M(req, 'e_member_nf') });
   const name = clean(req.body.name, 40);
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
-  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, u.id);
+  // gilt nur in dieser Gruppe; entspricht der Name dem Kontonamen, wird der Gruppenname wieder aufgehoben
+  db.prepare('UPDATE memberships SET display_name = ? WHERE club_id = ? AND user_id = ?').run(name === u.name ? null : name, req.club.id, u.id);
   res.json({ ok: true });
 });
 club.post('/people/:id/claim', adminOnly, jsonOnly, (req, res) => {
@@ -649,13 +652,16 @@ club.put('/penalty-types/:id', adminOnly, jsonOnly, (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: M(req, 'e_nf') });
 });
 
-const userName = (id) => (db.prepare('SELECT name FROM users WHERE id = ?').get(id) || {}).name || 'Unbekannt';
+// Name einer Person in einer Gruppe (Anzeigename der Gruppe, sonst Kontoname)
+const mName = (cid, uid) => (db.prepare('SELECT COALESCE(m.display_name, u.name) AS n FROM users u LEFT JOIN memberships m ON m.user_id = u.id AND m.club_id = ? WHERE u.id = ?').get(cid, uid) || {}).n || 'Unbekannt';
 
 // Strafen
 const PEN_SELECT = `
   SELECT p.id, p.type_name, p.amount_cents, p.quantity, p.location, p.created_at,
-         p.receiver_id, r.name AS receiver_name, p.giver_id, g.name AS giver_name
-  FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id`;
+         p.receiver_id, COALESCE(mr.display_name, r.name) AS receiver_name, p.giver_id, COALESCE(mg.display_name, g.name) AS giver_name
+  FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id
+  LEFT JOIN memberships mr ON mr.club_id = p.club_id AND mr.user_id = p.receiver_id
+  LEFT JOIN memberships mg ON mg.club_id = p.club_id AND mg.user_id = p.giver_id`;
 
 club.get('/penalties', (req, res) => {
   res.json(db.prepare(`${PEN_SELECT} WHERE p.club_id = ? AND p.season_id = ? ORDER BY p.created_at DESC, p.id DESC LIMIT 1000`)
@@ -676,7 +682,7 @@ club.post('/penalties', jsonOnly, (req, res) => {
   db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, location, created_at)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(req.club.id, currentSeason(req.club.id).id, receiver.user_id, req.user.id, type.id, type.name, type.amount_cents * qty, qty, location, iso());
-  logEvent(req.club.id, 'add', req.user.name, { receiver_name: userName(receiver.user_id), giver_name: req.user.name, type_name: type.name, quantity: qty, amount_cents: type.amount_cents * qty, location });
+  logEvent(req.club.id, 'add', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, receiver.user_id), giver_name: mName(req.club.id, req.user.id), type_name: type.name, quantity: qty, amount_cents: type.amount_cents * qty, location });
   res.json({ ok: true });
 });
 
@@ -688,7 +694,7 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
   if (p.giver_id !== req.user.id && !req.club.is_admin)
     return res.status(403).json({ error: M(req, 'e_del_perm') });
   db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
-  logEvent(req.club.id, 'delete', req.user.name, { receiver_name: userName(p.receiver_id), giver_name: userName(p.giver_id), type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, location: p.location });
+  logEvent(req.club.id, 'delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, p.receiver_id), giver_name: mName(req.club.id, p.giver_id), type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, location: p.location });
   res.json({ ok: true });
 });
 
@@ -712,10 +718,11 @@ club.get('/seasons/:id', (req, res) => {
   const season = db.prepare('SELECT id, name, started_at, closed_at FROM seasons WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
   if (!season) return res.status(404).json({ error: M(req, 'e_season_nf') });
   const users = db.prepare(`
-    SELECT u.id, u.name, SUM(p.amount_cents) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count, sp.paid_at
+    SELECT u.id, COALESCE(mm.display_name, u.name) AS name, SUM(p.amount_cents) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count, sp.paid_at
     FROM penalties p JOIN users u ON u.id = p.receiver_id
+    LEFT JOIN memberships mm ON mm.club_id = p.club_id AND mm.user_id = u.id
     LEFT JOIN season_payments sp ON sp.season_id = p.season_id AND sp.user_id = u.id
-    WHERE p.season_id = ? GROUP BY u.id ORDER BY total_cents DESC, u.name COLLATE NOCASE`).all(season.id);
+    WHERE p.season_id = ? GROUP BY u.id ORDER BY total_cents DESC, COALESCE(mm.display_name, u.name) COLLATE NOCASE`).all(season.id);
   const penalties = db.prepare(`${PEN_SELECT} WHERE p.season_id = ? ORDER BY p.created_at DESC, p.id DESC`).all(season.id);
   res.json({ season, users, penalties });
 });
@@ -741,7 +748,7 @@ club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
     db.prepare('INSERT INTO seasons (club_id, name, started_at) VALUES (?, ?, ?)')
       .run(req.club.id, clean(req.body.new_name, 60) || `${req.club.term_period} ${new Date().getFullYear() + 1}`, ts);
   })();
-  logEvent(req.club.id, 'close', req.user.name, { detail: clean(req.body.closed_name, 60) || null });
+  logEvent(req.club.id, 'close', mName(req.club.id, req.user.id), { detail: clean(req.body.closed_name, 60) || null });
   res.json({ ok: true });
 });
 
@@ -767,7 +774,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);
   })();
-  logEvent(cid, 'reset', req.user.name);
+  logEvent(cid, 'reset', mName(cid, req.user.id));
   res.json({ ok: true });
 });
 
@@ -784,7 +791,7 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM seasons WHERE id = ?').run(cur.id);
     db.prepare('UPDATE seasons SET name = COALESCE(name_before_close, name), name_before_close = NULL, closed_at = NULL WHERE id = ?').run(last.id);
   })();
-  logEvent(req.club.id, 'reopen', req.user.name, { detail: last.name });
+  logEvent(req.club.id, 'reopen', mName(req.club.id, req.user.id), { detail: last.name });
   res.json({ ok: true });
 });
 
