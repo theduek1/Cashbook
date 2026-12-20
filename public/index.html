@@ -28,6 +28,9 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px
 .whobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 button{font:inherit;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 12px;cursor:pointer;min-height:40px}
 input.filter{margin-bottom:10px}
+.filterrow{display:flex;gap:6px;margin-bottom:10px}
+.filterrow input.filter{margin:0;flex:1 1 120px}
+.filterrow select{width:auto;flex:0 0 auto;max-width:48%}
 button.small{padding:4px 10px;font-size:13px;min-height:32px}
 nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin-bottom:14px}
 nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
@@ -125,6 +128,7 @@ de: {
   pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
   rename_global: 'Der Name gilt nur in dieser Gruppe.',
+  sort_sum: 'Nach Betrag', sort_first: 'Nach Vorname', sort_last: 'Nach Nachname', sort_aria: 'Sortierung', count_line: '{n} Personen, davon {r} angemeldet', count_all: '{n} Personen, alle angemeldet', count_one: '1 Person, angemeldet',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -165,6 +169,7 @@ en: {
   pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   filter_ph: 'Filter by name', filter_none: 'No matches.',
   rename_global: 'The name applies only in this group.',
+  sort_sum: 'By amount', sort_first: 'By first name', sort_last: 'By last name', sort_aria: 'Sort order', count_line: '{n} people, {r} signed in', count_all: '{n} people, all signed in', count_one: '1 person, signed in',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -205,6 +210,7 @@ it: {
   pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
   rename_global: 'Il nome vale solo in questo gruppo.',
+  sort_sum: 'Per importo', sort_first: 'Per nome', sort_last: 'Per cognome', sort_aria: 'Ordinamento', count_line: '{n} persone, {r} registrate', count_all: '{n} persone, tutte registrate', count_one: '1 persona, registrata',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -252,7 +258,7 @@ async function api(method, url, body) {
 async function doLogout() { await api('POST', '/api/logout'); state.me = null; renderLogin(); }
 /*END-LOGOUT*/
 
-const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login', q: '' };
+const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login', q: '', sort: (['sum', 'first', 'last'].includes(LS.get('sort')) ? LS.get('sort') : 'sum') };
 const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${path}`, body);
 // Standard-Begriffe der Vorlagen werden in der gewählten Sprache angezeigt; eigene Begriffe bleiben unverändert
 const TERM_SETS = [
@@ -399,11 +405,25 @@ function filterBox(onChange) {
 }
 const filterHtml = () => `<input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">`;
 
+const nameParts = (n) => String(n || '').trim().split(/\s+/);
+function sortUsers(list) {
+  const col = new Intl.Collator(LOCALES[LANG], { sensitivity: 'base', numeric: true }).compare;
+  const first = (u) => nameParts(u.name)[0], last = (u) => nameParts(u.name).slice(-1)[0];
+  const by = { sum: (a, b) => b.total_cents - a.total_cents || col(a.name, b.name),
+    first: (a, b) => col(first(a), first(b)) || col(last(a), last(b)), last: (a, b) => col(last(a), last(b)) || col(first(a), first(b)) };
+  return [...list].sort(by[state.sort] || by.sum);
+}
+const countLine = () => { const n = state.users.length, r = state.users.filter(u => !u.pending).length;
+  return t(n === 1 && r === 1 ? 'count_one' : r === n ? 'count_all' : 'count_line', { n, r }); };
+
 function viewBoard() {
   const it = T(), me = state.me.id;
-  // In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) steht die angemeldete Person ganz oben
-  const users = state.club.self_only ? [...state.users.filter(u => u.id === me), ...state.users.filter(u => u.id !== me)] : state.users;
-  $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
+  // In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) steht die angemeldete Person immer ganz oben
+  const sorted = sortUsers(state.users);
+  const users = state.club.self_only ? [...sorted.filter(u => u.id === me), ...sorted.filter(u => u.id !== me)] : sorted;
+  $('#view').innerHTML = `<div class="filterrow"><input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">
+    <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
+    <p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
   const draw = () => {
     const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
     $('#list').innerHTML = (list.length ? list.map(u => `
@@ -415,6 +435,7 @@ function viewBoard() {
       + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
     document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
   };
+  $('#sortsel').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewBoard(); };
   filterBox(draw); draw();
 }
 
@@ -563,7 +584,7 @@ function viewClub() {
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
       <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>
-      <h2>${esc(t('members'))}</h2>` + state.users.map(u => u.pending ? `<div class="row"><div class="grow">
+      <h2>${esc(t('members'))}</h2><p class="sub">${esc(countLine())}</p>` + sortUsers(state.users).map(u => u.pending ? `<div class="row"><div class="grow">
         <div class="name">${esc(u.name)}<span class="badge">${esc(t('pending_badge'))}</span></div></div>
         <div class="btns"><button class="ghost small" data-cc="${u.id}">${esc(t('claim_copy'))}</button>${navigator.share ? `<button class="ghost small" data-cs="${u.id}">${esc(t('share'))}</button>` : ''}
         <button class="ghost small" data-cn="${u.id}">${esc(t('claim_regen'))}</button><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>
@@ -574,7 +595,7 @@ function viewClub() {
         <button class="danger small" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div></div>`).join('');
     h += `<h2>${esc(t('danger_zone'))}</h2><p class="sub">${esc(t('reset_hint'))}</p><button class="danger" id="reset">${esc(t('reset_btn'))}</button>`;
   } else {
-    h += `<p class="sub">${esc(t(state.users.length === 1 ? 'members_one' : 'members_n', { n: state.users.length }))}</p>
+    h += `<p class="sub">${esc(countLine())}</p>
       <button class="danger" data-rm="${me.id}">${esc(t('leave_group'))}</button>`;
   }
   $('#view').innerHTML = h;

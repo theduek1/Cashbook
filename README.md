@@ -104,3 +104,6 @@ In der Rangliste und in der Liste der Einträge gibt es oben ein Feld „Nach Na
 
 ## Namen ändern
 Admins können im Tab „Gruppe“ bei jedem Mitglied „Name ändern“ wählen. Der neue Name gilt nur in dieser Gruppe (Rangliste, Liste, Archiv, Protokoll); in anderen Gruppen und im Konto der Person bleibt der bisherige Name. Wird wieder der Kontoname eingegeben, entfällt der Gruppenname. Jede Person kann ihren eigenen Kontonamen oben unter „Name ändern“ selbst anpassen. Im Protokoll bleiben ältere Einträge mit dem Namen von damals stehen.
+
+## Sortierung und Anzahl
+Die Rangliste lässt sich nach Betrag, Vorname oder Nachname sortieren (Auswahl neben dem Filterfeld, wird im Browser gemerkt). Als Vorname gilt das erste, als Nachname das letzte Wort des Namens. In Gruppen mit „nur eigene Einträge“ bleibt die angemeldete Person immer oben. Über der Rangliste und im Tab „Gruppe“ steht, wie viele Personen es gibt und wie viele davon angemeldet sind (Personen, die ein Admin nur mit Namen eingetragen hat, zählen als noch nicht angemeldet).
