@@ -1,4 +1,4 @@
-# Gruppenkasse
+# Cashbook
 
 Node.js + SQLite. Anmeldung per Login-Link an die E-Mail-Adresse. Mehrere Vereine möglich.
 
