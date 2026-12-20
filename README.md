@@ -38,6 +38,9 @@ docker compose up -d
 - **Zurück zur vorigen Version:** In der `.env` `APP_IMAGE=ghcr.io/theduek1/cashbook:<frühere Version>` eintragen, `docker compose up -d`. Bei einer Strukturänderung zusätzlich die Datenbank aus `pre-update/` bzw. `backups` zurückspielen.
 - **Ohne Registry selbst bauen:** `docker compose build && docker compose up -d`. Dann zeigt die App die Version „dev".
 
+
+**Automatisch:** Der Dienst `watchtower` im Compose prüft jede Nacht um 04:00 Uhr (Zeitzone Europe/Vienna), ob es ein neueres Image gibt, und startet `app` und `backup` damit neu. Vor einem Datenbank-Update wird automatisch gesichert. Zeitpunkt ändern: `WATCHTOWER_SCHEDULE` (Cron mit Sekunden, z. B. `0 0 3 * * *`). Nicht gewünscht: den Dienst `watchtower` aus der Compose-Datei löschen.
+
 ## Start ohne Docker
 ```
 npm install

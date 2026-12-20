@@ -1,7 +1,7 @@
 services:
   app:
     # Fertiges Image aus der GitHub Container Registry (wird bei jeder Änderung automatisch gebaut).
-    # Update: docker compose pull && docker compose up -d
+    # Update: automatisch durch den Dienst "watchtower" (unten) oder manuell mit: docker compose pull && docker compose up -d
     # Ohne Registry selbst bauen: docker compose build && docker compose up -d
     image: ${APP_IMAGE:-ghcr.io/theduek1/cashbook:latest}
     build: .
@@ -19,6 +19,8 @@ services:
     # Von außen erreichbar auf APP_PORT (Standard 3010), z. B. als Ziel für Cloudflare Tunnel oder einen Reverse-Proxy
     ports:
       - "${APP_PORT:-3010}:3000"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
 
   # Tägliche Sicherung der SQLite-Datenbank nach /backups (die letzten 14 werden behalten)
   backup:
@@ -34,6 +36,22 @@ services:
       - backups:/backups
     depends_on:
       - app
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  # Automatische Updates: prüft jede Nacht um 04:00 Uhr, ob es ein neueres Image gibt, und startet
+  # app und backup damit neu (nur Container mit dem Label oben; vor einem DB-Update wird automatisch gesichert).
+  # Nicht gewünscht? Diesen Dienst einfach löschen und manuell aktualisieren.
+  watchtower:
+    image: nickfedor/watchtower:latest
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Vienna
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_SCHEDULE: "${WATCHTOWER_SCHEDULE:-0 0 4 * * *}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   # Nur zum Testen: fängt Login-Mails ab (Oberfläche auf http://localhost:8025).
   # Start mit: docker compose --profile test up -d   und in .env SMTP_HOST=mailpit, SMTP_PORT=1025 setzen
