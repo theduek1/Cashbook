@@ -126,6 +126,16 @@ de: {
   revoke_admin: 'Admin entziehen', make_admin: 'Zum Admin machen', leave: 'Verlassen', remove: 'Entfernen', members_one: '{n} Mitglied. Einladungen und Einstellungen verwalten die Administratoren.', members_n: '{n} Mitglieder. Einladungen und Einstellungen verwalten die Administratoren.',
   leave_group: 'Gruppe verlassen', copied: 'Link kopiert', copy_manual: 'Bitte den markierten Link kopieren.', regen_title: 'Neuen Code erzeugen?', regen_text: 'Der bisherige Link und Code funktionieren danach nicht mehr. Bestehende Mitglieder bleiben in der Gruppe.',
   leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
+  audit_settings: '{a} hat die Einstellungen geändert: {detail}', set_name: 'Gruppenname', set_term_item: 'Begriff', set_term_items: 'Mehrzahl', set_term_period: 'Zeitraum', set_self_only: 'nur eigene Einträge', on: 'an', off: 'aus',
+  audit_invite_new: '{a} hat einen neuen Einladungscode erstellt', audit_admin_on: '{a} hat {r} zum Admin gemacht', audit_admin_off: '{a} hat {r} die Admin-Rechte entzogen',
+  audit_member_leave: '{a} hat die Gruppe verlassen', audit_member_remove: '{a} hat {r} aus der Gruppe entfernt', audit_person_add: '{a} hat {r} hinzugefügt',
+  audit_rename: '{a} hat {old} umbenannt in {r}', audit_claim_new: '{a} hat einen neuen persönlichen Link für {r} erstellt',
+  audit_type_add: '{a} hat {item} in den Katalog aufgenommen', audit_type_edit: '{a} hat im Katalog {old} geändert in {item}', audit_type_hide: '{a} hat {item} ausgeblendet', audit_type_show: '{a} hat {item} wieder eingeblendet',
+  audit_type_default: '{a} hat {item} als Standard festgelegt', audit_type_nodefault: '{a} hat den Standard aufgehoben',
+  audit_pay: '{a} hat {r} für „{season}“ als bezahlt markiert ({amount})', audit_unpay: '{a} hat die Bezahlt-Markierung von {r} für „{season}“ zurückgenommen', audit_account_delete: '{a} hat das eigene Konto gelöscht',
+  privacy: 'Datenschutz', close: 'Schließen',
+  privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich bis zu 30 Tage angemeldet. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, frühere Protokollzeilen bleiben unverändert.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
+  delete_btn: 'Konto löschen', delete_title: 'Konto wirklich löschen?', delete_text: 'Deine E-Mail-Adresse und dein Name werden entfernt, du verlässt alle Gruppen und wirst abgemeldet. Deine Einträge bleiben als „Gelöschtes Konto“ erhalten. Das lässt sich nicht rückgängig machen.', delete_label: 'Zur Bestätigung deine E-Mail-Adresse:', delete_done: 'Dein Konto wurde gelöscht.',
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
   pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
@@ -169,6 +179,16 @@ en: {
   revoke_admin: 'Remove admin', make_admin: 'Make admin', leave: 'Leave', remove: 'Remove', members_one: '{n} member. Administrators manage invitations and settings.', members_n: '{n} members. Administrators manage invitations and settings.',
   leave_group: 'Leave group', copied: 'Link copied', copy_manual: 'Please copy the selected link.', regen_title: 'Generate new code?', regen_text: 'The current link and code will stop working. Existing members stay in the group.',
   leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
+  audit_settings: '{a} changed the settings: {detail}', set_name: 'group name', set_term_item: 'term', set_term_items: 'plural', set_term_period: 'period', set_self_only: 'own entries only', on: 'on', off: 'off',
+  audit_invite_new: '{a} created a new invitation code', audit_admin_on: '{a} made {r} an admin', audit_admin_off: '{a} removed admin rights from {r}',
+  audit_member_leave: '{a} left the group', audit_member_remove: '{a} removed {r} from the group', audit_person_add: '{a} added {r}',
+  audit_rename: '{a} renamed {old} to {r}', audit_claim_new: '{a} created a new personal link for {r}',
+  audit_type_add: '{a} added {item} to the catalog', audit_type_edit: '{a} changed {old} in the catalog to {item}', audit_type_hide: '{a} hid {item}', audit_type_show: '{a} showed {item} again',
+  audit_type_default: '{a} set {item} as default', audit_type_nodefault: '{a} removed the default',
+  audit_pay: '{a} marked {r} as paid for “{season}” ({amount})', audit_unpay: '{a} withdrew the paid mark of {r} for “{season}”', audit_account_delete: '{a} deleted their account',
+  privacy: 'Privacy', close: 'Close',
+  privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in for up to 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, earlier log lines remain unchanged.\n\nFor information or questions, contact an admin of your group.',
+  delete_btn: 'Delete account', delete_title: 'Really delete your account?', delete_text: 'Your email address and name are removed, you leave all groups and are signed out. Your entries remain as “Deleted account”. This cannot be undone.', delete_label: 'Enter your email address to confirm:', delete_done: 'Your account has been deleted.',
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
   pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   filter_ph: 'Filter by name', filter_none: 'No matches.',
@@ -212,6 +232,16 @@ it: {
   revoke_admin: 'Rimuovi admin', make_admin: 'Rendi admin', leave: 'Esci', remove: 'Rimuovi', members_one: '{n} membro. Inviti e impostazioni sono gestiti dagli amministratori.', members_n: '{n} membri. Inviti e impostazioni sono gestiti dagli amministratori.',
   leave_group: 'Esci dal gruppo', copied: 'Link copiato', copy_manual: 'Copia il link selezionato.', regen_title: 'Generare un nuovo codice?', regen_text: 'Il link e il codice attuali non funzioneranno più. I membri esistenti restano nel gruppo.',
   leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
+  audit_settings: '{a} ha modificato le impostazioni: {detail}', set_name: 'nome del gruppo', set_term_item: 'termine', set_term_items: 'plurale', set_term_period: 'periodo', set_self_only: 'solo voci proprie', on: 'sì', off: 'no',
+  audit_invite_new: '{a} ha creato un nuovo codice di invito', audit_admin_on: '{a} ha nominato {r} amministratore', audit_admin_off: '{a} ha tolto i diritti di amministratore a {r}',
+  audit_member_leave: '{a} ha lasciato il gruppo', audit_member_remove: '{a} ha rimosso {r} dal gruppo', audit_person_add: '{a} ha aggiunto {r}',
+  audit_rename: '{a} ha rinominato {old} in {r}', audit_claim_new: '{a} ha creato un nuovo link personale per {r}',
+  audit_type_add: '{a} ha aggiunto {item} al catalogo', audit_type_edit: '{a} ha modificato nel catalogo {old} in {item}', audit_type_hide: '{a} ha nascosto {item}', audit_type_show: '{a} ha mostrato di nuovo {item}',
+  audit_type_default: '{a} ha impostato {item} come predefinito', audit_type_nodefault: '{a} ha rimosso il predefinito',
+  audit_pay: '{a} ha segnato {r} come pagato per «{season}» ({amount})', audit_unpay: '{a} ha annullato il pagamento di {r} per «{season}»', audit_account_delete: '{a} ha eliminato il proprio account',
+  privacy: 'Privacy', close: 'Chiudi',
+  privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso fino a 30 giorni. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», le righe del registro precedenti restano invariate.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
+  delete_btn: 'Elimina account', delete_title: 'Eliminare davvero l’account?', delete_text: 'Il tuo indirizzo e-mail e il tuo nome vengono rimossi, lasci tutti i gruppi e vieni disconnesso. Le tue voci restano come «Account eliminato». L’operazione non è reversibile.', delete_label: 'Per confermare inserisci il tuo indirizzo e-mail:', delete_done: 'Il tuo account è stato eliminato.',
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
   pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
@@ -359,7 +389,8 @@ async function renderLogin() {
     <p class="sub">${esc(intro)}</p>
     <form id="lf"><label for="em">${esc(t('email'))}</label><input id="em" type="email" required autocomplete="email">
     ${codeField}
-    <p class="err" id="le">${claimBad ? esc(t('claim_invalid')) : ''}</p><button class="btn">${esc(t('send_link'))}</button></form></div>`;
+    <p class="err" id="le">${claimBad ? esc(t('claim_invalid')) : ''}</p><button class="btn">${esc(t('send_link'))}</button></form>
+    <p class="sub" style="text-align:center;margin-top:24px"><a href="#" data-privacy>${esc(t('privacy'))}</a></p></div>`;
   bindLang();
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
@@ -410,7 +441,7 @@ function render() {
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
-    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))}</p>`;
+    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))} · <a href="#" data-privacy>${esc(t('privacy'))}</a></p>`;
   applyBrand(myClub().name);
   bindLang();
   $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
@@ -530,6 +561,18 @@ async function viewAudit() {
       const old = `${o.q > 1 ? o.q + '× ' : ''}${esc(o.n)} (${eur(o.c || 0)})${o.l ? ', ' + esc(o.l) : ''}`;
       return t('audit_edit', { a, r: `<b>${esc(r.receiver_name)}</b>`, old, what: what(r) }); }
     if (r.action === 'reset') return t('audit_reset', { a });
+    const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
+    if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
+      const v = (k, x) => k === 'self_only' ? t(x ? 'on' : 'off') : esc(x);
+      return t('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
+    if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
+      return t('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
+    if (r.action === 'type_default') return r.type_name ? t('audit_type_default', { a, item: esc(r.type_name) }) : t('audit_type_nodefault', { a });
+    if (r.action === 'type_hide' || r.action === 'type_show') return t('audit_' + r.action, { a, item: esc(r.type_name) });
+    if (r.action === 'rename') return t('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
+    if (r.action === 'pay' || r.action === 'unpay') return t('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
+    if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete'].includes(r.action))
+      return t('audit_' + r.action, { a, r: rn, item });
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
@@ -697,6 +740,20 @@ function openDialog(html, okLabel, onOk) {
   f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
   $('#dlg').showModal();
 }
+// Datenschutzhinweis (überall über Links mit data-privacy erreichbar), angemeldet mit „Konto löschen“
+function privacyDialog() {
+  const paras = t('privacy_text').split('\n\n').map(x => `<p>${esc(x)}</p>`).join('');
+  openDialog(`<h2 style="margin-top:0">${esc(t('privacy'))}</h2>${paras}${state.me ? `<p><button type="button" class="ghost danger" id="delacc">${esc(t('delete_btn'))}</button></p>` : ''}`, t('close'), () => {});
+  if ($('#delacc')) $('#delacc').onclick = () => { $('#dlg').close(); deleteAccountDialog(); };
+}
+function deleteAccountDialog() {
+  openDialog(`<h2 style="margin-top:0">${esc(t('delete_title'))}</h2><p>${esc(t('delete_text'))}</p>
+    <label for="dcm">${esc(t('delete_label'))}</label><input id="dcm" type="email" autocomplete="off" required>`, t('delete_btn'), async () => {
+    try { await api('DELETE', '/api/me', { confirm: $('#dcm').value }); state.me = null; LS.del('club'); toast(t('delete_done')); renderLogin(); }
+    catch (e) { toast(e.message); }
+  });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-privacy]')) { e.preventDefault(); privacyDialog(); } });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /*BOOT*/
 boot();

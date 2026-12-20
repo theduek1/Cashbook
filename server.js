@@ -19,6 +19,13 @@ const CLUB_CREATION = (process.env.CLUB_CREATION || (INVITE_ONLY ? 'operators' :
 const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email);
 
 const APP_VERSION = (process.env.APP_VERSION || 'dev').slice(0, 40);
+// Nur diesen Absendern (z. B. dem Cloudflare-Tunnel) wird die weitergereichte Client-Adresse geglaubt. Leer = allen.
+const TRUSTED_PROXY = (process.env.TRUSTED_PROXY || '').split(',').map((s) => s.trim()).filter(Boolean);
+// Anmeldelinks: höchstens so viele pro Stunde und Absender-Adresse, und so viele Mails pro Tag insgesamt
+const LOGIN_IP_LIMIT = Math.max(1, Number(process.env.LOGIN_IP_LIMIT) || 30);
+const MAIL_DAILY_LIMIT = Math.max(1, Number(process.env.MAIL_DAILY_LIMIT) || 150);
+// Mailadressen erscheinen in Logs nur gekürzt
+const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
 const SCHEMA_VERSION = 2;
 
@@ -44,7 +51,8 @@ const MSG = {
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
-    e_bad: 'Ungültige Anfrage.',
+    e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
+    e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
     page_title: 'Anmelden', page_btn: 'Jetzt anmelden', page_bad_link: 'Der Link ist ungültig oder abgelaufen.', page_new_link: 'Neuen Link anfordern',
     page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
@@ -62,7 +70,8 @@ const MSG = {
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
-    e_bad: 'Invalid request.',
+    e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
+    e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
     page_title: 'Sign in', page_btn: 'Sign in now', page_bad_link: 'The link is invalid or has expired.', page_new_link: 'Request a new link',
     page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
@@ -80,7 +89,8 @@ const MSG = {
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
-    e_bad: 'Richiesta non valida.',
+    e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
+    e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
     page_title: 'Accedi', page_btn: 'Accedi ora', page_bad_link: 'Il link non è valido o è scaduto.', page_new_link: 'Richiedi un nuovo link',
     page_bad_invite: 'Questo invito non è valido o è scaduto. Chiedi un nuovo link d\u2019invito.',
@@ -310,8 +320,25 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+// Content-Security-Policy: nur eigene Skripte; das eingebettete Skript der Oberfläche ist per Prüfsumme freigegeben
+const INLINE_SCRIPT_HASHES = (() => {
+  try {
+    const html = require('fs').readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+    return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+  } catch { return []; }
+})();
+const CSP = [
+  "default-src 'self'", `script-src 'self' ${INLINE_SCRIPT_HASHES.join(' ')}`.trim(), "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'",
+  "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", "object-src 'none'",
+].join('; ');
 app.use((req, res, next) => {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' });
+  res.set({
+    'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin',
+    'Content-Security-Policy': CSP, 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    ...(SECURE ? { 'Strict-Transport-Security': 'max-age=15552000' } : {}),
+  });
   next();
 });
 
@@ -319,8 +346,30 @@ app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: I
 
 // ---------- Anmeldung ----------
 const lastMail = new Map();
+const joinFails = new Map();
 const inviteFails = new Map();
-const clientIp = (req) => String(req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || req.ip || '').trim();
+const loginIps = new Map();
+const mailDay = { day: '', n: 0, warned: false };
+// Zähler gegen zu viele Versuche regelmäßig aufräumen, damit der Speicher nicht wächst
+setInterval(() => {
+  const t = now();
+  for (const [k, v] of lastMail) if (t - v > 60 * 1000) lastMail.delete(k);
+  for (const m of [inviteFails, loginIps, joinFails]) for (const [k, v] of m) if (t - v.t > 60 * 60 * 1000) m.delete(k);
+}, 10 * 60 * 1000).unref();
+// Absender einer Anfrage. Die Angaben von Cloudflare/Proxy (cf-connecting-ip, x-forwarded-for) gelten nur,
+// wenn die Anfrage von TRUSTED_PROXY kommt; sonst ließen sie sich bei direktem Zugriff im Heimnetz fälschen.
+const peerAddr = (req) => String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+let proxyHint = false;
+const clientIp = (req) => {
+  const peer = peerAddr(req);
+  const fwd = String(req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
+  if (TRUSTED_PROXY.length) return (TRUSTED_PROXY.includes(peer) && fwd) || peer;
+  if (fwd && !proxyHint) {
+    proxyHint = true;
+    console.log(`[Hinweis] Weitergeleitete Anfragen kommen von ${peer}. Zum Absichern TRUSTED_PROXY=${peer} in die .env eintragen.`);
+  }
+  return fwd || peer;
+};
 
 // Name der Person und Gruppe zu einem persönlichen Link (für die Anmeldeseite)
 app.get('/api/claim/:code', (req, res) => {
@@ -338,8 +387,16 @@ app.post('/api/login', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200)
     return res.status(400).json({ error: M(req, 'e_email') });
+  // Platzhalter- und gelöschte Konten (.invalid) können sich nicht anmelden
+  if (email.endsWith('.invalid')) return res.status(400).json({ error: M(req, 'e_email') });
   if (ALLOWED_DOMAIN && !email.endsWith('@' + ALLOWED_DOMAIN))
     return res.status(403).json({ error: M(req, 'e_domain', { d: ALLOWED_DOMAIN }) });
+  // Begrenzung pro Absender-Adresse (verhindert Mail-Bombing und Spam über die Anmeldeseite)
+  const lip = clientIp(req);
+  const lf = loginIps.get(lip) || { n: 0, t: now() };
+  if (now() - lf.t > 60 * 60 * 1000) { lf.n = 0; lf.t = now(); }
+  if (lf.n >= LOGIN_IP_LIMIT) return res.status(429).json({ error: M(req, 'e_too_many') });
+  lf.n++; loginIps.set(lip, lf);
   if (now() - (lastMail.get(email) || 0) < 30000)
     return res.status(429).json({ error: M(req, 'e_wait_link') });
   lastMail.set(email, now());
@@ -377,10 +434,18 @@ app.post('/api/login', async (req, res) => {
   if (INVITE_ONLY && !known && !inviteOk && !isOperator(email)) {
     // Unbekannte Adresse ohne Einladung: keine Mail. Die Antwort gleicht absichtlich der bei Erfolg,
     // damit sich nicht herausfinden lässt, wer registriert ist.
-    console.log(`[Login] ohne Einladung abgelehnt: ${email}`);
+    console.log(`[Login] ohne Einladung abgelehnt: ${maskMail(email)}`);
     return res.json({ ok: true });
   }
 
+  // Tagesgrenze für alle Anmeldemails zusammen (schützt das Kontingent beim Mail-Dienst); Betreiber sind ausgenommen
+  const today = new Date().toISOString().slice(0, 10);
+  if (mailDay.day !== today) Object.assign(mailDay, { day: today, n: 0, warned: false });
+  if (mailDay.n >= MAIL_DAILY_LIMIT && !isOperator(email)) {
+    if (!mailDay.warned) { mailDay.warned = true; console.warn(`[Login] Tagesgrenze von ${MAIL_DAILY_LIMIT} Anmeldemails erreicht (MAIL_DAILY_LIMIT).`); }
+    return res.status(429).json({ error: M(req, 'e_mail_quota') });
+  }
+  mailDay.n++;
   const token = rnd();
   db.prepare('DELETE FROM login_tokens WHERE expires_at < ?').run(now());
   db.prepare('INSERT INTO login_tokens (token_hash, email, expires_at, invite_code, claim_code) VALUES (?, ?, ?, ?, ?)')
@@ -395,7 +460,7 @@ app.post('/api/login', async (req, res) => {
         text: M(req, 'mail_text', { link }),
       });
     } else {
-      console.log(`\n[DEV] Login-Link für ${email}:\n${link}\n`);
+      console.log(`\n[DEV] Login-Link für ${maskMail(email)}:\n${link}\n`);
     }
   } catch (e) {
     console.error('Mailversand fehlgeschlagen:', e.message);
@@ -413,7 +478,16 @@ app.get('/auth/verify', (req, res) => {
 <button style="font-size:18px;padding:12px 24px">${esc(M(req, 'page_btn'))}</button></form>`);
 });
 
+// Anmeldung nur über die eigene Bestätigungsseite (verhindert, dass eine fremde Seite jemanden in ein anderes Konto einloggt)
+const crossSite = (req) => {
+  if (req.headers['sec-fetch-site'] === 'cross-site') return true;
+  const o = req.headers.origin;
+  if (!o) return false;
+  try { const u = new URL(o); return u.host !== req.headers.host && u.origin !== new URL(BASE_URL).origin; } catch { return true; }
+};
 app.post('/auth/verify', (req, res) => {
+  if (crossSite(req))
+    return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
   const row = db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').get(sha(String(req.body.token || '')));
   if (!row || row.expires_at < now()) {
     return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
@@ -486,6 +560,30 @@ app.patch('/api/me', auth, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
+// Eigenes Konto löschen (Datenschutz): Mailadresse und Name werden entfernt, Mitgliedschaften und Sitzungen gelöscht.
+// Einträge bleiben für die Abrechnung der Gruppen erhalten, erscheinen aber als „Gelöschtes Konto“.
+app.delete('/api/me', auth, jsonOnly, (req, res) => {
+  if (String(req.body.confirm || '').trim().toLowerCase() !== req.user.email.toLowerCase())
+    return res.status(400).json({ error: M(req, 'e_delete_confirm') });
+  const sole = db.prepare(`SELECT c.name FROM memberships m JOIN clubs c ON c.id = m.club_id WHERE m.user_id = ? AND m.is_admin = 1
+    AND NOT EXISTS (SELECT 1 FROM memberships o WHERE o.club_id = m.club_id AND o.is_admin = 1 AND o.user_id != m.user_id)
+    AND EXISTS (SELECT 1 FROM memberships o WHERE o.club_id = m.club_id AND o.user_id != m.user_id)`).get(req.user.id);
+  if (sole) return res.status(400).json({ error: M(req, 'e_delete_admin', { group: sole.name }) });
+  const uid = req.user.id, email = req.user.email;
+  db.transaction(() => {
+    for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(uid))
+      logEvent(m.club_id, 'account_delete', mName(m.club_id, uid));
+    db.prepare('DELETE FROM memberships WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM login_tokens WHERE email = ?').run(email);
+    db.prepare('UPDATE users SET email = ?, name = ?, pending = 0, claim_code = NULL WHERE id = ?')
+      .run(`geloescht-${crypto.randomBytes(8).toString('hex')}@geloescht.invalid`, M(req, 'deleted_name'), uid);
+  })();
+  console.log(`[Konto] gelöscht: Nutzer ${uid}`);
+  res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ ok: true });
+});
+
 app.post('/api/logout', auth, jsonOnly, (req, res) => {
   db.prepare('DELETE FROM sessions WHERE id_hash = ?').run(sha(req.sid));
   res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
@@ -500,7 +598,6 @@ app.post('/api/clubs', auth, jsonOnly, (req, res) => {
   res.json({ id: createClub(name, req.user.id, req.body.preset, langOf(req)) });
 });
 
-const joinFails = new Map();
 app.post('/api/join', auth, jsonOnly, (req, res) => {
   const f = joinFails.get(req.user.id) || { n: 0, t: now() };
   if (now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = now(); }
@@ -542,6 +639,7 @@ club.put('/default-type', adminOnly, jsonOnly, (req, res) => {
     id = ty.id;
   }
   db.prepare('UPDATE clubs SET default_type_id = ? WHERE id = ?').run(id, req.club.id);
+  logEvent(req.club.id, 'type_default', mName(req.club.id, req.user.id), { type_name: id ? db.prepare('SELECT name FROM penalty_types WHERE id = ?').get(id).name : null });
   res.json({ ok: true, default_type_id: id });
 });
 
@@ -562,13 +660,18 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
+  const changed = {};
+  for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
+  if (Object.keys(changed).length) logEvent(req.club.id, 'settings', mName(req.club.id, req.user.id), { detail: JSON.stringify(changed) });
   res.json({ ok: true });
 });
 
 club.post('/invite', adminOnly, jsonOnly, (req, res) => {
   const code = newCode();
   db.prepare('UPDATE clubs SET invite_code = ? WHERE id = ?').run(code, req.club.id);
+  logEvent(req.club.id, 'invite_new', mName(req.club.id, req.user.id));
   res.json({ invite_code: code });
 });
 
@@ -593,6 +696,7 @@ club.put('/users/:id/admin', adminOnly, jsonOnly, (req, res) => {
   if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
   if (!make && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
   db.prepare('UPDATE memberships SET is_admin = ? WHERE club_id = ? AND user_id = ?').run(make, req.club.id, id);
+  logEvent(req.club.id, make ? 'admin_on' : 'admin_off', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id) });
   res.json({ ok: true });
 });
 
@@ -603,6 +707,7 @@ club.delete('/users/:id', jsonOnly, (req, res) => {
   const m = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id);
   if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
   if (m.is_admin && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
+  logEvent(req.club.id, id === req.user.id ? 'member_leave' : 'member_remove', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id) });
   db.prepare('DELETE FROM memberships WHERE club_id = ? AND user_id = ?').run(req.club.id, id);
   // Eine nicht angemeldete Person ohne weitere Mitgliedschaft: der persönliche Link wird ungültig
   const u = db.prepare('SELECT pending FROM users WHERE id = ?').get(id);
@@ -627,6 +732,7 @@ club.post('/people', adminOnly, jsonOnly, (req, res) => {
     db.prepare('INSERT INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(req.club.id, info.lastInsertRowid, iso());
     return info.lastInsertRowid;
   })();
+  logEvent(req.club.id, 'person_add', mName(req.club.id, req.user.id), { receiver_name: name });
   res.json({ id, claim_code: code });
 });
 // Admin ändert den Namen eines Mitglieds, nur für diese Gruppe
@@ -636,7 +742,9 @@ club.patch('/people/:id', adminOnly, jsonOnly, (req, res) => {
   const name = clean(req.body.name, 40);
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
   // gilt nur in dieser Gruppe; entspricht der Name dem Kontonamen, wird der Gruppenname wieder aufgehoben
+  const oldName = mName(req.club.id, u.id);
   db.prepare('UPDATE memberships SET display_name = ? WHERE club_id = ? AND user_id = ?').run(name === u.name ? null : name, req.club.id, u.id);
+  if (oldName !== name) logEvent(req.club.id, 'rename', mName(req.club.id, req.user.id), { receiver_name: name, detail: oldName });
   res.json({ ok: true });
 });
 club.post('/people/:id/claim', adminOnly, jsonOnly, (req, res) => {
@@ -644,6 +752,7 @@ club.post('/people/:id/claim', adminOnly, jsonOnly, (req, res) => {
   if (!u) return res.status(404).json({ error: M(req, 'e_member_nf') });
   const code = newClaim();
   db.prepare('UPDATE users SET claim_code = ? WHERE id = ?').run(code, u.id);
+  logEvent(req.club.id, 'claim_new', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, u.id) });
   res.json({ claim_code: code });
 });
 
@@ -660,14 +769,21 @@ club.post('/penalty-types', adminOnly, jsonOnly, (req, res) => {
   const t = parseType(req.body);
   if (!t) return res.status(400).json({ error: M(req, 'e_name_amount') });
   db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents) VALUES (?, ?, ?)').run(req.club.id, t.name, t.cents);
+  logEvent(req.club.id, 'type_add', mName(req.club.id, req.user.id), { type_name: t.name, amount_cents: t.cents });
   res.json({ ok: true });
 });
 club.put('/penalty-types/:id', adminOnly, jsonOnly, (req, res) => {
   const t = parseType(req.body);
   if (!t) return res.status(400).json({ error: M(req, 'e_name_amount') });
-  const r = db.prepare('UPDATE penalty_types SET name = ?, amount_cents = ?, active = ? WHERE id = ? AND club_id = ?')
-    .run(t.name, t.cents, req.body.active === false ? 0 : 1, Number(req.params.id), req.club.id);
-  r.changes ? res.json({ ok: true }) : res.status(404).json({ error: M(req, 'e_nf') });
+  const old = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!old) return res.status(404).json({ error: M(req, 'e_nf') });
+  const active = req.body.active === false ? 0 : 1;
+  db.prepare('UPDATE penalty_types SET name = ?, amount_cents = ?, active = ? WHERE id = ?').run(t.name, t.cents, active, old.id);
+  const actor = mName(req.club.id, req.user.id);
+  if (old.name !== t.name || old.amount_cents !== t.cents)
+    logEvent(req.club.id, 'type_edit', actor, { type_name: t.name, amount_cents: t.cents, detail: JSON.stringify({ n: old.name, c: old.amount_cents }) });
+  if (old.active !== active) logEvent(req.club.id, active ? 'type_show' : 'type_hide', actor, { type_name: t.name });
+  res.json({ ok: true });
 });
 
 // Name einer Person in einer Gruppe (Anzeigename der Gruppe, sonst Kontoname)
@@ -782,8 +898,14 @@ club.put('/seasons/:id/payments/:uid', adminOnly, jsonOnly, (req, res) => {
   if (!season) return res.status(404).json({ error: M(req, 'e_season_nf') });
   if (!db.prepare('SELECT 1 FROM penalties WHERE season_id = ? AND receiver_id = ?').get(sid, uid))
     return res.status(404).json({ error: M(req, 'e_no_entries') });
+  const was = !!db.prepare('SELECT 1 FROM season_payments WHERE season_id = ? AND user_id = ?').get(sid, uid);
   if (req.body.paid) db.prepare('INSERT OR REPLACE INTO season_payments (season_id, user_id, paid_at) VALUES (?, ?, ?)').run(sid, uid, iso());
   else db.prepare('DELETE FROM season_payments WHERE season_id = ? AND user_id = ?').run(sid, uid);
+  if (was !== !!req.body.paid) {
+    const sum = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) c FROM penalties WHERE season_id = ? AND receiver_id = ?').get(sid, uid).c;
+    const sname = db.prepare('SELECT name FROM seasons WHERE id = ?').get(sid).name;
+    logEvent(req.club.id, req.body.paid ? 'pay' : 'unpay', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, uid), amount_cents: sum, detail: sname });
+  }
   res.json({ ok: true });
 });
 
@@ -862,6 +984,8 @@ app.get('/manifest.webmanifest', (req, res) => {
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('application/javascript').sendFile(path.join(__dirname, 'public', 'sw.js')); });
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((err, req, res, next) => res.status(err.status || 400).json({ error: M(req, 'e_bad') }));
+if (!SECURE && !/\/\/(localhost|127\.0\.0\.1)(:|$)/.test(BASE_URL))
+  console.warn(`[Hinweis] BASE_URL (${BASE_URL}) beginnt nicht mit https://. Für den Betrieb im Internet BASE_URL=https://… setzen, sonst fehlt dem Anmelde-Cookie der Secure-Schutz.`);
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
   console.warn('[Hinweis] INVITE_ONLY ist aktiv und ADMIN_EMAILS ist leer: Ohne Einladung kann sich niemand erstmals anmelden. Trage ADMIN_EMAILS=deine@adresse.de in die .env ein.');
 app.listen(PORT, () => console.log(`${APP_NAME} ${APP_VERSION} läuft auf ${BASE_URL}`));

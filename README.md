@@ -114,3 +114,10 @@ Die Rangliste lässt sich nach Betrag, Vorname oder Nachname sortieren (Auswahl 
 
 ## Gruppenname als Titel und App-Name
 Oben steht der Name der gewählten Gruppe statt des App-Namens; dasselbe gilt für den Browser-Tab. Wer die Seite als App installiert, bekommt die Gruppe als App-Namen und startet direkt in ihr. Wer mehrere Gruppen hat, installiert sie einzeln: Gruppe wählen, dann installieren. Eine schon installierte App behält ihren bisherigen Namen, bis sie neu installiert wird. Gewechselt wird über die Auswahl „Gruppe wechseln …“ unter dem Titel.
+
+## Sicherheit und Datenschutz
+- **Anmeldelinks begrenzt:** höchstens `LOGIN_IP_LIMIT` Anforderungen pro Stunde und Besucheradresse (Standard 30) und höchstens `MAIL_DAILY_LIMIT` Mails pro Tag insgesamt (Standard 150). Betreiber aus `ADMIN_EMAILS` bekommen ihren Link immer.
+- **Proxy-Vertrauen:** Mit `TRUSTED_PROXY=<Adresse>` glaubt die App die von Cloudflare weitergereichte Besucheradresse nur, wenn die Anfrage vom Tunnel kommt. Die richtige Adresse steht beim ersten Aufruf als `[Hinweis] Weitergeleitete Anfragen kommen von …` im Log. Zusätzlich sollte der Port (Standard 3010) in der Firewall des NAS nur für das Gerät mit dem Tunnel offen sein.
+- **Browser-Schutz:** Content-Security-Policy (nur eigene Skripte), HSTS bei `https://`-BASE_URL, Permissions-Policy. Die Bestätigung der Anmeldung wird nur von der eigenen Seite angenommen.
+- **Protokoll:** Zusätzlich zu Einträgen und Abrechnungen werden Bezahlt-Markierungen, Katalogänderungen, Standard-Getränk, Admin-Rechte, hinzugefügte, umbenannte, entfernte und ausgetretene Personen, neue Einladungs- und persönliche Links, geänderte Gruppeneinstellungen und gelöschte Konten protokolliert.
+- **Datenschutz:** Ein Hinweis „Datenschutz“ steht auf der Anmeldeseite und unten in der App. Dort kann jede Person ihr Konto löschen: Mailadresse und Name werden entfernt, Mitgliedschaften und Anmeldungen gelöscht, die Einträge bleiben für die Abrechnung als „Gelöschtes Konto“. Wer einziger Admin einer Gruppe mit weiteren Mitgliedern ist, muss vorher jemand anderen zum Admin machen. Mailadressen erscheinen in Logs nur gekürzt.
