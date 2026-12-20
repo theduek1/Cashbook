@@ -200,7 +200,7 @@ function viewBoard() {
     <div class="sub">${nItems(u.count)}</div></div>
     <div class="sum">${eur(u.total_cents)}</div>
     ${state.club.self_only && u.id !== state.me.id ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(T().term_item)} für ${esc(u.name)} eintragen">+ ${esc(T().term_item)}</button>`}</div>`).join('')
-    + (state.club.self_only ? `<p class="sub">In diesem Verein trägt jede Person nur ihre eigenen ${esc(T().term_items)} ein.</p>` : '')
+    + (state.club.self_only ? `<p class="sub">Es trägt jede Person nur ihre eigenen ${esc(T().term_items)} ein.</p>` : '')
     + `<div class="total"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
   document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
 }

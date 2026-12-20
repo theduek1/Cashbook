@@ -500,7 +500,7 @@ club.post('/penalties', jsonOnly, (req, res) => {
   const type = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
   if (!receiver || !type) return res.status(400).json({ error: 'Person oder Katalogeintrag ungültig.' });
   if (req.club.self_only && receiver.user_id !== req.user.id)
-    return res.status(403).json({ error: `In diesem Verein darf jede Person nur eigene ${req.club.term_items} eintragen.` });
+    return res.status(403).json({ error: `Es darf jede Person nur eigene ${req.club.term_items} eintragen.` });
   const qty = req.body.quantity === undefined ? 1 : Number(req.body.quantity);
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: 'Die Anzahl muss zwischen 1 und 99 liegen.' });
   const location = clean(req.body.location, 100) || null;
