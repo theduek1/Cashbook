@@ -219,7 +219,14 @@ async function doLogout() { await api('POST', '/api/logout'); state.me = null; r
 
 const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login' };
 const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${path}`, body);
-const T = () => ({ term_item: 'Strafe', term_items: 'Strafen', term_period: 'Strafenjahr', ...(state.club || {}) });
+// Standard-Begriffe der Vorlagen werden in der gewählten Sprache angezeigt; eigene Begriffe bleiben unverändert
+const TERM_SETS = [
+  { de: ['Strafe', 'Strafen', 'Strafenjahr'], en: ['Fine', 'Fines', 'Fine year'], it: ['Multa', 'Multe', 'Anno delle multe'] },
+  { de: ['Getränk', 'Getränke', 'Abrechnungszeitraum'], en: ['Drink', 'Drinks', 'Billing period'], it: ['Bevanda', 'Bevande', 'Periodo di conteggio'] }
+];
+const termFor = (val, idx) => { for (const set of TERM_SETS) for (const l in set) if (set[l][idx] === val) return set[LANG][idx]; return val; };
+const T = () => { const c = { term_item: 'Strafe', term_items: 'Strafen', term_period: 'Strafenjahr', ...(state.club || {}) };
+  return { ...c, term_item: termFor(c.term_item, 0), term_items: termFor(c.term_items, 1), term_period: termFor(c.term_period, 2) }; };
 const nItems = (n) => `${n} ${n === 1 ? T().term_item : T().term_items}`;
 const curSeason = () => state.seasons.find(x => !x.closed_at);
 const myClub = () => state.me.clubs.find(c => c.id === state.clubId);
@@ -479,10 +486,10 @@ function viewClub() {
     h += `<label for="cn">${esc(t('group_name'))}</label><div class="inline"><input id="cn" maxlength="60" value="${esc(c.name)}"><button class="btn" id="cns">${esc(t('save'))}</button></div>
       <h2>${esc(t('terms'))}</h2>
       <p class="sub">${esc(t('terms_text'))}</p>
-      <div class="inline"><div style="flex:1"><label for="t1">${esc(t('singular'))}</label><input id="t1" maxlength="30" value="${esc(c.term_item)}"></div>
-        <div style="flex:1"><label for="t2">${esc(t('plural'))}</label><input id="t2" maxlength="30" value="${esc(c.term_items)}"></div></div>
-      <label for="t3">${esc(t('period_label'))}</label><div class="inline"><input id="t3" maxlength="30" value="${esc(c.term_period)}"><button class="btn" id="tsave">${esc(t('save'))}</button></div>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> ${esc(t('self_only_label', { items: c.term_items }))}</label>
+      <div class="inline"><div style="flex:1"><label for="t1">${esc(t('singular'))}</label><input id="t1" maxlength="30" value="${esc(T().term_item)}"></div>
+        <div style="flex:1"><label for="t2">${esc(t('plural'))}</label><input id="t2" maxlength="30" value="${esc(T().term_items)}"></div></div>
+      <label for="t3">${esc(t('period_label'))}</label><div class="inline"><input id="t3" maxlength="30" value="${esc(T().term_period)}"><button class="btn" id="tsave">${esc(t('save'))}</button></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> ${esc(t('self_only_label', { items: T().term_items }))}</label>
       <p class="sub">${esc(t('self_only_hint'))}</p>
       <button class="btn" id="sos">${esc(t('save'))}</button>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
