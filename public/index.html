@@ -43,6 +43,10 @@ nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent
 .name{font-weight:600;overflow-wrap:anywhere}
 .sub{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .sum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--red);white-space:nowrap}
+.sum.credit{color:var(--accent)}.sum.zero{color:var(--mute)}
+.who-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.notice{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}
+.big{font-size:28px;font-weight:700;margin:4px 0 8px}
 .total{display:flex;justify-content:space-between;padding:10px 12px;font-weight:700}
 button.btn,dialog button{font:inherit;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:8px 12px;cursor:pointer}
 button.ghost{background:none;color:var(--ink);border-color:var(--line)}
@@ -108,6 +112,15 @@ de: {
   print_qr: 'QR-Code drucken',
   account_btn: 'Name & E-Mail', email_section: 'E-Mail-Adresse', email_change_btn: 'E-Mail-Adresse ändern', email_new_label: 'Neue E-Mail-Adresse', email_change_hint: 'Du bekommst einen Bestätigungslink an die neue Adresse (24 Stunden gültig). Erst danach wird umgestellt, und die alte Adresse erhält einen Hinweis. Danach ist die nächste Änderung erst nach {days} Tagen möglich.', email_change_sent: 'Bestätigungslink an {email} gesendet. Bitte dort bestätigen.', email_pending_note: 'Bestätigung an {email} ist noch offen.', email_next_note: 'Die nächste Änderung ist ab {date} möglich.', email_locked_note: 'Diese Adresse ist als Betreiber-Adresse festgelegt (ADMIN_EMAILS) und kann nur dort geändert werden.', email_send: 'Link senden', audit_email_change: '{a} hat die eigene E-Mail-Adresse geändert',
   claim_pick_title: 'Wer bist du?', claim_pick_text: 'In dieser Gruppe sind schon Personen angelegt, die sich noch nicht angemeldet haben. Wähle deinen Namen, dann gehören die bisherigen Einträge dir. Die Auswahl ist für alle im Protokoll sichtbar.', claim_none: 'Ich bin nicht in der Liste', claim_confirm_title: 'Bist du {name}?', claim_confirm_text: 'Die bisherigen Einträge von {name} werden deinem Konto zugeordnet. Wähle nur deinen eigenen Namen.', claim_yes: 'Ja, das bin ich', claim_done: 'Willkommen, {name}!', self_claim_label: 'Neue Mitglieder dürfen sich beim Beitritt selbst einer angelegten Person zuordnen', self_claim_hint: 'Wer über den Einladungslink oder QR-Code beitritt, wählt einmalig seinen Namen aus den noch nicht angemeldeten Personen. Gilt sofort; Admins können eine falsche Zuordnung zurücksetzen.', unclaim_btn: 'Zuordnung zurücksetzen', unclaim_title: 'Zuordnung von {name} zurücksetzen?', unclaim_text: '{name} hat sich beim Beitritt als „{from}“ zugeordnet. Beim Zurücksetzen wird diese Anmeldung gelöscht; „{from}“ ist danach wieder eine noch nicht angemeldete Person mit allen Einträgen und einem neuen persönlichen Link.', unclaim_done: 'Zuordnung zurückgesetzt.', claimed_badge: 'zugeordnet als „{from}“', set_self_claim: 'Selbst zuordnen', audit_self_claim: '{a} hat sich als {r} zugeordnet', audit_unclaim: '{a} hat die Zuordnung von {r} zurückgesetzt (Konto {old})',
+  acc_line: 'Konto pro Person', acc_credit: 'Guthaben', acc_debt: 'offen', acc_even: 'ausgeglichen', acc_waiting: '{amount} wartet auf Bestätigung', acc_total_debt: 'Offen gesamt', acc_total_credit: 'Guthaben gesamt',
+  acc_title: 'Konto von {name}', acc_balance: 'Kontostand', acc_report: 'Einzahlung melden', acc_add: 'Einzahlung erfassen', acc_history: 'Verlauf', acc_empty: 'Noch keine Buchungen.',
+  acc_deposit: 'Einzahlung', acc_by: 'erfasst von {name}', acc_reported: 'gemeldet', acc_confirmed_by: 'bestätigt von {name}', acc_rejected: 'abgelehnt', acc_pending: 'wartet auf Bestätigung',
+  acc_confirm: 'Bestätigen', acc_reject: 'Ablehnen', acc_withdraw: 'Zurückziehen', acc_delete: 'Löschen', acc_amount: 'Betrag in €', acc_note: 'Notiz (optional)', acc_note_ph: 'z. B. bar in die Dose',
+  acc_settle: 'Offenen Betrag ({amount})', acc_report_hint: 'Ein Admin bestätigt die Einzahlung, erst dann zählt sie.', acc_add_hint: 'Zählt sofort.', acc_reported_done: 'Einzahlung gemeldet. Ein Admin bestätigt sie.', acc_added_done: 'Einzahlung erfasst.',
+  acc_pending_n: '{n} Einzahlung(en) warten auf Bestätigung', acc_pending_title: 'Einzahlungen bestätigen', acc_none_pending: 'Keine offenen Meldungen.', acc_del_q: 'Einzahlung über {amount} löschen?',
+  account_mode_label: 'Abrechnung als Konto pro Person (Guthaben und Schulden) statt nach Zeiträumen', account_mode_hint: 'Jede Person hat einen Kontostand: bestätigte Einzahlungen minus offene Einträge. Einzahlungen melden die Personen selbst, Admins bestätigen sie oder erfassen sie direkt. Beim Umstellen zählen der laufende und alle nicht als bezahlt markierten früheren Zeiträume als offen.',
+  set_account_mode: 'Konto pro Person',
+  audit_deposit_add: '{a} hat für {r} eine Einzahlung von {amount} erfasst', audit_deposit_report: '{a} hat eine Einzahlung von {amount} gemeldet', audit_deposit_confirm: '{a} hat die Einzahlung von {r} über {amount} bestätigt', audit_deposit_reject: '{a} hat die Einzahlung von {r} über {amount} abgelehnt', audit_deposit_delete: '{a} hat eine Einzahlung von {r} über {amount} gelöscht',
   switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
@@ -167,6 +180,15 @@ en: {
   print_qr: 'Print QR code',
   account_btn: 'Name & email', email_section: 'Email address', email_change_btn: 'Change email address', email_new_label: 'New email address', email_change_hint: 'You will receive a confirmation link at the new address (valid for 24 hours). Only then is the address switched, and the old address gets a notice. After that, the next change is possible only after {days} days.', email_change_sent: 'Confirmation link sent to {email}. Please confirm it there.', email_pending_note: 'Confirmation to {email} is still pending.', email_next_note: 'The next change is possible from {date}.', email_locked_note: 'This address is set as an operator address (ADMIN_EMAILS) and can only be changed there.', email_send: 'Send link', audit_email_change: '{a} changed their email address',
   claim_pick_title: 'Who are you?', claim_pick_text: 'This group already has people who have not signed in yet. Pick your name and the existing entries become yours. Your choice is visible to everyone in the log.', claim_none: 'I am not on the list', claim_confirm_title: 'Are you {name}?', claim_confirm_text: 'The existing entries of {name} will be assigned to your account. Only pick your own name.', claim_yes: 'Yes, that is me', claim_done: 'Welcome, {name}!', self_claim_label: 'New members may assign themselves to a person created by an admin when joining', self_claim_hint: 'Anyone joining via the invitation link or QR code picks their name once from the people who have not signed in yet. Takes effect immediately; admins can reset a wrong assignment.', unclaim_btn: 'Reset assignment', unclaim_title: 'Reset the assignment of {name}?', unclaim_text: '{name} assigned themselves as “{from}” when joining. Resetting deletes this sign-in; “{from}” becomes a person who has not signed in again, with all entries and a new personal link.', unclaim_done: 'Assignment reset.', claimed_badge: 'assigned as “{from}”', set_self_claim: 'self-assignment', audit_self_claim: '{a} assigned themselves as {r}', audit_unclaim: '{a} reset the assignment of {r} (account {old})',
+  acc_line: 'Account per person', acc_credit: 'credit', acc_debt: 'owed', acc_even: 'settled', acc_waiting: '{amount} awaiting confirmation', acc_total_debt: 'Total owed', acc_total_credit: 'Total credit',
+  acc_title: 'Account of {name}', acc_balance: 'Balance', acc_report: 'Report a deposit', acc_add: 'Record a deposit', acc_history: 'History', acc_empty: 'No bookings yet.',
+  acc_deposit: 'Deposit', acc_by: 'recorded by {name}', acc_reported: 'reported', acc_confirmed_by: 'confirmed by {name}', acc_rejected: 'rejected', acc_pending: 'awaiting confirmation',
+  acc_confirm: 'Confirm', acc_reject: 'Reject', acc_withdraw: 'Withdraw', acc_delete: 'Delete', acc_amount: 'Amount in €', acc_note: 'Note (optional)', acc_note_ph: 'e.g. cash into the box',
+  acc_settle: 'Amount owed ({amount})', acc_report_hint: 'An admin confirms the deposit; only then does it count.', acc_add_hint: 'Counts immediately.', acc_reported_done: 'Deposit reported. An admin will confirm it.', acc_added_done: 'Deposit recorded.',
+  acc_pending_n: '{n} deposit(s) awaiting confirmation', acc_pending_title: 'Confirm deposits', acc_none_pending: 'No pending reports.', acc_del_q: 'Delete deposit of {amount}?',
+  account_mode_label: 'Settle as an account per person (credit and debt) instead of by periods', account_mode_hint: 'Each person has a balance: confirmed deposits minus open entries. People report deposits themselves; admins confirm them or record them directly. When switching, the current period and all earlier periods not marked as paid count as open.',
+  set_account_mode: 'account per person',
+  audit_deposit_add: '{a} recorded a deposit of {amount} for {r}', audit_deposit_report: '{a} reported a deposit of {amount}', audit_deposit_confirm: '{a} confirmed the deposit of {r} of {amount}', audit_deposit_reject: '{a} rejected the deposit of {r} of {amount}', audit_deposit_delete: '{a} deleted a deposit of {r} of {amount}',
   switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
@@ -226,6 +248,15 @@ it: {
   print_qr: 'Stampa codice QR',
   account_btn: 'Nome ed e-mail', email_section: 'Indirizzo e-mail', email_change_btn: 'Cambia indirizzo e-mail', email_new_label: 'Nuovo indirizzo e-mail', email_change_hint: 'Riceverai un link di conferma al nuovo indirizzo (valido 24 ore). Solo dopo l’indirizzo viene cambiato e quello vecchio riceve un avviso. In seguito il prossimo cambio è possibile solo dopo {days} giorni.', email_change_sent: 'Link di conferma inviato a {email}. Confermalo lì.', email_pending_note: 'La conferma a {email} è ancora in sospeso.', email_next_note: 'Il prossimo cambio è possibile dal {date}.', email_locked_note: 'Questo indirizzo è impostato come indirizzo dell’operatore (ADMIN_EMAILS) e può essere cambiato solo lì.', email_send: 'Invia link', audit_email_change: '{a} ha cambiato il proprio indirizzo e-mail',
   claim_pick_title: 'Chi sei?', claim_pick_text: 'In questo gruppo ci sono già persone che non hanno ancora effettuato l’accesso. Scegli il tuo nome e le voci esistenti diventano tue. La scelta è visibile a tutti nel registro.', claim_none: 'Non sono nella lista', claim_confirm_title: 'Sei {name}?', claim_confirm_text: 'Le voci esistenti di {name} verranno assegnate al tuo account. Scegli solo il tuo nome.', claim_yes: 'Sì, sono io', claim_done: 'Benvenuto, {name}!', self_claim_label: 'I nuovi membri possono assegnarsi da soli a una persona creata da un amministratore', self_claim_hint: 'Chi entra tramite il link d’invito o il codice QR sceglie una volta il proprio nome tra le persone non ancora connesse. Vale subito; gli amministratori possono annullare un’assegnazione errata.', unclaim_btn: 'Annulla assegnazione', unclaim_title: 'Annullare l’assegnazione di {name}?', unclaim_text: '{name} si è assegnato come «{from}» all’ingresso. Annullando, questo accesso viene eliminato; «{from}» torna a essere una persona non connessa con tutte le voci e un nuovo link personale.', unclaim_done: 'Assegnazione annullata.', claimed_badge: 'assegnato come «{from}»', set_self_claim: 'autoassegnazione', audit_self_claim: '{a} si è assegnato come {r}', audit_unclaim: '{a} ha annullato l’assegnazione di {r} (account {old})',
+  acc_line: 'Conto per persona', acc_credit: 'credito', acc_debt: 'da pagare', acc_even: 'in pari', acc_waiting: '{amount} in attesa di conferma', acc_total_debt: 'Totale da pagare', acc_total_credit: 'Totale credito',
+  acc_title: 'Conto di {name}', acc_balance: 'Saldo', acc_report: 'Segnala versamento', acc_add: 'Registra versamento', acc_history: 'Movimenti', acc_empty: 'Ancora nessun movimento.',
+  acc_deposit: 'Versamento', acc_by: 'registrato da {name}', acc_reported: 'segnalato', acc_confirmed_by: 'confermato da {name}', acc_rejected: 'rifiutato', acc_pending: 'in attesa di conferma',
+  acc_confirm: 'Conferma', acc_reject: 'Rifiuta', acc_withdraw: 'Ritira', acc_delete: 'Elimina', acc_amount: 'Importo in €', acc_note: 'Nota (facoltativa)', acc_note_ph: 'p. es. contanti nella cassetta',
+  acc_settle: 'Importo da pagare ({amount})', acc_report_hint: 'Un amministratore conferma il versamento; solo allora conta.', acc_add_hint: 'Vale subito.', acc_reported_done: 'Versamento segnalato. Un amministratore lo confermerà.', acc_added_done: 'Versamento registrato.',
+  acc_pending_n: '{n} versamento/i in attesa di conferma', acc_pending_title: 'Conferma versamenti', acc_none_pending: 'Nessuna segnalazione in sospeso.', acc_del_q: 'Eliminare il versamento di {amount}?',
+  account_mode_label: 'Conteggio come conto per persona (credito e debito) invece che per periodi', account_mode_hint: 'Ogni persona ha un saldo: versamenti confermati meno voci aperte. Le persone segnalano i versamenti, gli amministratori li confermano o li registrano direttamente. Al cambio contano come aperti il periodo in corso e tutti i periodi precedenti non segnati come pagati.',
+  set_account_mode: 'conto per persona',
+  audit_deposit_add: '{a} ha registrato un versamento di {amount} per {r}', audit_deposit_report: '{a} ha segnalato un versamento di {amount}', audit_deposit_confirm: '{a} ha confermato il versamento di {r} di {amount}', audit_deposit_reject: '{a} ha rifiutato il versamento di {r} di {amount}', audit_deposit_delete: '{a} ha eliminato un versamento di {r} di {amount}',
   switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
@@ -478,12 +509,12 @@ function renderWelcome() {
 function render() {
   state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
-      <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
+      <div class="sub">${esc(state.club.account_mode ? t('acc_line') : t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
       <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
       <span class="whobtns"><button class="ghost small" id="rename">${esc(t('account_btn'))}</button>
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
@@ -512,7 +543,7 @@ const nameParts = (n) => String(n || '').trim().split(/\s+/);
 function sortUsers(list) {
   const col = new Intl.Collator(LOCALES[LANG], { sensitivity: 'base', numeric: true }).compare;
   const first = (u) => nameParts(u.name)[0], last = (u) => nameParts(u.name).slice(-1)[0];
-  const by = { sum: (a, b) => b.total_cents - a.total_cents || col(a.name, b.name),
+  const by = { sum: state.club && state.club.account_mode ? (a, b) => (a.balance_cents || 0) - (b.balance_cents || 0) || col(a.name, b.name) : (a, b) => b.total_cents - a.total_cents || col(a.name, b.name),
     first: (a, b) => col(first(a), first(b)) || col(last(a), last(b)), last: (a, b) => col(last(a), last(b)) || col(first(a), first(b)) };
   return [...list].sort(by[state.sort] || by.sum);
 }
@@ -526,22 +557,84 @@ function viewBoard() {
   const users = state.club.self_only ? [...sorted.filter(u => u.id === me), ...sorted.filter(u => u.id !== me)] : sorted;
   $('#view').innerHTML = `<div class="filterrow"><input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">
     <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
+    ${state.club.account_mode && isAdmin() && state.club.deposits_pending ? `<div class="notice"><span>${esc(t('acc_pending_n', { n: state.club.deposits_pending }))}</span><button class="btn" id="pendbtn">${esc(t('acc_confirm'))}</button></div>` : ''}
     <p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
+  if ($('#pendbtn')) $('#pendbtn').onclick = pendingDialog;
+  const acc = !!state.club.account_mode;
+  const accSum = (u) => { const b = u.balance_cents || 0; return `<button class="who-link" data-acc="${u.id}"><div class="sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${eur(Math.abs(b))}</div>
+    <div class="sub" style="text-align:right">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</div></button>`; };
   const draw = () => {
     const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
+    const debt = list.reduce((s, u) => s + Math.min(0, u.balance_cents || 0), 0), credit = list.reduce((s, u) => s + Math.max(0, u.balance_cents || 0), 0);
     $('#list').innerHTML = (list.length ? list.map(u => `
-    <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
-    <div class="sub">${esc(nItems(u.count))}</div></div>
-    <div class="sum">${eur(u.total_cents)}</div>
+    <div class="row"><div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
+    <div class="sub">${acc ? (u.waiting_cents ? esc(t('acc_waiting', { amount: eur(u.waiting_cents) })) : '') : esc(nItems(u.count))}</div>${acc ? '</button>' : ''}</div>
+    ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
     ${state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin())) ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}
     ${state.club.self_only && u.id !== me && !(u.pending && isAdmin()) ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
       + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
-      + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
+      + (acc ? `<div class="total"><span>${esc(t('acc_total_debt'))}</span><span>${eur(Math.abs(debt))}</span></div><div class="total"><span>${esc(t('acc_total_credit'))}</span><span>${eur(credit)}</span></div>`
+        : `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`);
+    document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => walletDialog(Number(b.dataset.acc)));
     document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
     document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => quickAdd(Number(b.dataset.quick)));
   };
   $('#sortsel').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewBoard(); };
   filterBox(draw); draw();
+}
+
+// ---- Konto pro Person ----
+async function walletDialog(uid) {
+  let a; try { a = await capi('GET', '/accounts/' + uid); } catch (e) { return toast(e.message); }
+  const u = state.users.find(x => x.id === uid) || { name: '' }, admin = isAdmin(), me = state.me.id;
+  const items = [...a.entries.map(p => ({ k: 'p', at: p.created_at, p })), ...a.deposits.map(d => ({ k: 'd', at: d.created_at, d }))].sort((x, y) => y.at.localeCompare(x.at));
+  const row = (x) => x.k === 'p'
+    ? `<div class="row"><div class="grow"><div>${x.p.quantity > 1 ? x.p.quantity + '× ' : ''}${esc(x.p.type_name)}</div><div class="sub">${esc(when(x.at))}</div></div><div class="sum">−${eur(x.p.amount_cents)}</div></div>`
+    : `<div class="row"><div class="grow"><div>${esc(t('acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}</div>
+       <div class="sub">${esc(when(x.at))} · ${esc(x.d.status === 'pending' ? t('acc_pending') : x.d.status === 'rejected' ? t('acc_rejected') : (x.d.created_by_name && x.d.decided_by_name && x.d.created_by_name !== x.d.decided_by_name ? t('acc_confirmed_by', { name: x.d.decided_by_name }) : t('acc_by', { name: x.d.created_by_name || '' })))}</div></div>
+       <div class="sum ${x.d.status === 'confirmed' ? 'credit' : 'zero'}" ${x.d.status === 'rejected' ? 'style="text-decoration:line-through"' : ''}>+${eur(x.d.amount_cents)}</div>
+       <div class="btns">${x.d.status === 'pending' && admin ? `<button class="btn small" data-dc="${x.d.id}">${esc(t('acc_confirm'))}</button><button class="danger small" data-dr="${x.d.id}">${esc(t('acc_reject'))}</button>` : ''}
+       ${x.d.status === 'pending' && !admin && uid === me ? `<button class="ghost small" data-dx="${x.d.id}">${esc(t('acc_withdraw'))}</button>` : ''}
+       ${x.d.status !== 'pending' && admin ? `<button class="ghost small" data-dx="${x.d.id}" data-amt="${x.d.amount_cents}">${esc(t('acc_delete'))}</button>` : ''}</div></div>`;
+  const b = a.balance_cents;
+  openDialog(`<h2 style="margin-top:0">${esc(t('acc_title', { name: u.name }))}</h2>
+    <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
+    ${a.waiting_cents ? `<p class="sub">${esc(t('acc_waiting', { amount: eur(a.waiting_cents) }))}</p>` : ''}
+    ${admin || uid === me ? `<p><button type="button" class="btn" id="depbtn">${esc(admin ? t('acc_add') : t('acc_report'))}</button></p>` : ''}
+    <h3>${esc(t('acc_history'))}</h3>${items.length ? items.map(row).join('') : `<p class="sub">${esc(t('acc_empty'))}</p>`}`, t('close'), () => {});
+  const again = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); walletDialog(uid); } catch (e) { toast(e.message); } };
+  if ($('#depbtn')) $('#depbtn').onclick = () => { $('#dlg').close(); depositDialog(uid, Math.max(0, -b)); };
+  document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
+  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
+  document.querySelectorAll('[data-dx]').forEach(x => x.onclick = () => {
+    // Löschen einer gebuchten Einzahlung: erst beim zweiten Klick („Einzahlung über … löschen?“)
+    if (x.dataset.amt && !x.dataset.sure) { x.dataset.sure = '1'; x.className = 'danger small'; x.textContent = t('acc_del_q', { amount: eur(Number(x.dataset.amt)) }); return; }
+    again(() => capi('DELETE', `/deposits/${x.dataset.dx}`, {}));
+  });
+}
+function depositDialog(uid, owed) {
+  const admin = isAdmin(), u = state.users.find(x => x.id === uid) || { name: '' };
+  const quick = [...(owed ? [[owed, t('acc_settle', { amount: eur(owed) })]] : []), [1000, eur(1000)], [2000, eur(2000)], [5000, eur(5000)]];
+  openDialog(`<h2 style="margin-top:0">${esc(admin ? t('acc_add') : t('acc_report'))}</h2><p class="sub">${esc(u.name)} · ${esc(admin ? t('acc_add_hint') : t('acc_report_hint'))}</p>
+    <div class="btns" style="flex-wrap:wrap;margin-bottom:8px">${quick.map(([c, l]) => `<button type="button" class="ghost small" data-q="${c}">${esc(l)}</button>`).join('')}</div>
+    <label for="da">${esc(t('acc_amount'))}</label><input id="da" inputmode="decimal" autocomplete="off" value="${owed ? (owed / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ',') : ''}">
+    <label for="dn">${esc(t('acc_note'))}</label><input id="dn" maxlength="80" placeholder="${esc(t('acc_note_ph'))}">`, admin ? t('acc_add') : t('acc_report'), async () => {
+    const cents = toCents($('#da').value);
+    try {
+      await capi('POST', '/deposits', { amount_cents: cents, note: $('#dn').value, ...(admin ? { user_id: uid } : {}) });
+      toast(admin ? t('acc_added_done') : t('acc_reported_done')); await load(); render();
+    } catch (e) { toast(e.message); }
+  });
+  document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { $('#da').value = (Number(x.dataset.q) / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ','); });
+}
+async function pendingDialog() {
+  let list; try { list = await capi('GET', '/deposits/pending'); } catch (e) { return toast(e.message); }
+  openDialog(`<h2 style="margin-top:0">${esc(t('acc_pending_title'))}</h2>${list.length ? list.map(d => `<div class="row"><div class="grow"><div class="name">${esc(d.user_name || '')}</div>
+    <div class="sub">${esc(when(d.created_at))}${d.note ? ' · ' + esc(d.note) : ''}</div></div><div class="sum credit">+${eur(d.amount_cents)}</div>
+    <div class="btns"><button class="btn small" data-dc="${d.id}">${esc(t('acc_confirm'))}</button><button class="danger small" data-dr="${d.id}">${esc(t('acc_reject'))}</button></div></div>`).join('') : `<p class="sub">${esc(t('acc_none_pending'))}</p>`}`, t('close'), () => {});
+  const go = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); pendingDialog(); } catch (e) { toast(e.message); } };
+  document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
+  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
 }
 
 // Art für „+1“: zuletzt gewählte, sonst die erste aktive
@@ -616,6 +709,7 @@ async function viewAudit() {
       return t('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
     if (r.action === 'type_default') return r.type_name ? t('audit_type_default', { a, item: esc(r.type_name) }) : t('audit_type_nodefault', { a });
     if (r.action === 'type_hide' || r.action === 'type_show') return t('audit_' + r.action, { a, item: esc(r.type_name) });
+    if (r.action.startsWith('deposit_')) return t('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
     if (r.action === 'unclaim') return t('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
     if (r.action === 'rename') return t('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
     if (r.action === 'pay' || r.action === 'unpay') return t('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
@@ -737,6 +831,8 @@ function viewClub() {
       <label for="t3">${esc(t('period_label'))}</label><div class="inline"><input id="t3" maxlength="30" value="${esc(T().term_period)}"><button class="btn" id="tsave">${esc(t('save'))}</button></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> ${esc(t('self_only_label', { items: T().term_items }))}</label>
       <p class="sub">${esc(t('self_only_hint'))}</p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="acm" style="width:auto" ${c.account_mode ? 'checked' : ''}> ${esc(t('account_mode_label'))}</label>
+      <p class="sub">${esc(t('account_mode_hint'))}</p>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="scl" style="width:auto" ${c.self_claim ? 'checked' : ''}> ${esc(t('self_claim_label'))}</label>
       <p class="sub">${esc(t('self_claim_hint'))}</p>
       <button class="btn" id="sos">${esc(t('save'))}</button>
@@ -766,7 +862,7 @@ function viewClub() {
   if (admin) {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
-    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked }));
+    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked }));
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;

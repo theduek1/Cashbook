@@ -136,3 +136,11 @@ Admins finden im Reiter „Gruppe“ unter dem Einladungslink den Knopf „QR-Co
 Admins können Personen anlegen und Einträge für sie machen, bevor diese sich anmelden. Wer danach über den allgemeinen Einladungslink oder QR-Code beitritt, sieht nach der Bestätigung der Mailadresse einmalig „Wer bist du?“ mit den noch nicht angemeldeten Personen dieser Gruppe und „Ich bin nicht in der Liste“. Die Wahl gilt sofort: Einträge, Bezahlt-Markierungen und Name der Person gehen auf das eigene Konto über; das Protokoll hält sie fest. Das gilt für neue und für schon registrierte Adressen, sobald sie einer Gruppe neu beitreten. Danach ist keine weitere Wahl möglich.
 
 Eine falsche Zuordnung setzt ein Admin im Reiter „Gruppe“ mit „Zuordnung zurücksetzen“ zurück: Die Person ist dann wieder „noch nicht angemeldet“ mit allen Einträgen und einem neuen persönlichen Link, die falsche Anmeldung wird gelöscht. Das geht für Konten, die nur in dieser Gruppe sind; sonst bleibt „Entfernen“. Ein Schalter pro Gruppe („Neue Mitglieder dürfen sich … selbst zuordnen“, Standard an) schaltet die Auswahl ab. Persönliche Links pro Person funktionieren weiterhin.
+
+## Konto pro Person (Guthaben und Schulden)
+Statt nach Zeiträumen kann eine Gruppe pro Person als Konto abrechnen (Reiter „Gruppe“: „Abrechnung als Konto pro Person“; neue Kaffeegruppen haben es automatisch). Der Kontostand ist: bestätigte Einzahlungen minus offene Einträge. Er darf ins Minus gehen; zahlt jemand mehr ein als offen ist, bleibt der Rest als Guthaben (17 € offen, 20 € eingezahlt = 3 € Guthaben).
+
+- Die Rangliste zeigt pro Person den Stand (Guthaben grün, offen rot), sortiert nach dem höchsten offenen Betrag. Ein Tipp auf eine Person öffnet ihr Konto mit Verlauf.
+- Mitglieder melden eine Einzahlung selbst („Einzahlung melden“); sie zählt erst nach Bestätigung durch einen Admin. Admins sehen offene Meldungen oben in der Rangliste und bestätigen oder lehnen sie ab. Admins können Einzahlungen für jede Person auch direkt erfassen (zählt sofort) und als Korrektur löschen.
+- Abrechnungszeitraum, Archiv und Bezahlt-Markierungen entfallen in diesem Modus. Beim Umstellen einer bestehenden Gruppe zählen der laufende Zeitraum und alle früheren, nicht als bezahlt markierten Zeiträume als offen.
+- Meldungen, Bestätigungen, Ablehnungen, direkte Einzahlungen und Löschungen stehen im Protokoll.

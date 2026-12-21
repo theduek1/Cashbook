@@ -30,7 +30,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -60,6 +60,7 @@ const MSG = {
     email_mail_subject: '{app}: neue E-Mail-Adresse bestätigen', email_mail_text: 'Hallo,\n\nbitte bestätige deine neue E-Mail-Adresse für {app} mit diesem Link (24 Stunden gültig):\n\n{link}\n\nHast du das nicht angefordert, ignoriere diese Mail einfach.',
     email_old_subject: '{app}: deine E-Mail-Adresse wurde geändert', email_old_text: 'Hallo,\n\ndie E-Mail-Adresse deines Kontos bei {app} wurde gerade auf {masked} geändert. Ab sofort kommen Anmeldelinks an die neue Adresse.\n\nWarst du das nicht, wende dich bitte sofort an einen Admin deiner Gruppe.',
     email_page_title: 'E-Mail-Adresse bestätigen', email_page_btn: 'Neue E-Mail-Adresse bestätigen', email_page_done: 'Deine E-Mail-Adresse wurde geändert auf {email}.', email_page_bad: 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', email_page_open: 'Zur App',
+    e_amount: 'Bitte einen Betrag zwischen 0,01 € und 10.000 € eingeben.', e_deposit_done: 'Diese Einzahlung wurde bereits bearbeitet.', e_account_off: 'In dieser Gruppe gibt es keine Konten.',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -85,6 +86,7 @@ const MSG = {
     email_mail_subject: '{app}: confirm your new email address', email_mail_text: 'Hello,\n\nplease confirm your new email address for {app} with this link (valid for 24 hours):\n\n{link}\n\nIf you did not request this, simply ignore this email.',
     email_old_subject: '{app}: your email address was changed', email_old_text: 'Hello,\n\nthe email address of your {app} account was just changed to {masked}. Sign-in links will now go to the new address.\n\nIf this was not you, please contact an admin of your group immediately.',
     email_page_title: 'Confirm email address', email_page_btn: 'Confirm new email address', email_page_done: 'Your email address was changed to {email}.', email_page_bad: 'This confirmation link is invalid or has expired.', email_page_open: 'Open the app',
+    e_amount: 'Please enter an amount between €0.01 and €10,000.', e_deposit_done: 'This deposit has already been handled.', e_account_off: 'This group has no accounts.',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -110,6 +112,7 @@ const MSG = {
     email_mail_subject: '{app}: conferma il nuovo indirizzo e-mail', email_mail_text: 'Ciao,\n\nconferma il tuo nuovo indirizzo e-mail per {app} con questo link (valido 24 ore):\n\n{link}\n\nSe non l’hai richiesto, ignora questa e-mail.',
     email_old_subject: '{app}: il tuo indirizzo e-mail è stato cambiato', email_old_text: 'Ciao,\n\nl’indirizzo e-mail del tuo account {app} è appena stato cambiato in {masked}. D’ora in poi i link di accesso arriveranno al nuovo indirizzo.\n\nSe non sei stato tu, contatta subito un amministratore del tuo gruppo.',
     email_page_title: 'Conferma indirizzo e-mail', email_page_btn: 'Conferma il nuovo indirizzo e-mail', email_page_done: 'Il tuo indirizzo e-mail è stato cambiato in {email}.', email_page_bad: 'Questo link di conferma non è valido o è scaduto.', email_page_open: 'Apri l’app',
+    e_amount: 'Inserisci un importo tra 0,01 € e 10.000 €.', e_deposit_done: 'Questo versamento è già stato gestito.', e_account_off: 'Questo gruppo non ha conti.',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -266,6 +269,19 @@ addCol('users', 'email_changed_at', 'INTEGER');
 addCol('clubs', 'self_claim', 'INTEGER NOT NULL DEFAULT 1');
 addCol('memberships', 'claim_open', 'INTEGER NOT NULL DEFAULT 0');
 addCol('memberships', 'claimed_from', 'TEXT');
+// Konto pro Person (account_mode = 1): statt Abrechnungszeiträumen hat jede Person einen Kontostand
+// = bestätigte Einzahlungen minus offene Einträge (Einträge aus Zeiträumen, die als bezahlt markiert sind, zählen nicht).
+addCol('clubs', 'account_mode', 'INTEGER NOT NULL DEFAULT 0');
+db.exec(`CREATE TABLE IF NOT EXISTS deposits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  amount_cents INTEGER NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',      -- pending | confirmed | rejected
+  created_by INTEGER, created_at TEXT NOT NULL,
+  decided_by INTEGER, decided_at TEXT)`);
+db.exec('CREATE INDEX IF NOT EXISTS deposits_club_user ON deposits (club_id, user_id)');
 db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
@@ -316,7 +332,7 @@ const PRESETS = {
     it: { item: 'Multa', items: 'Multe', period: 'Anno delle multe', season: 'Anno delle multe', types: [['Coltellino dimenticato', 80], ['Perso', 500]] },
   },
   kaffee: {
-    selfOnly: 1,
+    selfOnly: 1, accountMode: 1,
     de: { item: 'Getränk', items: 'Getränke', period: 'Abrechnungszeitraum', season: 'Kaffeekasse', types: [['Kaffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Milchkaffee', 80]] },
     en: { item: 'Drink', items: 'Drinks', period: 'Billing period', season: 'Coffee fund', types: [['Coffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Latte', 80]] },
     it: { item: 'Bevanda', items: 'Bevande', period: 'Periodo di conteggio', season: 'Cassa del caffè', types: [['Caffè', 50], ['Espresso', 50], ['Cappuccino', 80], ['Caffelatte', 80]] },
@@ -325,10 +341,10 @@ const PRESETS = {
 
 function createClub(name, userId, presetKey, lang) {
   const set = PRESETS[presetKey] || PRESETS.strafe;
-  const pr = { ...(set[lang] || set.de), selfOnly: set.selfOnly || 0 };
+  const pr = { ...(set[lang] || set.de), selfOnly: set.selfOnly || 0, accountMode: set.accountMode || 0 };
   return db.transaction(() => {
-    const id = db.prepare('INSERT INTO clubs (name, invite_code, created_at, term_item, term_items, term_period, self_only) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(name, newCode(), iso(), pr.item, pr.items, pr.period, pr.selfOnly || 0).lastInsertRowid;
+    const id = db.prepare('INSERT INTO clubs (name, invite_code, created_at, term_item, term_items, term_period, self_only, account_mode) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(name, newCode(), iso(), pr.item, pr.items, pr.period, pr.selfOnly || 0, pr.accountMode).lastInsertRowid;
     db.prepare('INSERT INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 1, ?)').run(id, userId, iso());
     const ins = db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents) VALUES (?, ?, ?)');
     for (const [n, c] of pr.types) ins.run(id, n, c);
@@ -554,6 +570,7 @@ app.post('/auth/verify', (req, res) => {
         // Adresse gehört schon zu einem Konto: Einträge und Mitgliedschaften der Person werden diesem Konto zugeordnet
         db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(user.id, placeholder.id);
+        db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
         db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(placeholder.id);
         db.prepare('UPDATE OR IGNORE memberships SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
@@ -791,7 +808,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.default_type_id, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.default_type_id, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -826,6 +843,7 @@ club.post('/self-claim', jsonOnly, (req, res) => {
   db.transaction(() => {
     db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(uid, p.id);
     db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(uid, p.id);
+    db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(uid, p.id);
     db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(uid, p.id);
     db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(p.id);
     const pm = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, p.id);
@@ -874,6 +892,8 @@ club.get('/', (req, res) => res.json({
   default_type_id: req.club.default_type_id || null,
   quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
   self_claim: !!req.club.self_claim,
+  account_mode: !!req.club.account_mode,
+  ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
   claimable: claimable(req),
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
@@ -907,9 +927,10 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
   if ('self_claim' in b) up.self_claim = b.self_claim ? 1 : 0;
+  if ('account_mode' in b) up.account_mode = b.account_mode ? 1 : 0;
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   const changed = {};
   for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
@@ -933,11 +954,81 @@ club.get('/users', (req, res) => {
     LEFT JOIN penalties p ON p.receiver_id = u.id AND p.club_id = m.club_id AND p.season_id = ?
     WHERE m.club_id = ? GROUP BY u.id ORDER BY total_cents DESC, COALESCE(m.display_name, u.name) COLLATE NOCASE`)
     .all(currentSeason(req.club.id).id, req.club.id);
+  const acc = req.club.account_mode ? accounts(req.club.id) : null;
   res.json(rows.map((r) => ({
     id: r.id, name: r.name, is_admin: !!r.is_admin, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
+    ...(acc ? acc.get(r.id) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 } : {}),
     ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}),
       ...(!r.pending && unclaimable(req.club.id, r.id) ? { claimed_from: db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, r.id).claimed_from } : {}) } : {}),
   })));
+});
+
+// ---- Konten (Gruppen mit account_mode) ----
+// Offene Einträge = Einträge, deren Zeitraum für die Person nicht als bezahlt markiert ist
+const OPEN_PEN = `FROM penalties p WHERE p.club_id = ? AND NOT EXISTS
+  (SELECT 1 FROM season_payments sp WHERE sp.season_id = p.season_id AND sp.user_id = p.receiver_id)`;
+function accounts(cid) {
+  const m = new Map();
+  const get = (id) => m.get(id) || m.set(id, { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 }).get(id);
+  for (const r of db.prepare(`SELECT p.receiver_id id, SUM(p.amount_cents) c ${OPEN_PEN} GROUP BY p.receiver_id`).all(cid)) get(r.id).open_cents = r.c;
+  for (const r of db.prepare(`SELECT user_id id, status, SUM(amount_cents) c FROM deposits WHERE club_id = ? AND status IN ('confirmed','pending') GROUP BY user_id, status`).all(cid))
+    get(r.id)[r.status === 'confirmed' ? 'deposit_cents' : 'waiting_cents'] = r.c;
+  for (const a of m.values()) a.balance_cents = a.deposit_cents - a.open_cents;
+  return m;
+}
+const accountOnly = (req, res, next) => req.club.account_mode ? next() : res.status(400).json({ error: M(req, 'e_account_off') });
+const centsOf = (v) => { const c = Math.round(Number(v)); return Number.isInteger(c) && c >= 1 && c <= 1000000 ? c : null; };
+const depRow = (d) => ({ id: d.id, user_id: d.user_id, amount_cents: d.amount_cents, note: d.note, status: d.status,
+  created_at: d.created_at, created_by_name: d.created_by_name, decided_at: d.decided_at, decided_by_name: d.decided_by_name });
+const DEP_SELECT = `SELECT d.*, COALESCE(mc.display_name, uc.name) created_by_name, COALESCE(md.display_name, ud.name) decided_by_name
+  FROM deposits d LEFT JOIN users uc ON uc.id = d.created_by LEFT JOIN memberships mc ON mc.club_id = d.club_id AND mc.user_id = d.created_by
+  LEFT JOIN users ud ON ud.id = d.decided_by LEFT JOIN memberships md ON md.club_id = d.club_id AND md.user_id = d.decided_by`;
+
+// Verlauf eines Kontos: offene Einträge und Einzahlungen, neueste zuerst
+club.get('/accounts/:uid', accountOnly, (req, res) => {
+  const uid = Number(req.params.uid), cid = req.club.id;
+  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  const pens = db.prepare(`SELECT p.id, p.created_at, p.type_name, p.quantity, p.amount_cents ${OPEN_PEN} AND p.receiver_id = ? ORDER BY p.created_at DESC, p.id DESC`).all(cid, uid);
+  const deps = db.prepare(`${DEP_SELECT} WHERE d.club_id = ? AND d.user_id = ? ORDER BY d.created_at DESC, d.id DESC`).all(cid, uid).map(depRow);
+  res.json({ ...(accounts(cid).get(uid) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 }), entries: pens, deposits: deps });
+});
+// Offene Einzahlungsmeldungen der Gruppe (für Admins)
+club.get('/deposits/pending', accountOnly, adminOnly, (req, res) => {
+  res.json(db.prepare(`${DEP_SELECT.replace('SELECT d.*,', 'SELECT d.*, COALESCE(mu.display_name, uu.name) user_name,')}
+    LEFT JOIN users uu ON uu.id = d.user_id LEFT JOIN memberships mu ON mu.club_id = d.club_id AND mu.user_id = d.user_id
+    WHERE d.club_id = ? AND d.status = 'pending' ORDER BY d.created_at`).all(req.club.id).map((d) => ({ ...depRow(d), user_name: d.user_name })));
+});
+// Einzahlung: Admins buchen für jede Person sofort (bestätigt), alle anderen melden für sich selbst (wartet auf Bestätigung)
+club.post('/deposits', accountOnly, jsonOnly, (req, res) => {
+  const cents = centsOf(req.body.amount_cents);
+  if (!cents) return res.status(400).json({ error: M(req, 'e_amount') });
+  const admin = !!req.club.is_admin;
+  const uid = admin && req.body.user_id ? Number(req.body.user_id) : req.user.id;
+  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  const note = clean(req.body.note, 80) || null, t = iso();
+  const info = db.prepare('INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_by, created_at, decided_by, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(req.club.id, uid, cents, note, admin ? 'confirmed' : 'pending', req.user.id, t, admin ? req.user.id : null, admin ? t : null);
+  logEvent(req.club.id, admin ? 'deposit_add' : 'deposit_report', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, uid), amount_cents: cents, detail: note });
+  res.json({ ok: true, id: info.lastInsertRowid, status: admin ? 'confirmed' : 'pending' });
+});
+// Admin: gemeldete Einzahlung bestätigen oder ablehnen
+club.post('/deposits/:id/:decision(confirm|reject)', accountOnly, adminOnly, jsonOnly, (req, res) => {
+  const d = db.prepare('SELECT * FROM deposits WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (d.status !== 'pending') return res.status(400).json({ error: M(req, 'e_deposit_done') });
+  const ok = req.params.decision === 'confirm';
+  db.prepare('UPDATE deposits SET status = ?, decided_by = ?, decided_at = ? WHERE id = ?').run(ok ? 'confirmed' : 'rejected', req.user.id, iso(), d.id);
+  logEvent(req.club.id, ok ? 'deposit_confirm' : 'deposit_reject', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: d.amount_cents });
+  res.json({ ok: true });
+});
+// Löschen: eigene offene Meldung zurückziehen, oder als Admin eine Einzahlung entfernen (Korrektur)
+club.delete('/deposits/:id', accountOnly, jsonOnly, (req, res) => {
+  const d = db.prepare('SELECT * FROM deposits WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (!req.club.is_admin && !(d.status === 'pending' && d.created_by === req.user.id)) return res.status(403).json({ error: M(req, 'e_admin_only') });
+  db.prepare('DELETE FROM deposits WHERE id = ?').run(d.id);
+  logEvent(req.club.id, 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: d.amount_cents, detail: d.status });
+  res.json({ ok: true });
 });
 
 club.put('/users/:id/admin', adminOnly, jsonOnly, (req, res) => {
@@ -1219,6 +1310,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     const cur = currentSeason(cid);
     db.prepare('DELETE FROM season_payments WHERE season_id IN (SELECT id FROM seasons WHERE club_id = ?)').run(cid);
     db.prepare('DELETE FROM penalties WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM deposits WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);
