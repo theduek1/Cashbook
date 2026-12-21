@@ -40,6 +40,11 @@ nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
 .grow{flex:1 1 140px;min-width:0}
 .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+/* Aktionen in der Rangliste: kompakt; auf dem Handy als eigene Leiste unter Name und Betrag */
+a{color:var(--accent)}
+.acts{display:flex;gap:6px;align-items:center;margin-left:auto}
+.acts button.btn{padding:6px 12px;font-size:14px;min-height:36px;white-space:nowrap}
+.acts button.alt{background:none;color:var(--accent)}
 .name{font-weight:600;overflow-wrap:anywhere}
 .sub{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .sum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--red);white-space:nowrap}
@@ -70,6 +75,8 @@ dialog::backdrop{background:#0008}
 .badge{display:inline-block;font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
+  .row .acts{width:100%;justify-content:flex-end}
+  .row .acts button.btn{flex:0 1 auto;font-size:14px}
   .form-inline{grid-template-columns:1fr 110px}.form-inline button{grid-column:1/-1}
   main{padding:12px 10px 80px}
   header{flex-direction:column}
@@ -570,8 +577,9 @@ function viewBoard() {
     <div class="row"><div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
     <div class="sub">${acc ? (u.waiting_cents ? esc(t('acc_waiting', { amount: eur(u.waiting_cents) })) : '') : esc(nItems(u.count))}</div>${acc ? '</button>' : ''}</div>
     ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
-    ${state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin())) ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}
-    ${state.club.self_only && u.id !== me && !(u.pending && isAdmin()) ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
+    ${(() => { const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
+      const g = !(state.club.self_only && u.id !== me && !(u.pending && isAdmin()));
+      return q || g ? `<div class="acts">${q ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}${g ? `<button class="btn${q ? ' alt' : ''}" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>` : ''}</div>` : ''; })()}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
       + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
       + (acc ? `<div class="total"><span>${esc(t('acc_total_debt'))}</span><span>${eur(Math.abs(debt))}</span></div><div class="total"><span>${esc(t('acc_total_credit'))}</span><span>${eur(credit)}</span></div>`
         : `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`);
