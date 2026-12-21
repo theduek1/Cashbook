@@ -344,6 +344,14 @@ const mailer = process.env.SMTP_HOST
       auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
     })
   : null;
+// Beim Start die Verbindung zum Mailserver prüfen und das Ergebnis ins Log schreiben (hilft bei „es kommt keine Mail“)
+if (mailer) {
+  mailer.verify()
+    .then(() => console.log(`[Mail] Verbindung zu ${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587} OK, Absender ${process.env.MAIL_FROM || process.env.SMTP_USER || '(fehlt)'}`))
+    .catch((e) => console.error(`[Mail] Verbindung zu ${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587} fehlgeschlagen: ${e.message}`));
+} else {
+  console.warn('[Mail] SMTP_HOST ist leer: es werden keine Mails verschickt, Anmeldelinks stehen nur im Log ([DEV]).');
+}
 
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const rnd = () => crypto.randomBytes(32).toString('base64url');
