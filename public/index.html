@@ -106,6 +106,7 @@ de: {
   join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
   tab_stats: 'Statistik', stats_title: 'Wer hat die meisten {items} eingetragen?', stats_period: 'Zeitraum', stats_current: '{name} (laufend)', stats_all: 'Gesamt (alle Zeiträume)', stats_empty: 'In diesem Zeitraum wurde noch nichts eingetragen.',
   print_qr: 'QR-Code drucken',
+  account_btn: 'Name & E-Mail', email_section: 'E-Mail-Adresse', email_change_btn: 'E-Mail-Adresse ändern', email_new_label: 'Neue E-Mail-Adresse', email_change_hint: 'Du bekommst einen Bestätigungslink an die neue Adresse (24 Stunden gültig). Erst danach wird umgestellt, und die alte Adresse erhält einen Hinweis. Danach ist die nächste Änderung erst nach {days} Tagen möglich.', email_change_sent: 'Bestätigungslink an {email} gesendet. Bitte dort bestätigen.', email_pending_note: 'Bestätigung an {email} ist noch offen.', email_next_note: 'Die nächste Änderung ist ab {date} möglich.', email_locked_note: 'Diese Adresse ist als Betreiber-Adresse festgelegt (ADMIN_EMAILS) und kann nur dort geändert werden.', email_send: 'Link senden', audit_email_change: '{a} hat die eigene E-Mail-Adresse geändert',
   switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
@@ -163,6 +164,7 @@ en: {
   join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
   tab_stats: 'Statistics', stats_title: 'Who entered the most {items}?', stats_period: 'Period', stats_current: '{name} (current)', stats_all: 'Total (all periods)', stats_empty: 'Nothing has been entered in this period yet.',
   print_qr: 'Print QR code',
+  account_btn: 'Name & email', email_section: 'Email address', email_change_btn: 'Change email address', email_new_label: 'New email address', email_change_hint: 'You will receive a confirmation link at the new address (valid for 24 hours). Only then is the address switched, and the old address gets a notice. After that, the next change is possible only after {days} days.', email_change_sent: 'Confirmation link sent to {email}. Please confirm it there.', email_pending_note: 'Confirmation to {email} is still pending.', email_next_note: 'The next change is possible from {date}.', email_locked_note: 'This address is set as an operator address (ADMIN_EMAILS) and can only be changed there.', email_send: 'Send link', audit_email_change: '{a} changed their email address',
   switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
@@ -220,6 +222,7 @@ it: {
   join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
   tab_stats: 'Statistiche', stats_title: 'Chi ha inserito più {items}?', stats_period: 'Periodo', stats_current: '{name} (in corso)', stats_all: 'Totale (tutti i periodi)', stats_empty: 'In questo periodo non è stato ancora inserito nulla.',
   print_qr: 'Stampa codice QR',
+  account_btn: 'Nome ed e-mail', email_section: 'Indirizzo e-mail', email_change_btn: 'Cambia indirizzo e-mail', email_new_label: 'Nuovo indirizzo e-mail', email_change_hint: 'Riceverai un link di conferma al nuovo indirizzo (valido 24 ore). Solo dopo l’indirizzo viene cambiato e quello vecchio riceve un avviso. In seguito il prossimo cambio è possibile solo dopo {days} giorni.', email_change_sent: 'Link di conferma inviato a {email}. Confermalo lì.', email_pending_note: 'La conferma a {email} è ancora in sospeso.', email_next_note: 'Il prossimo cambio è possibile dal {date}.', email_locked_note: 'Questo indirizzo è impostato come indirizzo dell’operatore (ADMIN_EMAILS) e può essere cambiato solo lì.', email_send: 'Invia link', audit_email_change: '{a} ha cambiato il proprio indirizzo e-mail',
   switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
@@ -461,7 +464,7 @@ function render() {
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
       <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
       <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
-      <span class="whobtns"><button class="ghost small" id="rename">${esc(t('rename'))}</button>
+      <span class="whobtns"><button class="ghost small" id="rename">${esc(t('account_btn'))}</button>
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
@@ -471,8 +474,7 @@ function render() {
   $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
-  $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, t('save'),
-    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
+  $('#rename').onclick = accountDialog;
   ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats })[state.tab]();
 }
 
@@ -595,7 +597,7 @@ async function viewAudit() {
     if (r.action === 'type_hide' || r.action === 'type_show') return t('audit_' + r.action, { a, item: esc(r.type_name) });
     if (r.action === 'rename') return t('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
     if (r.action === 'pay' || r.action === 'unpay') return t('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
-    if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete'].includes(r.action))
+    if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete', 'email_change'].includes(r.action))
       return t('audit_' + r.action, { a, r: rn, item });
     return `${a}: ${esc(r.action)}`;
   };
@@ -786,6 +788,26 @@ function openDialog(html, okLabel, onOk) {
   f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
   $('#dlg').showModal();
 }
+// Eigenes Konto: Anzeigename und E-Mail-Adresse (Änderung nur mit Bestätigung an die neue Adresse)
+function accountDialog() {
+  const me = state.me;
+  const note = me.email_locked ? t('email_locked_note') : me.email_next_change ? t('email_next_note', { date: day(me.email_next_change) })
+    : me.email_pending ? t('email_pending_note', { email: me.email_pending }) : '';
+  openDialog(`<h2 style="margin-top:0">${esc(t('account_btn'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">
+    <h3>${esc(t('email_section'))}</h3><p style="overflow-wrap:anywhere">${esc(me.email)}</p>${note ? `<p class="sub">${esc(note)}</p>` : ''}
+    ${me.email_locked || me.email_next_change ? '' : `<p><button type="button" class="ghost small" id="chm">${esc(t('email_change_btn'))}</button></p>`}`, t('save'),
+    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
+  if ($('#chm')) $('#chm').onclick = () => { $('#dlg').close(); emailDialog(); };
+}
+function emailDialog() {
+  openDialog(`<h2 style="margin-top:0">${esc(t('email_change_btn'))}</h2><label for="ne">${esc(t('email_new_label'))}</label>
+    <input id="ne" type="email" maxlength="200" required autocomplete="email"><p class="sub">${esc(t('email_change_hint', { days: state.me.email_change_days }))}</p>`, t('email_send'), async () => {
+    const email = $('#ne').value.trim();
+    try { await api('POST', '/api/me/email', { email }); state.me = await api('GET', '/api/me'); toast(t('email_change_sent', { email })); }
+    catch (e) { toast(e.message); }
+  });
+}
+
 // Datenschutzhinweis (überall über Links mit data-privacy erreichbar), angemeldet mit „Konto löschen“
 function privacyDialog() {
   const paras = t('privacy_text').split('\n\n').map(x => `<p>${esc(x)}</p>`).join('');

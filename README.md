@@ -128,3 +128,6 @@ In Gruppen ohne „nur eigene Einträge“ (also Strafenkassen) gibt es den Reit
 
 ## Einladung als QR-Code drucken
 Admins finden im Reiter „Gruppe“ unter dem Einladungslink den Knopf „QR-Code drucken“. Er öffnet eine Druckseite (A4) mit dem Gruppennamen, darunter dem QR-Code, einem kurzen Hinweis zum Scannen und dem Link in kleiner Schrift; der Druckdialog öffnet sich automatisch. Der QR-Code wird auf dem Server erzeugt (Paket `qrcode`), es wird kein fremder Dienst verwendet. Der Link beruht auf `BASE_URL`. Wird der Einladungscode erneuert, ist ein alter Ausdruck ungültig.
+
+## E-Mail-Adresse ändern
+Über „Name & E-Mail“ oben kann jede Person ihre E-Mail-Adresse ändern. Sie bekommt einen Bestätigungslink an die neue Adresse (24 Stunden gültig); erst nach der Bestätigung wird umgestellt. Die alte Adresse erhält eine Benachrichtigung, das Protokoll der Gruppen einen Eintrag (ohne Adressen). Danach ist die nächste Änderung erst nach `EMAIL_CHANGE_DAYS` Tagen möglich (Standard 10). Eine Adresse, die schon ein anderes Konto nutzt, wird abgelehnt. Betreiber-Adressen aus `ADMIN_EMAILS` können nur in der `.env` geändert werden.

@@ -25,10 +25,12 @@ const TRUSTED_PROXY = (process.env.TRUSTED_PROXY || '').split(',').map((s) => s.
 // Anmeldelinks: höchstens so viele pro Stunde und Absender-Adresse, und so viele Mails pro Tag insgesamt
 const LOGIN_IP_LIMIT = Math.max(1, Number(process.env.LOGIN_IP_LIMIT) || 30);
 const MAIL_DAILY_LIMIT = Math.max(1, Number(process.env.MAIL_DAILY_LIMIT) || 150);
+// Wie oft eine Person ihre E-Mail-Adresse ändern darf: höchstens einmal in so vielen Tagen
+const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10));
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -53,6 +55,11 @@ const MSG = {
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
+    e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
+    e_email_interval: 'Die E-Mail-Adresse kann nur alle {days} Tage geändert werden, wieder ab {date}.', e_email_operator: 'Die Adresse eines Betreibers ist in der Einstellung ADMIN_EMAILS festgelegt und kann hier nicht geändert werden.',
+    email_mail_subject: '{app}: neue E-Mail-Adresse bestätigen', email_mail_text: 'Hallo,\n\nbitte bestätige deine neue E-Mail-Adresse für {app} mit diesem Link (24 Stunden gültig):\n\n{link}\n\nHast du das nicht angefordert, ignoriere diese Mail einfach.',
+    email_old_subject: '{app}: deine E-Mail-Adresse wurde geändert', email_old_text: 'Hallo,\n\ndie E-Mail-Adresse deines Kontos bei {app} wurde gerade auf {masked} geändert. Ab sofort kommen Anmeldelinks an die neue Adresse.\n\nWarst du das nicht, wende dich bitte sofort an einen Admin deiner Gruppe.',
+    email_page_title: 'E-Mail-Adresse bestätigen', email_page_btn: 'Neue E-Mail-Adresse bestätigen', email_page_done: 'Deine E-Mail-Adresse wurde geändert auf {email}.', email_page_bad: 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', email_page_open: 'Zur App',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -73,6 +80,11 @@ const MSG = {
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
+    e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
+    e_email_interval: 'The email address can only be changed every {days} days, next from {date}.', e_email_operator: 'An operator address is set in ADMIN_EMAILS and cannot be changed here.',
+    email_mail_subject: '{app}: confirm your new email address', email_mail_text: 'Hello,\n\nplease confirm your new email address for {app} with this link (valid for 24 hours):\n\n{link}\n\nIf you did not request this, simply ignore this email.',
+    email_old_subject: '{app}: your email address was changed', email_old_text: 'Hello,\n\nthe email address of your {app} account was just changed to {masked}. Sign-in links will now go to the new address.\n\nIf this was not you, please contact an admin of your group immediately.',
+    email_page_title: 'Confirm email address', email_page_btn: 'Confirm new email address', email_page_done: 'Your email address was changed to {email}.', email_page_bad: 'This confirmation link is invalid or has expired.', email_page_open: 'Open the app',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -93,6 +105,11 @@ const MSG = {
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
+    e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
+    e_email_interval: 'L’indirizzo e-mail si può cambiare solo ogni {days} giorni, di nuovo dal {date}.', e_email_operator: 'L’indirizzo di un operatore è impostato in ADMIN_EMAILS e non può essere cambiato qui.',
+    email_mail_subject: '{app}: conferma il nuovo indirizzo e-mail', email_mail_text: 'Ciao,\n\nconferma il tuo nuovo indirizzo e-mail per {app} con questo link (valido 24 ore):\n\n{link}\n\nSe non l’hai richiesto, ignora questa e-mail.',
+    email_old_subject: '{app}: il tuo indirizzo e-mail è stato cambiato', email_old_text: 'Ciao,\n\nl’indirizzo e-mail del tuo account {app} è appena stato cambiato in {masked}. D’ora in poi i link di accesso arriveranno al nuovo indirizzo.\n\nSe non sei stato tu, contatta subito un amministratore del tuo gruppo.',
+    email_page_title: 'Conferma indirizzo e-mail', email_page_btn: 'Conferma il nuovo indirizzo e-mail', email_page_done: 'Il tuo indirizzo e-mail è stato cambiato in {email}.', email_page_bad: 'Questo link di conferma non è valido o è scaduto.', email_page_open: 'Apri l’app',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -242,6 +259,11 @@ addCol('clubs', 'default_type_id', 'INTEGER');
 addCol('sessions', 'created_at', 'INTEGER');
 addCol('sessions', 'last_seen', 'INTEGER');
 addCol('sessions', 'device', 'TEXT');
+// E-Mail-Adresse ändern: Zeitpunkt der letzten Änderung (Sperrfrist) und offene Bestätigungen an die neue Adresse
+addCol('users', 'email_changed_at', 'INTEGER');
+db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
+  token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
 addCol('login_tokens', 'claim_code', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
@@ -589,7 +611,12 @@ function meInfo(u) {
   const clubs = db.prepare(`
     SELECT c.id, c.name, m.is_admin FROM memberships m JOIN clubs c ON c.id = m.club_id
     WHERE m.user_id = ? ORDER BY c.name COLLATE NOCASE`).all(u.id).map((c) => ({ id: c.id, name: c.name, is_admin: !!c.is_admin }));
-  return { id: u.id, name: u.name, email: u.email, can_create_club: canCreateClub(u), clubs };
+  const ec = db.prepare('SELECT email_changed_at FROM users WHERE id = ?').get(u.id);
+  const next = ec && ec.email_changed_at ? ec.email_changed_at + EMAIL_CHANGE_DAYS * 86400000 : 0;
+  const pend = db.prepare('SELECT new_email FROM email_changes WHERE user_id = ? AND expires_at > ?').get(u.id, now());
+  return { id: u.id, name: u.name, email: u.email, can_create_club: canCreateClub(u), clubs,
+    email_change_days: EMAIL_CHANGE_DAYS, email_next_change: next > now() ? new Date(next).toISOString() : null,
+    email_pending: pend ? pend.new_email : null, email_locked: isOperator(u.email) };
 }
 app.get('/api/me', auth, (req, res) => res.json(meInfo(req.user)));
 
@@ -598,6 +625,79 @@ app.patch('/api/me', auth, jsonOnly, (req, res) => {
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
   db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
   res.json({ ok: true });
+});
+
+// Eigene E-Mail-Adresse ändern: Bestätigungslink an die neue Adresse, höchstens einmal in EMAIL_CHANGE_DAYS Tagen.
+// Erst nach der Bestätigung wird umgestellt; die alte Adresse bekommt eine Benachrichtigung.
+const emailCheck = (req, user, email) => {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200 || email.endsWith('.invalid')) return M(req, 'e_email');
+  if (ALLOWED_DOMAIN && !email.endsWith('@' + ALLOWED_DOMAIN)) return M(req, 'e_domain', { d: ALLOWED_DOMAIN });
+  if (email === user.email.toLowerCase()) return M(req, 'e_email_same');
+  if (isOperator(user.email)) return M(req, 'e_email_operator');
+  const u = db.prepare('SELECT email_changed_at FROM users WHERE id = ?').get(user.id);
+  const next = (u.email_changed_at || 0) + EMAIL_CHANGE_DAYS * 86400000;
+  if (u.email_changed_at && next > now())
+    return M(req, 'e_email_interval', { days: EMAIL_CHANGE_DAYS, date: new Date(next).toLocaleDateString(langOf(req) === 'en' ? 'en-GB' : langOf(req) + '-' + langOf(req).toUpperCase()) });
+  if (db.prepare('SELECT 1 FROM users WHERE email = ? AND id != ?').get(email, user.id)) return M(req, 'e_email_taken');
+  return null;
+};
+app.post('/api/me/email', auth, jsonOnly, async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const err = emailCheck(req, req.user, email);
+  if (err) return res.status(400).json({ error: err });
+  if (now() - (lastMail.get(email) || 0) < 30000) return res.status(429).json({ error: M(req, 'e_wait_link') });
+  const today = new Date().toISOString().slice(0, 10);
+  if (mailDay.day !== today) Object.assign(mailDay, { day: today, n: 0, warned: false });
+  if (mailDay.n >= MAIL_DAILY_LIMIT) return res.status(429).json({ error: M(req, 'e_mail_quota') });
+  lastMail.set(email, now()); mailDay.n++;
+  const token = rnd();
+  db.prepare('DELETE FROM email_changes WHERE user_id = ? OR expires_at < ?').run(req.user.id, now());
+  db.prepare('INSERT INTO email_changes (token_hash, user_id, new_email, expires_at) VALUES (?, ?, ?, ?)').run(sha(token), req.user.id, email, now() + 24 * 3600 * 1000);
+  const link = `${BASE_URL}/auth/email?token=${token}&lang=${langOf(req)}`;
+  try {
+    if (mailer) await mailer.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to: email,
+      subject: M(req, 'email_mail_subject', { app: APP_NAME }), text: M(req, 'email_mail_text', { app: APP_NAME, link }) });
+    else console.log(`\n[DEV] Bestätigung neue Adresse ${maskMail(email)}:\n${link}\n`);
+  } catch (e) {
+    console.error('Mailversand fehlgeschlagen:', e.message);
+    db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(req.user.id);
+    return res.status(500).json({ error: M(req, 'e_mail_fail') });
+  }
+  res.json({ ok: true });
+});
+const emailPage = (req, body) => `<!doctype html><html lang="${langOf(req)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(M(req, 'email_page_title'))}</title><link rel="icon" href="/favicon.png"><body style="font-family:system-ui;max-width:380px;margin:20vh auto;padding:0 16px;text-align:center">
+<h2>${esc(APP_NAME)}</h2>${body}`;
+// Bestätigungsseite (GET verändert nichts, damit Mail-Scanner den Link nicht verbrauchen)
+app.get('/auth/email', (req, res) => {
+  res.type('html').send(emailPage(req, `<form method="post" action="/auth/email">
+<input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
+<button style="font-size:18px;padding:12px 24px">${esc(M(req, 'email_page_btn'))}</button></form>`));
+});
+app.post('/auth/email', async (req, res) => {
+  const bad = () => res.status(400).type('html').send(emailPage(req, `<p>${esc(M(req, 'email_page_bad'))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
+  if (crossSite(req)) return bad();
+  const row = db.prepare('SELECT * FROM email_changes WHERE token_hash = ?').get(sha(String(req.body.token || '')));
+  if (!row || row.expires_at < now()) return bad();
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(row.user_id);
+  const err = user && emailCheck(req, user, row.new_email);
+  if (!user || err) {
+    db.prepare('DELETE FROM email_changes WHERE token_hash = ?').run(row.token_hash);
+    return res.status(400).type('html').send(emailPage(req, `<p>${esc(err || M(req, 'email_page_bad'))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
+  }
+  const old = user.email;
+  db.transaction(() => {
+    db.prepare('UPDATE users SET email = ?, email_changed_at = ? WHERE id = ?').run(row.new_email, now(), user.id);
+    db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(user.id);
+    db.prepare('DELETE FROM login_tokens WHERE email = ?').run(old);
+    for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(user.id))
+      logEvent(m.club_id, 'email_change', mName(m.club_id, user.id));
+  })();
+  console.log(`[Konto] E-Mail geändert: Nutzer ${user.id}, ${maskMail(old)} -> ${maskMail(row.new_email)}`);
+  if (mailer) mailer.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to: old,
+    subject: M(req, 'email_old_subject', { app: APP_NAME }), text: M(req, 'email_old_text', { app: APP_NAME, masked: maskMail(row.new_email) }) })
+    .catch((e) => console.error('Benachrichtigung an alte Adresse fehlgeschlagen:', e.message));
+  res.type('html').send(emailPage(req, `<p>${esc(M(req, 'email_page_done', { email: row.new_email }))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
 });
 
 // Eigenes Konto löschen (Datenschutz): Mailadresse und Name werden entfernt, Mitgliedschaften und Sitzungen gelöscht.
@@ -616,6 +716,7 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM login_tokens WHERE email = ?').run(email);
+    db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(uid);
     db.prepare('UPDATE users SET email = ?, name = ?, pending = 0, claim_code = NULL WHERE id = ?')
       .run(`geloescht-${crypto.randomBytes(8).toString('hex')}@geloescht.invalid`, M(req, 'deleted_name'), uid);
   })();
