@@ -30,7 +30,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -271,7 +271,10 @@ addCol('memberships', 'claim_open', 'INTEGER NOT NULL DEFAULT 0');
 addCol('memberships', 'claimed_from', 'TEXT');
 // Konto pro Person (account_mode = 1): statt Abrechnungszeiträumen hat jede Person einen Kontostand
 // = bestätigte Einzahlungen minus offene Einträge (Einträge aus Zeiträumen, die als bezahlt markiert sind, zählen nicht).
+const hadAccountMode = cols('clubs').includes('account_mode');
 addCol('clubs', 'account_mode', 'INTEGER NOT NULL DEFAULT 0');
+// Übernahme aus einer Zwischenfassung (billing_mode = 'account'): diese Gruppen bleiben im Konto-Modus
+if (!hadAccountMode && cols('clubs').includes('billing_mode')) db.exec("UPDATE clubs SET account_mode = 1 WHERE billing_mode = 'account'");
 db.exec(`CREATE TABLE IF NOT EXISTS deposits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
@@ -282,6 +285,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS deposits (
   created_by INTEGER, created_at TEXT NOT NULL,
   decided_by INTEGER, decided_at TEXT)`);
 db.exec('CREATE INDEX IF NOT EXISTS deposits_club_user ON deposits (club_id, user_id)');
+// Falls die Tabelle aus der Zwischenfassung stammt, fehlt decided_by (dort: decided_by_name); stornierte Einzahlungen zählen nicht
+addCol('deposits', 'decided_by', 'INTEGER');
 db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
