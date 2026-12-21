@@ -493,6 +493,9 @@ app.post('/auth/verify', (req, res) => {
   if (crossSite(req))
     return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
   const row = db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').get(sha(String(req.body.token || '')));
+  // Link schon eingelöst (z. B. Seite zweimal abgeschickt, Zurück, neu geladen), dieser Browser ist aber bereits angemeldet:
+  // direkt in die App statt „Link abgelaufen“
+  if (!row && hasSession(req)) return res.redirect(303, `/?lang=${langOf(req)}`);
   if (!row || row.expires_at < now()) {
     return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
   }
@@ -554,6 +557,12 @@ const purgeExpired = () => {
 };
 purgeExpired();
 setInterval(purgeExpired, 60 * 60 * 1000).unref();
+
+// Hat diese Anfrage eine gültige Anmeldung? (ohne sie zu verlängern oder zu verändern)
+const hasSession = (req) => {
+  const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
+  return !!(m && db.prepare('SELECT 1 FROM sessions WHERE id_hash = ? AND expires_at > ?').get(sha(m[1]), now()));
+};
 
 function auth(req, res, next) {
   const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
