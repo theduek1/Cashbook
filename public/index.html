@@ -105,6 +105,7 @@ de: {
   tpl_strafe: 'Strafenkasse (Strafen, Katalog mit Beispielen)', tpl_kaffee: 'Kaffeekasse (Getränke, Katalog mit Kaffeesorten)', terms_hint: 'Begriffe und Katalog lassen sich danach jederzeit ändern.',
   join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
   tab_stats: 'Statistik', stats_title: 'Wer hat die meisten {items} eingetragen?', stats_period: 'Zeitraum', stats_current: '{name} (laufend)', stats_all: 'Gesamt (alle Zeiträume)', stats_empty: 'In diesem Zeitraum wurde noch nichts eingetragen.',
+  print_qr: 'QR-Code drucken',
   switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
@@ -161,6 +162,7 @@ en: {
   tpl_strafe: 'Fine box (fines, catalog with examples)', tpl_kaffee: 'Coffee fund (drinks, catalog with coffee types)', terms_hint: 'Terms and catalog can be changed at any time afterwards.',
   join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
   tab_stats: 'Statistics', stats_title: 'Who entered the most {items}?', stats_period: 'Period', stats_current: '{name} (current)', stats_all: 'Total (all periods)', stats_empty: 'Nothing has been entered in this period yet.',
+  print_qr: 'Print QR code',
   switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
@@ -217,6 +219,7 @@ it: {
   tpl_strafe: 'Cassa multe (multe, catalogo con esempi)', tpl_kaffee: 'Cassa del caffè (bevande, catalogo con tipi di caffè)', terms_hint: 'Termini e catalogo si possono modificare in qualsiasi momento.',
   join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
   tab_stats: 'Statistiche', stats_title: 'Chi ha inserito più {items}?', stats_period: 'Periodo', stats_current: '{name} (in corso)', stats_all: 'Totale (tutti i periodi)', stats_empty: 'In questo periodo non è stato ancora inserito nulla.',
+  print_qr: 'Stampa codice QR',
   switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
@@ -712,6 +715,7 @@ function viewClub() {
       <p class="sub">${esc(t('self_only_hint'))}</p>
       <button class="btn" id="sos">${esc(t('save'))}</button>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
+      <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
       <p class="sub">${t('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
       <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
       <h2>${esc(t('add_person'))}</h2>
@@ -737,6 +741,7 @@ function viewClub() {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
     $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked }));
+    $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;
       (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(t('copied')), () => { $('#il').select(); toast(t('copy_manual')); });

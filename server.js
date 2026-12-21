@@ -2,6 +2,7 @@
 const express = require('express');
 const Database = require('better-sqlite3');
 const nodemailer = require('nodemailer');
+const QRCode = require('qrcode');
 const crypto = require('crypto');
 const path = require('path');
 
@@ -51,6 +52,7 @@ const MSG = {
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
+    print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -70,6 +72,7 @@ const MSG = {
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
+    print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -89,6 +92,7 @@ const MSG = {
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
+    print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -1059,6 +1063,38 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));
 // Web-App-Manifest (Installation auf Startbildschirm/Desktop); Name aus APP_NAME
 // Mit ?n=<Gruppenname>&c=<Gruppen-ID> heißt die installierte App wie die gewählte Gruppe und startet direkt dort
+// Druckseite für die Einladung: Gruppenname, darunter der QR-Code mit dem Einladungslink (nur für Admins der Gruppe)
+app.get('/print/invite/:cid', async (req, res) => {
+  const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
+  const s = m && db.prepare('SELECT user_id FROM sessions WHERE id_hash = ? AND expires_at > ?').get(sha(m[1]), now());
+  if (!s) return res.redirect(302, '/');
+  const c = db.prepare(`SELECT c.name, c.invite_code FROM clubs c JOIN memberships ms ON ms.club_id = c.id
+    WHERE c.id = ? AND ms.user_id = ? AND ms.is_admin = 1`).get(Number(req.params.cid), s.user_id);
+  if (!c) return res.status(404).type('html').send(`<meta charset="utf-8"><p>${esc(M(req, 'e_nf'))}</p>`);
+  const link = `${BASE_URL}/?join=${encodeURIComponent(c.invite_code)}`;
+  const svg = await QRCode.toString(link, { type: 'svg', errorCorrectionLevel: 'M', margin: 2, color: { dark: '#000000', light: '#ffffff' } });
+  res.set('Cache-Control', 'no-store').type('html').send(`<!DOCTYPE html><html lang="${langOf(req)}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.name)}</title><link rel="icon" href="/favicon.png">
+<style>
+  @page { size: A4; margin: 20mm; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 24px; text-align: center; color: #000; background: #fff; }
+  h1 { font-size: 34pt; margin: 10mm 0 8mm; overflow-wrap: anywhere; }
+  .qr svg { width: min(130mm, 85vw); height: auto; display: block; margin: 0 auto; }
+  .scan { font-size: 15pt; margin: 6mm 0 2mm; }
+  .link { font-size: 10pt; color: #444; overflow-wrap: anywhere; }
+  .screen { margin-top: 28px; font-size: 14px; color: #555; }
+  .screen button { font: inherit; font-size: 16px; padding: 10px 22px; border-radius: 8px; border: 0; background: #1d6b49; color: #fff; cursor: pointer; }
+  @media print { .screen { display: none; } body { padding: 0; } }
+</style></head><body>
+<h1>${esc(c.name)}</h1>
+<div class="qr">${svg}</div>
+<p class="scan">${esc(M(req, 'print_scan'))}</p>
+<p class="link">${esc(link)}</p>
+<div class="screen"><button id="pr" type="button">${esc(M(req, 'print_btn'))}</button><p>${esc(M(req, 'print_hint'))}</p></div>
+<script src="/print.js"></script>
+</body></html>`);
+});
+
 app.get('/manifest.webmanifest', (req, res) => {
   const gn = typeof req.query.n === 'string' ? req.query.n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
   const gid = /^\d{1,9}$/.test(String(req.query.c || '')) ? String(req.query.c) : '';
