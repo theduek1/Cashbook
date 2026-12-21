@@ -63,6 +63,8 @@ dialog::backdrop{background:#0008}
 .form-inline{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:12px}
 .off{opacity:.5}
 .paid .sum{color:var(--accent);text-decoration:line-through}
+.sum.plus{color:var(--accent)}.sum.zero{color:var(--mute)}.struck .sum{text-decoration:line-through;color:var(--mute)}
+.balcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}.balcard .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
@@ -149,6 +151,26 @@ de: {
   sort_sum: 'Nach Betrag', sort_first: 'Nach Vorname', sort_last: 'Nach Nachname', sort_aria: 'Sortierung', count_line: '{n} Personen, davon {r} angemeldet', count_all: '{n} Personen, alle angemeldet', count_one: '1 Person, angemeldet',
   edit_btn: 'Ändern', edit_title: 'Eintrag ändern', edit_done: 'Eintrag geändert.', undo: 'Rückgängig', undone: 'Rückgängig gemacht.', quick_done: '{name} eingetragen.', audit_edit: '{a} hat einen Eintrag für {r} geändert: vorher {old}, jetzt {what}',
   set_default: 'Als Standard', is_default: '★ Standard', default_note: 'Das Standard-Getränk gilt für den Ein-Tipp-Knopf „+1“. Wählt jemand mehr als 3× hintereinander eine andere Art, wird diese für die Person automatisch zum Ein-Tipp-Getränk.',
+  tab_account: 'Konto', bal_title: 'Dein Kontostand', bal_credit: 'Guthaben {sum}', bal_debt: 'Offen {sum}', bal_zero: 'Ausgeglichen',
+  bal_note: 'Kontostand = bestätigte Einzahlungen minus alle {items}. Plus ist Guthaben, Minus ist offen.', bal_total: 'Summe der Kontostände',
+  dep_report: 'Einzahlung melden', dep_book: 'Einzahlung buchen', dep_amount: 'Betrag in €', dep_note: 'Notiz (optional)', dep_note_ph: 'z. B. bar, Überweisung', dep_person: 'Person',
+  dep_hint_member: 'Ein Admin bestätigt die Einzahlung. Erst danach zählt sie zum Guthaben.', dep_hint_admin: 'Die Einzahlung wird sofort gebucht.',
+  dep_sent: 'Einzahlung gemeldet. Ein Admin bestätigt sie.', dep_booked: 'Einzahlung gebucht.', dep_bad_amount: 'Bitte einen Betrag größer als 0 eingeben.',
+  dep_to_confirm: 'Zu bestätigen', dep_list: 'Alle Einzahlungen', dep_list_own: 'Deine Einzahlungen', dep_none: 'Noch keine Einzahlungen.',
+  dep_confirm: 'Bestätigen', dep_reject: 'Ablehnen', dep_withdraw: 'Zurückziehen', dep_cancel: 'Stornieren',
+  dep_cancel_title: 'Einzahlung stornieren?', dep_cancel_text: '{sum} von {name} zählt danach nicht mehr zum Guthaben. Die Einzahlung bleibt durchgestrichen sichtbar.',
+  dep_reject_title: 'Einzahlung ablehnen?', dep_reject_text: '{sum} von {name} wird nicht gutgeschrieben.',
+  st_pending: 'wartet auf Bestätigung', st_confirmed: 'bestätigt', st_rejected: 'abgelehnt', st_cancelled: 'storniert',
+  dep_line: '{when} · eingetragen von {by}', dep_decided: '{st} von {by}, {when}',
+  billing: 'Abrechnung', billing_period: 'Nach Zeitraum abrechnen', billing_period_hint: 'Admins rechnen einen Zeitraum ab und markieren, wer bezahlt hat.',
+  billing_account: 'Konto mit Guthaben', billing_account_hint: 'Jede Person hat ein laufendes Konto. Einzahlungen bestätigt ein Admin, Einträge werden abgezogen. Zeiträume gibt es dann nicht mehr.',
+  billing_switch_title: 'Abrechnung umstellen?', billing_switch: 'Umstellen',
+  billing_to_account_text: 'Alle bisherigen {items} zählen als offen, außer die aus abgerechneten Zeiträumen, die als bezahlt markiert sind. Abrechnen und Archiv werden ausgeblendet. Du kannst jederzeit zurückstellen.',
+  billing_to_period_text: 'Kontostände und Einzahlungen werden ausgeblendet, bleiben aber gespeichert. Abrechnen und Archiv sind wieder da.',
+  set_billing_mode: 'Abrechnung', mode_period: 'nach Zeitraum', mode_account: 'Konto mit Guthaben',
+  audit_dep_request: '{a} hat eine Einzahlung gemeldet: {amount}{note}', audit_dep_book: '{a} hat für {r} eine Einzahlung gebucht: {amount}{note}',
+  audit_dep_confirm: '{a} hat die Einzahlung von {r} bestätigt: {amount}', audit_dep_reject: '{a} hat die Einzahlung von {r} abgelehnt: {amount}',
+  audit_dep_withdraw: '{a} hat die eigene Meldung zurückgezogen: {amount}', audit_dep_cancel: '{a} hat die Einzahlung von {r} storniert: {amount}',
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
@@ -208,6 +230,26 @@ en: {
   sort_sum: 'By amount', sort_first: 'By first name', sort_last: 'By last name', sort_aria: 'Sort order', count_line: '{n} people, {r} signed in', count_all: '{n} people, all signed in', count_one: '1 person, signed in',
   edit_btn: 'Edit', edit_title: 'Edit entry', edit_done: 'Entry changed.', undo: 'Undo', undone: 'Undone.', quick_done: '{name} added.', audit_edit: '{a} changed an entry for {r}: before {old}, now {what}',
   set_default: 'Make default', is_default: '★ Default', default_note: 'The default drink is used for the one-tap button “+1”. If someone picks another kind more than 3 times in a row, it automatically becomes that person’s one-tap choice.',
+  tab_account: 'Account', bal_title: 'Your balance', bal_credit: 'Credit {sum}', bal_debt: 'Due {sum}', bal_zero: 'Settled',
+  bal_note: 'Balance = confirmed deposits minus all {items}. Plus is credit, minus is due.', bal_total: 'Sum of balances',
+  dep_report: 'Report a deposit', dep_book: 'Book a deposit', dep_amount: 'Amount in €', dep_note: 'Note (optional)', dep_note_ph: 'e.g. cash, bank transfer', dep_person: 'Person',
+  dep_hint_member: 'An admin confirms the deposit. Only then does it count towards your credit.', dep_hint_admin: 'The deposit is booked right away.',
+  dep_sent: 'Deposit reported. An admin will confirm it.', dep_booked: 'Deposit booked.', dep_bad_amount: 'Please enter an amount greater than 0.',
+  dep_to_confirm: 'To confirm', dep_list: 'All deposits', dep_list_own: 'Your deposits', dep_none: 'No deposits yet.',
+  dep_confirm: 'Confirm', dep_reject: 'Reject', dep_withdraw: 'Withdraw', dep_cancel: 'Cancel deposit',
+  dep_cancel_title: 'Cancel this deposit?', dep_cancel_text: '{sum} from {name} will no longer count towards the credit. The deposit stays visible, struck through.',
+  dep_reject_title: 'Reject this deposit?', dep_reject_text: '{sum} from {name} will not be credited.',
+  st_pending: 'awaiting confirmation', st_confirmed: 'confirmed', st_rejected: 'rejected', st_cancelled: 'cancelled',
+  dep_line: '{when} · entered by {by}', dep_decided: '{st} by {by}, {when}',
+  billing: 'Billing', billing_period: 'Settle by period', billing_period_hint: 'Admins settle a period and mark who has paid.',
+  billing_account: 'Account with credit', billing_account_hint: 'Everyone has a running account. An admin confirms deposits, entries are deducted. There are no periods any more.',
+  billing_switch_title: 'Change billing?', billing_switch: 'Change',
+  billing_to_account_text: 'All existing {items} count as due, except those from settled periods marked as paid. Settling and the archive are hidden. You can switch back at any time.',
+  billing_to_period_text: 'Balances and deposits are hidden but stay stored. Settling and the archive are back.',
+  set_billing_mode: 'billing', mode_period: 'by period', mode_account: 'account with credit',
+  audit_dep_request: '{a} reported a deposit: {amount}{note}', audit_dep_book: '{a} booked a deposit for {r}: {amount}{note}',
+  audit_dep_confirm: '{a} confirmed the deposit from {r}: {amount}', audit_dep_reject: '{a} rejected the deposit from {r}: {amount}',
+  audit_dep_withdraw: '{a} withdrew their own report: {amount}', audit_dep_cancel: '{a} cancelled the deposit from {r}: {amount}',
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
@@ -267,6 +309,26 @@ it: {
   sort_sum: 'Per importo', sort_first: 'Per nome', sort_last: 'Per cognome', sort_aria: 'Ordinamento', count_line: '{n} persone, {r} registrate', count_all: '{n} persone, tutte registrate', count_one: '1 persona, registrata',
   edit_btn: 'Modifica', edit_title: 'Modifica voce', edit_done: 'Voce modificata.', undo: 'Annulla', undone: 'Annullato.', quick_done: '{name} aggiunto.', audit_edit: '{a} ha modificato una voce per {r}: prima {old}, ora {what}',
   set_default: 'Imposta predefinito', is_default: '★ Predefinito', default_note: 'La bevanda predefinita vale per il pulsante rapido «+1». Se qualcuno sceglie più di 3 volte di fila un altro tipo, questo diventa automaticamente la sua scelta rapida.',
+  tab_account: 'Conto', bal_title: 'Il tuo saldo', bal_credit: 'Credito {sum}', bal_debt: 'Da pagare {sum}', bal_zero: 'In pari',
+  bal_note: 'Saldo = versamenti confermati meno tutte le {items}. Più è credito, meno è da pagare.', bal_total: 'Somma dei saldi',
+  dep_report: 'Segnala versamento', dep_book: 'Registra versamento', dep_amount: 'Importo in €', dep_note: 'Nota (facoltativa)', dep_note_ph: 'es. contanti, bonifico', dep_person: 'Persona',
+  dep_hint_member: 'Un amministratore conferma il versamento. Solo dopo viene accreditato.', dep_hint_admin: 'Il versamento viene registrato subito.',
+  dep_sent: 'Versamento segnalato. Un amministratore lo confermerà.', dep_booked: 'Versamento registrato.', dep_bad_amount: 'Inserisci un importo maggiore di 0.',
+  dep_to_confirm: 'Da confermare', dep_list: 'Tutti i versamenti', dep_list_own: 'I tuoi versamenti', dep_none: 'Ancora nessun versamento.',
+  dep_confirm: 'Conferma', dep_reject: 'Rifiuta', dep_withdraw: 'Ritira', dep_cancel: 'Storna',
+  dep_cancel_title: 'Stornare il versamento?', dep_cancel_text: '{sum} di {name} non verrà più accreditato. Il versamento resta visibile, barrato.',
+  dep_reject_title: 'Rifiutare il versamento?', dep_reject_text: '{sum} di {name} non verrà accreditato.',
+  st_pending: 'in attesa di conferma', st_confirmed: 'confermato', st_rejected: 'rifiutato', st_cancelled: 'stornato',
+  dep_line: '{when} · inserito da {by}', dep_decided: '{st} da {by}, {when}',
+  billing: 'Conteggio', billing_period: 'Conteggio per periodo', billing_period_hint: 'Gli amministratori chiudono un periodo e segnano chi ha pagato.',
+  billing_account: 'Conto con credito', billing_account_hint: 'Ogni persona ha un conto continuo. Un amministratore conferma i versamenti, le voci vengono detratte. Non ci sono più periodi.',
+  billing_switch_title: 'Cambiare il conteggio?', billing_switch: 'Cambia',
+  billing_to_account_text: 'Tutte le {items} finora contano come da pagare, tranne quelle dei periodi chiusi segnati come pagati. Conteggio e archivio vengono nascosti. Puoi tornare indietro in qualsiasi momento.',
+  billing_to_period_text: 'Saldi e versamenti vengono nascosti ma restano salvati. Conteggio e archivio tornano visibili.',
+  set_billing_mode: 'conteggio', mode_period: 'per periodo', mode_account: 'conto con credito',
+  audit_dep_request: '{a} ha segnalato un versamento: {amount}{note}', audit_dep_book: '{a} ha registrato un versamento per {r}: {amount}{note}',
+  audit_dep_confirm: '{a} ha confermato il versamento di {r}: {amount}', audit_dep_reject: '{a} ha rifiutato il versamento di {r}: {amount}',
+  audit_dep_withdraw: '{a} ha ritirato la propria segnalazione: {amount}', audit_dep_cancel: '{a} ha stornato il versamento di {r}: {amount}',
   remove_title: 'Rimuovere {name}?', remove_text: '{name} perderà l’accesso a questo gruppo. Le voci già registrate restano nell’elenco e nell’archivio.',
 },
 };
@@ -331,6 +393,11 @@ const T = () => { const c = { term_item: 'Strafe', term_items: 'Strafen', term_p
   return { ...c, term_item: termFor(c.term_item, 0), term_items: termFor(c.term_items, 1), term_period: termFor(c.term_period, 2) }; };
 const nItems = (n) => `${n} ${n === 1 ? T().term_item : T().term_items}`;
 const curSeason = () => state.seasons.find(x => !x.closed_at);
+const accMode = () => state.club && state.club.billing_mode === 'account';
+// Kontostand anzeigen: plus = Guthaben (grün), minus = offen (rot)
+const balCls = (c) => c > 0 ? 'plus' : c === 0 ? 'zero' : '';
+const balTxt = (c) => (c > 0 ? '+' : '') + eur(c);
+const balWord = (c) => c > 0 ? t('bal_credit', { sum: eur(c) }) : c < 0 ? t('bal_debt', { sum: eur(-c) }) : t('bal_zero');
 const myClub = () => state.me.clubs.find(c => c.id === state.clubId);
 const isAdmin = () => !!myClub().is_admin;
 
@@ -478,12 +545,13 @@ function renderWelcome() {
 function render() {
   state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const acc = accMode(), pend = acc && admin ? state.club.pending_deposits || 0 : 0;
+  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(acc ? [['account', t('tab_account') + (pend ? ` (${pend})` : '')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(acc ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
-      <div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
+      ${accMode() ? '' : `<div class="sub">${esc(t('since', { name: cur.name, date: day(cur.started_at) }))}</div>`}</div>
       <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
       <span class="whobtns"><button class="ghost small" id="rename">${esc(t('account_btn'))}</button>
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
@@ -496,7 +564,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
-  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats })[state.tab]();
+  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, account: viewAccount })[state.tab]();
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -512,7 +580,7 @@ const nameParts = (n) => String(n || '').trim().split(/\s+/);
 function sortUsers(list) {
   const col = new Intl.Collator(LOCALES[LANG], { sensitivity: 'base', numeric: true }).compare;
   const first = (u) => nameParts(u.name)[0], last = (u) => nameParts(u.name).slice(-1)[0];
-  const by = { sum: (a, b) => b.total_cents - a.total_cents || col(a.name, b.name),
+  const by = { sum: accMode() ? (a, b) => (a.balance_cents ?? 0) - (b.balance_cents ?? 0) || col(a.name, b.name) : (a, b) => b.total_cents - a.total_cents || col(a.name, b.name),
     first: (a, b) => col(first(a), first(b)) || col(last(a), last(b)), last: (a, b) => col(last(a), last(b)) || col(first(a), first(b)) };
   return [...list].sort(by[state.sort] || by.sum);
 }
@@ -528,15 +596,15 @@ function viewBoard() {
     <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
     <p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
   const draw = () => {
-    const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
+    const acc = accMode(), list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + (acc ? u.balance_cents || 0 : u.total_cents), 0);
     $('#list').innerHTML = (list.length ? list.map(u => `
     <div class="row"><div class="grow"><div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}</div>
     <div class="sub">${esc(nItems(u.count))}</div></div>
-    <div class="sum">${eur(u.total_cents)}</div>
+    ${acc ? `<div class="sum ${balCls(u.balance_cents || 0)}" title="${esc(balWord(u.balance_cents || 0))}">${balTxt(u.balance_cents || 0)}</div>` : `<div class="sum">${eur(u.total_cents)}</div>`}
     ${state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin())) ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}
     ${state.club.self_only && u.id !== me && !(u.pending && isAdmin()) ? '' : `<button class="btn" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>`}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
       + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
-      + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(sum)}</span></div>`;
+      + `<div class="total"><span>${esc(acc ? t('bal_total') : t('total'))}</span><span>${acc ? balTxt(sum) : eur(sum)}</span></div>`;
     document.querySelectorAll('[data-give]').forEach(b => b.onclick = () => giveDialog(Number(b.dataset.give)));
     document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => quickAdd(Number(b.dataset.quick)));
   };
@@ -608,9 +676,10 @@ async function viewAudit() {
       const old = `${o.q > 1 ? o.q + '× ' : ''}${esc(o.n)} (${eur(o.c || 0)})${o.l ? ', ' + esc(o.l) : ''}`;
       return t('audit_edit', { a, r: `<b>${esc(r.receiver_name)}</b>`, old, what: what(r) }); }
     if (r.action === 'reset') return t('audit_reset', { a });
+    if (r.action.startsWith('dep_')) return t('audit_' + r.action, { a, r: `<b>${esc(r.receiver_name || '')}</b>`, amount: eur(r.amount_cents || 0), note: r.detail ? ` (${esc(r.detail)})` : '' });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' ? t(x ? 'on' : 'off') : esc(x);
+      const v = (k, x) => k === 'self_only' || k === 'self_claim' ? t(x ? 'on' : 'off') : k === 'billing_mode' ? esc(t('mode_' + x)) : esc(x);
       return t('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return t('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
@@ -724,6 +793,67 @@ function settleDialog() {
     () => act(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
 }
 
+// Konto-Modus: eigener Kontostand, Einzahlung melden (Mitglied) oder buchen (Admin), Bestätigen/Ablehnen, Stornieren
+async function viewAccount() {
+  const v = $('#view'), admin = isAdmin(), me = state.me.id, bal = state.club.balance_cents || 0;
+  v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
+  let deps;
+  try { deps = await capi('GET', '/deposits'); } catch (e) { return toast(e.message); }
+  if (state.tab !== 'account') return;
+  const depRow = (d) => {
+    const own = d.user_id === me, st = d.status;
+    const btns = st === 'pending' && admin ? `<button class="btn small" data-dok="${d.id}">${esc(t('dep_confirm'))}</button><button class="danger small" data-drej="${d.id}">${esc(t('dep_reject'))}</button>`
+      : st === 'pending' && own ? `<button class="ghost small" data-dwd="${d.id}">${esc(t('dep_withdraw'))}</button>`
+      : st === 'confirmed' && admin ? `<button class="ghost small" data-dcan="${d.id}">${esc(t('dep_cancel'))}</button>` : '';
+    return `<div class="row ${st === 'rejected' || st === 'cancelled' ? 'struck off' : ''}"><div class="grow">
+      <div class="name">${esc(d.name)}${own ? ' ' + esc(t('you')) : ''}${st !== 'confirmed' ? `<span class="badge">${esc(t('st_' + st))}</span>` : ''}</div>
+      <div class="sub">${esc(t('dep_line', { when: when(d.created_at), by: d.created_by_name || '?' }))}${d.note ? ' · ' + esc(d.note) : ''}</div>
+      ${d.decided_at && !(st === 'confirmed' && d.created_by_name === d.decided_by_name) ? `<div class="sub">${esc(t('dep_decided', { st: t('st_' + st), by: d.decided_by_name || '?', when: when(d.decided_at) }))}</div>` : ''}</div>
+      <div class="sum plus">+${eur(d.amount_cents)}</div>${btns ? `<div class="btns">${btns}</div>` : ''}</div>`;
+  };
+  const pend = deps.filter(d => d.status === 'pending' && admin), rest = deps.filter(d => !(d.status === 'pending' && admin));
+  v.innerHTML = `<div class="balcard"><div class="sub">${esc(t('bal_title'))}</div>
+      <div class="big sum ${balCls(bal)}">${balTxt(bal)}</div><div>${esc(balWord(bal))}</div>
+      <p style="margin:12px 0 0"><button class="btn" id="dep">${esc(admin ? t('dep_book') : t('dep_report'))}</button></p></div>
+    <p class="sub">${esc(t('bal_note', { items: T().term_items }))}</p>
+    ${pend.length ? `<h2>${esc(t('dep_to_confirm'))} (${pend.length})</h2>` + pend.map(depRow).join('') : ''}
+    <h2>${esc(admin ? t('dep_list') : t('dep_list_own'))}</h2>
+    ${admin && rest.length ? filterHtml() : ''}<div id="dlist"></div>`;
+  const draw = () => {
+    const list = rest.filter(d => matches(state.q, d.name));
+    $('#dlist').innerHTML = !rest.length ? `<p class="sub">${esc(t('dep_none'))}</p>` : list.length ? list.map(depRow).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
+    bind();
+  };
+  const find = (id) => deps.find(d => d.id === Number(id));
+  const bind = () => {
+    document.querySelectorAll('[data-dok]').forEach(b => b.onclick = () => act(() => capi('POST', `/deposits/${b.dataset.dok}/confirm`, {})));
+    document.querySelectorAll('[data-dwd]').forEach(b => b.onclick = () => act(() => capi('DELETE', `/deposits/${b.dataset.dwd}`, {})));
+    document.querySelectorAll('[data-drej]').forEach(b => b.onclick = () => { const d = find(b.dataset.drej);
+      openDialog(`<h2 style="margin-top:0">${esc(t('dep_reject_title'))}</h2><p class="sub">${esc(t('dep_reject_text', { sum: eur(d.amount_cents), name: d.name }))}</p>`, t('dep_reject'),
+        () => act(() => capi('POST', `/deposits/${d.id}/reject`, {}))); });
+    document.querySelectorAll('[data-dcan]').forEach(b => b.onclick = () => { const d = find(b.dataset.dcan);
+      openDialog(`<h2 style="margin-top:0">${esc(t('dep_cancel_title'))}</h2><p class="sub">${esc(t('dep_cancel_text', { sum: eur(d.amount_cents), name: d.name }))}</p>`, t('dep_cancel'),
+        () => act(() => capi('POST', `/deposits/${d.id}/cancel`, {}))); });
+  };
+  if ($('#q')) filterBox(draw);
+  draw();
+  $('#dep').onclick = () => depositDialog();
+}
+function depositDialog() {
+  const admin = isAdmin(), me = state.me.id;
+  const people = sortUsers(state.users).sort((a, b) => (b.id === me) - (a.id === me));
+  openDialog(`<h2 style="margin-top:0">${esc(admin ? t('dep_book') : t('dep_report'))}</h2>
+    ${admin ? `<label for="dpp">${esc(t('dep_person'))}</label><select id="dpp">${people.map(u => `<option value="${u.id}">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}</option>`).join('')}</select>` : ''}
+    <label for="dpa">${esc(t('dep_amount'))}</label><input id="dpa" inputmode="decimal" autocomplete="off" required placeholder="20,00">
+    <label for="dpn">${esc(t('dep_note'))}</label><input id="dpn" maxlength="80" placeholder="${esc(t('dep_note_ph'))}">
+    <p class="sub">${esc(admin ? t('dep_hint_admin') : t('dep_hint_member'))}</p>`, admin ? t('dep_book') : t('dep_report'), () => {
+    const c = toCents($('#dpa').value);
+    if (!c) return toast(t('dep_bad_amount'));
+    const body = { amount_cents: c, note: $('#dpn').value, ...(admin ? { user_id: Number($('#dpp').value) } : {}) };
+    act(async () => { await capi('POST', '/deposits', body); toast(admin ? t('dep_booked') : t('dep_sent')); });
+  });
+}
+
 function viewClub() {
   const admin = isAdmin(), c = state.club, me = state.me;
   let h = `<h2 style="margin-top:0">${esc(c.name)}</h2>`;
@@ -740,6 +870,10 @@ function viewClub() {
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="scl" style="width:auto" ${c.self_claim ? 'checked' : ''}> ${esc(t('self_claim_label'))}</label>
       <p class="sub">${esc(t('self_claim_hint'))}</p>
       <button class="btn" id="sos">${esc(t('save'))}</button>
+      <h2>${esc(t('billing'))}</h2>
+      ${['period', 'account'].map(m => `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--ink)"><input type="radio" name="bm" value="${m}" style="width:auto;margin-top:4px" ${c.billing_mode === m ? 'checked' : ''}>
+        <span>${esc(t('billing_' + m))}<span class="sub" style="display:block">${esc(t('billing_' + m + '_hint'))}</span></span></label>`).join('')}
+      <p><button class="btn" id="bms">${esc(t('save'))}</button></p>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
       <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
       <p class="sub">${t('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
@@ -767,6 +901,12 @@ function viewClub() {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
     $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked }));
+    $('#bms').onclick = () => {
+      const m = (document.querySelector('input[name=bm]:checked') || {}).value;
+      if (!m || m === c.billing_mode) return;
+      openDialog(`<h2 style="margin-top:0">${esc(t('billing_switch_title'))}</h2><p><b>${esc(t('billing_' + m))}</b></p><p class="sub">${esc(t(m === 'account' ? 'billing_to_account_text' : 'billing_to_period_text', { items: T().term_items }))}</p>`, t('billing_switch'),
+        () => act(() => capi('PATCH', '', { billing_mode: m })));
+    };
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;

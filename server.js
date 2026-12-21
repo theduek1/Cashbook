@@ -30,7 +30,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -53,7 +53,7 @@ const MSG = {
     e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
-    e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
+    e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_account_mode: 'Im Konto-Modus gibt es keine Abrechnung nach Zeitraum.', e_period_mode: 'Einzahlungen gibt es nur im Konto-Modus.', e_dep_amount: 'Bitte einen Betrag zwischen 0,01 und 1.000 € eingeben.', e_dep_state: 'Diese Einzahlung wurde schon bearbeitet.', e_dep_perm: 'Nur Admins dürfen das.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
     e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
     e_email_interval: 'Die E-Mail-Adresse kann nur alle {days} Tage geändert werden, wieder ab {date}.', e_email_operator: 'Die Adresse eines Betreibers ist in der Einstellung ADMIN_EMAILS festgelegt und kann hier nicht geändert werden.',
@@ -78,7 +78,7 @@ const MSG = {
     e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
-    e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
+    e_no_entries: 'This person has no entries in this period.', e_account_mode: 'In account mode there is no settlement by period.', e_period_mode: 'Deposits are only available in account mode.', e_dep_amount: 'Please enter an amount between 0.01 and 1,000 €.', e_dep_state: 'This deposit has already been processed.', e_dep_perm: 'Only admins can do this.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
     e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
     e_email_interval: 'The email address can only be changed every {days} days, next from {date}.', e_email_operator: 'An operator address is set in ADMIN_EMAILS and cannot be changed here.',
@@ -103,7 +103,7 @@ const MSG = {
     e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
-    e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
+    e_no_entries: 'Questa persona non ha voci in questo periodo.', e_account_mode: 'In modalità conto non c\'è il conteggio per periodo.', e_period_mode: 'I versamenti sono disponibili solo in modalità conto.', e_dep_amount: 'Inserisci un importo tra 0,01 e 1.000 €.', e_dep_state: 'Questo versamento è già stato gestito.', e_dep_perm: 'Solo gli amministratori possono farlo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
     e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
     e_email_interval: 'L’indirizzo e-mail si può cambiare solo ogni {days} giorni, di nuovo dal {date}.', e_email_operator: 'L’indirizzo di un operatore è impostato in ADMIN_EMAILS e non può essere cambiato qui.',
@@ -270,6 +270,23 @@ db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
 addCol('login_tokens', 'claim_code', 'TEXT');
+// Abrechnungsart der Gruppe: 'period' = nach Zeitraum abrechnen (bisher), 'account' = laufendes Konto mit Einzahlungen/Guthaben
+addCol('clubs', 'billing_mode', "TEXT NOT NULL DEFAULT 'period'");
+// Einzahlungen im Konto-Modus. Mitglieder melden sie (pending), Admins bestätigen oder lehnen ab.
+// Admins können direkt buchen (confirmed) und bestätigte stornieren (cancelled). Nichts wird gelöscht außer zurückgezogene Meldungen.
+db.exec(`CREATE TABLE IF NOT EXISTS deposits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'rejected', 'cancelled')),
+  created_at TEXT NOT NULL,
+  created_by INTEGER REFERENCES users(id),
+  decided_at TEXT,
+  decided_by_name TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_dep_club ON deposits(club_id, user_id);`);
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -307,6 +324,15 @@ CREATE INDEX IF NOT EXISTS idx_types_club ON penalty_types(club_id);
 `);
 
 const currentSeason = (clubId) => db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NULL').get(clubId);
+// Kontostand im Konto-Modus: bestätigte Einzahlungen minus alle Einträge. Einträge aus abgerechneten Zeiträumen,
+// die für diese Person schon als bezahlt markiert sind, zählen nicht (die stammen aus der Zeit vor dem Umstellen).
+// Positiv = Guthaben, negativ = offen.
+const balanceOf = (clubId, userId) => {
+  const dep = db.prepare("SELECT COALESCE(SUM(amount_cents), 0) c FROM deposits WHERE club_id = ? AND user_id = ? AND status = 'confirmed'").get(clubId, userId).c;
+  const owed = db.prepare(`SELECT COALESCE(SUM(p.amount_cents), 0) c FROM penalties p WHERE p.club_id = ? AND p.receiver_id = ?
+    AND NOT EXISTS (SELECT 1 FROM season_payments sp WHERE sp.season_id = p.season_id AND sp.user_id = p.receiver_id)`).get(clubId, userId).c;
+  return dep - owed;
+};
 
 // Startwerte für neue Gruppen. Begriffe und Katalog lassen sich später ändern.
 const PRESETS = {
@@ -554,6 +580,8 @@ app.post('/auth/verify', (req, res) => {
         // Adresse gehört schon zu einem Konto: Einträge und Mitgliedschaften der Person werden diesem Konto zugeordnet
         db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(user.id, placeholder.id);
+        db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
+        db.prepare('UPDATE deposits SET created_by = ? WHERE created_by = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
         db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(placeholder.id);
         db.prepare('UPDATE OR IGNORE memberships SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
@@ -791,7 +819,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.default_type_id, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.default_type_id, c.billing_mode, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -826,6 +854,8 @@ club.post('/self-claim', jsonOnly, (req, res) => {
   db.transaction(() => {
     db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(uid, p.id);
     db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(uid, p.id);
+    db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(uid, p.id);
+    db.prepare('UPDATE deposits SET created_by = ? WHERE created_by = ?').run(uid, p.id);
     db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(uid, p.id);
     db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(p.id);
     const pm = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, p.id);
@@ -874,6 +904,11 @@ club.get('/', (req, res) => res.json({
   default_type_id: req.club.default_type_id || null,
   quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
   self_claim: !!req.club.self_claim,
+  billing_mode: req.club.billing_mode === 'account' ? 'account' : 'period',
+  ...(req.club.billing_mode === 'account' ? {
+    balance_cents: balanceOf(req.club.id, req.user.id),
+    ...(req.club.is_admin ? { pending_deposits: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
+  } : {}),
   claimable: claimable(req),
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
@@ -907,9 +942,13 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
   if ('self_claim' in b) up.self_claim = b.self_claim ? 1 : 0;
+  if ('billing_mode' in b) {
+    if (!['period', 'account'].includes(b.billing_mode)) return res.status(400).json({ error: M(req, 'e_bad') });
+    up.billing_mode = b.billing_mode;
+  }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, billing_mode FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   const changed = {};
   for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
@@ -933,8 +972,10 @@ club.get('/users', (req, res) => {
     LEFT JOIN penalties p ON p.receiver_id = u.id AND p.club_id = m.club_id AND p.season_id = ?
     WHERE m.club_id = ? GROUP BY u.id ORDER BY total_cents DESC, COALESCE(m.display_name, u.name) COLLATE NOCASE`)
     .all(currentSeason(req.club.id).id, req.club.id);
+  const acc = req.club.billing_mode === 'account';
   res.json(rows.map((r) => ({
     id: r.id, name: r.name, is_admin: !!r.is_admin, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
+    ...(acc ? { balance_cents: balanceOf(req.club.id, r.id) } : {}),
     ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}),
       ...(!r.pending && unclaimable(req.club.id, r.id) ? { claimed_from: db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, r.id).claimed_from } : {}) } : {}),
   })));
@@ -1190,6 +1231,7 @@ club.put('/seasons/:id/payments/:uid', adminOnly, jsonOnly, (req, res) => {
 
 // Abrechnen: aktuellen Zeitraum abschließen (Zeitscheibe von started_at bis closed_at) und neues beginnen
 club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
+  if (req.club.billing_mode === 'account') return res.status(400).json({ error: M(req, 'e_account_mode') });
   const ts = iso();
   db.transaction(() => {
     const cur = currentSeason(req.club.id);
@@ -1219,6 +1261,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     const cur = currentSeason(cid);
     db.prepare('DELETE FROM season_payments WHERE season_id IN (SELECT id FROM seasons WHERE club_id = ?)').run(cid);
     db.prepare('DELETE FROM penalties WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM deposits WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);
@@ -1230,6 +1273,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
 // Rückgängig: letzte Abrechnung zurücknehmen. Das letzte archivierte Jahr wird wieder laufend,
 // Strafen des aktuellen Jahres werden übernommen, der Name vor der Abrechnung wird wiederhergestellt.
 club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
+  if (req.club.billing_mode === 'account') return res.status(400).json({ error: M(req, 'e_account_mode') });
   const cur = currentSeason(req.club.id);
   const last = db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NOT NULL ORDER BY id DESC LIMIT 1').get(req.club.id);
   if (!last) return res.status(400).json({ error: M(req, 'e_no_undo') });
@@ -1241,6 +1285,71 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
     db.prepare('UPDATE seasons SET name = COALESCE(name_before_close, name), name_before_close = NULL, closed_at = NULL WHERE id = ?').run(last.id);
   })();
   logEvent(req.club.id, 'reopen', mName(req.club.id, req.user.id), { detail: last.name });
+  res.json({ ok: true });
+});
+
+// ---------- Einzahlungen (Konto-Modus) ----------
+const DEP_SELECT = `SELECT d.id, d.user_id, COALESCE(m.display_name, u.name) AS name, d.amount_cents, d.note, d.status, d.created_at,
+  d.created_by, COALESCE(mc.display_name, c.name) AS created_by_name, d.decided_at, d.decided_by_name
+  FROM deposits d JOIN users u ON u.id = d.user_id LEFT JOIN memberships m ON m.club_id = d.club_id AND m.user_id = d.user_id
+  LEFT JOIN users c ON c.id = d.created_by LEFT JOIN memberships mc ON mc.club_id = d.club_id AND mc.user_id = d.created_by`;
+const accountOnly = (req, res, next) => (req.club.billing_mode === 'account' ? next() : res.status(400).json({ error: M(req, 'e_period_mode') }));
+const depOf = (req) => db.prepare('SELECT * FROM deposits WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+const depLog = (req, action, d) => logEvent(req.club.id, action, mName(req.club.id, req.user.id),
+  { receiver_name: mName(req.club.id, d.user_id), amount_cents: d.amount_cents, detail: d.note || null });
+
+// Liste: Admins sehen alle Einzahlungen der Gruppe, alle anderen nur ihre eigenen. ?user=<id> grenzt auf eine Person ein.
+club.get('/deposits', (req, res) => {
+  const only = req.club.is_admin ? (req.query.user ? Number(req.query.user) : null) : req.user.id;
+  res.json(db.prepare(`${DEP_SELECT} WHERE d.club_id = ? AND (? IS NULL OR d.user_id = ?)
+    ORDER BY CASE d.status WHEN 'pending' THEN 0 ELSE 1 END, d.created_at DESC, d.id DESC LIMIT 500`).all(req.club.id, only, only));
+});
+
+// Melden oder buchen: { amount_cents, note, user_id? }. Ein Mitglied meldet die eigene Einzahlung (wartet auf Bestätigung).
+// Ein Admin bucht für eine beliebige Person der Gruppe, auch für sich selbst; das gilt sofort.
+club.post('/deposits', accountOnly, jsonOnly, (req, res) => {
+  const amount = Math.round(Number(req.body.amount_cents));
+  if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return res.status(400).json({ error: M(req, 'e_dep_amount') });
+  const uid = req.body.user_id == null ? req.user.id : Number(req.body.user_id);
+  if (uid !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_dep_perm') });
+  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  const note = clean(req.body.note, 80) || null, admin = !!req.club.is_admin, ts = iso();
+  const id = db.prepare('INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_at, created_by, decided_at, decided_by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(req.club.id, uid, amount, note, admin ? 'confirmed' : 'pending', ts, req.user.id, admin ? ts : null, admin ? mName(req.club.id, req.user.id) : null).lastInsertRowid;
+  depLog(req, admin ? 'dep_book' : 'dep_request', { user_id: uid, amount_cents: amount, note });
+  res.json({ ok: true, id: Number(id), status: admin ? 'confirmed' : 'pending' });
+});
+
+// Admin: gemeldete Einzahlung bestätigen oder ablehnen
+for (const [path_, to, action] of [['confirm', 'confirmed', 'dep_confirm'], ['reject', 'rejected', 'dep_reject']]) {
+  club.post(`/deposits/:id/${path_}`, adminOnly, accountOnly, jsonOnly, (req, res) => {
+    const d = depOf(req);
+    if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
+    if (d.status !== 'pending') return res.status(409).json({ error: M(req, 'e_dep_state') });
+    db.prepare('UPDATE deposits SET status = ?, decided_at = ?, decided_by_name = ? WHERE id = ?').run(to, iso(), mName(req.club.id, req.user.id), d.id);
+    depLog(req, action, d);
+    res.json({ ok: true });
+  });
+}
+
+// Admin: bestätigte Einzahlung stornieren (bleibt sichtbar, zählt nicht mehr)
+club.post('/deposits/:id/cancel', adminOnly, accountOnly, jsonOnly, (req, res) => {
+  const d = depOf(req);
+  if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (d.status !== 'confirmed') return res.status(409).json({ error: M(req, 'e_dep_state') });
+  db.prepare("UPDATE deposits SET status = 'cancelled', decided_at = ?, decided_by_name = ? WHERE id = ?").run(iso(), mName(req.club.id, req.user.id), d.id);
+  depLog(req, 'dep_cancel', d);
+  res.json({ ok: true });
+});
+
+// Eigene, noch nicht bestätigte Meldung zurückziehen
+club.delete('/deposits/:id', jsonOnly, (req, res) => {
+  const d = depOf(req);
+  if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (d.user_id !== req.user.id) return res.status(403).json({ error: M(req, 'e_dep_perm') });
+  if (d.status !== 'pending') return res.status(409).json({ error: M(req, 'e_dep_state') });
+  db.prepare('DELETE FROM deposits WHERE id = ?').run(d.id);
+  depLog(req, 'dep_withdraw', d);
   res.json({ ok: true });
 });
 

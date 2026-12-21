@@ -73,6 +73,14 @@ Admins rechnen im Tab „Archiv" den laufenden Zeitraum ab. Er wird mit Start un
 - **Bezahlt:** In der Detailansicht eines Zeitraums markieren Admins pro Person „Bezahlt" (mit Datum) oder setzen es zurück. Alle sehen den Status und den noch offenen Betrag, die Liste zeigt z. B. „3 von 5 bezahlt".
 - **Rückgängig:** „Letzte Abrechnung rückgängig" öffnet den zuletzt archivierten Zeitraum wieder (mit seinem Namen vor der Abrechnung), Einträge des inzwischen begonnenen Zeitraums wandern dorthin. Bezahlt-Markierungen der beiden betroffenen Zeiträume werden dabei zurückgesetzt, weil sich die Beträge ändern.
 
+## Konto mit Guthaben (statt Abrechnung nach Zeitraum)
+Admins wählen im Tab „Gruppe“ unter „Abrechnung“ zwischen „Nach Zeitraum abrechnen“ (Standard) und „Konto mit Guthaben“. Das gilt pro Gruppe, zum Beispiel Konto für die Kaffeekasse und Zeitraum für die Strafenkasse.
+
+- **Kontostand:** bestätigte Einzahlungen minus alle Einträge. Plus ist Guthaben, Minus ist offen, ein Minus ist erlaubt. Beispiel: 17 € offen und 20 € eingezahlt ergibt 3 € Guthaben.
+- **Einzahlung melden:** Jedes Mitglied meldet im Tab „Konto“ eine eigene Einzahlung (Betrag, optional Notiz). Sie zählt erst, wenn ein Admin sie bestätigt. Bis dahin kann die Person sie zurückziehen, ein Admin kann sie ablehnen.
+- **Einzahlung buchen:** Admins buchen für jede Person der Gruppe direkt, auch für Personen ohne Anmeldung. Bestätigte Einzahlungen lassen sich stornieren, sie bleiben durchgestrichen sichtbar. Alles steht im Protokoll.
+- **Umstellen:** Beim Wechsel auf Konto zählen alle bisherigen Einträge als offen, außer die aus abgerechneten Zeiträumen, die für die Person als bezahlt markiert sind. Abrechnen und Archiv werden ausgeblendet. Beim Zurückstellen bleiben Einzahlungen gespeichert.
+
 ## Hinweise
 - Datenbank: Datei `data.sqlite` (Pfad über `DB_FILE`), regelmäßig sichern.
 - Ältere Datenbanken (Ein-Gruppen-Version oder Mehrgruppenversion ohne Begriffe, Anzahl und Bezahlt) werden beim Start automatisch migriert, vorhandene Daten bleiben erhalten. Eine Ein-Gruppen-Datenbank wird dabei in eine erste Gruppe überführt (Name über `LEGACY_CLUB_NAME`, bisherige Admins bleiben Admins).
