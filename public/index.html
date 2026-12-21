@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gruppenkasse">
 <style>
-:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#5d6e64;--line:#d9e0da;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--field:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}}
-:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--field:#121a15}
+:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#5d6e64;--line:#d9e0da;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--warn:#b45309;--field:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--warn:#f5a524;--field:#121a15}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--warn:#f5a524;--field:#121a15}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -43,6 +43,7 @@ nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent
 .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 /* Aktionen in der Rangliste: kompakt; auf dem Handy als eigene Leiste unter Name und Betrag */
 a{color:var(--accent)}
+.badge.warn{border-color:var(--warn);color:var(--warn)}
 .acts{display:flex;gap:6px;align-items:center;margin-left:auto}
 .acts button.btn{padding:6px 12px;font-size:14px;min-height:36px;white-space:nowrap}
 .acts button.alt{background:none;color:var(--accent)}
@@ -575,7 +576,7 @@ function viewBoard() {
     const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
     const debt = list.reduce((s, u) => s + Math.min(0, u.balance_cents || 0), 0), credit = list.reduce((s, u) => s + Math.max(0, u.balance_cents || 0), 0);
     $('#list').innerHTML = (list.length ? list.map(u => `
-    <div class="row"><div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
+    <div class="row"><div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
     ${acc ? '' : `<div class="sub">${esc(nItems(u.count))}</div>`}${acc ? '</button>' : ''}</div>
     ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
     ${(() => { const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
@@ -599,7 +600,7 @@ async function walletDialog(uid) {
   const items = [...a.entries.map(p => ({ k: 'p', at: p.created_at, p })), ...a.deposits.map(d => ({ k: 'd', at: d.created_at, d }))].sort((x, y) => y.at.localeCompare(x.at));
   const row = (x) => x.k === 'p'
     ? `<div class="row"><div class="grow"><div>${x.p.quantity > 1 ? x.p.quantity + '× ' : ''}${esc(x.p.type_name)}</div><div class="sub">${esc(when(x.at))}</div></div><div class="sum">−${eur(x.p.amount_cents)}</div></div>`
-    : `<div class="row"><div class="grow"><div>${esc(t('acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}${x.d.status !== 'confirmed' ? `<span class="badge">${esc(t('acc_' + x.d.status))}</span>` : ''}</div>
+    : `<div class="row"><div class="grow"><div>${esc(t('acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}${x.d.status !== 'confirmed' ? `<span class="badge${x.d.status === 'pending' ? ' warn' : ''}">${esc(t('acc_' + x.d.status))}</span>` : ''}</div>
        <div class="sub">${esc(when(x.at))}${x.d.status === 'confirmed' ? ' · ' : ''}${esc(x.d.status !== 'confirmed' ? '' : (x.d.created_by_name && x.d.decided_by_name && x.d.created_by_name !== x.d.decided_by_name ? t('acc_confirmed_by', { name: x.d.decided_by_name }) : t('acc_by', { name: x.d.created_by_name || '' })))}</div></div>
        <div class="sum ${x.d.status === 'confirmed' ? 'credit' : 'zero'}" ${x.d.status === 'rejected' || x.d.status === 'cancelled' ? 'style="text-decoration:line-through"' : ''}>+${eur(x.d.amount_cents)}</div>
        <div class="btns">${x.d.status === 'pending' && admin ? `<button type="button" class="btn small" data-dc="${x.d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${x.d.id}">${esc(t('acc_reject'))}</button>` : ''}
@@ -608,7 +609,7 @@ async function walletDialog(uid) {
   const b = a.balance_cents;
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_title', { name: u.name }))}</h2>
     <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
-    ${a.waiting_cents ? `<p><span class="badge" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(a.waiting_cents) }))}</span></p>` : ''}
+    ${a.waiting_cents ? `<p><span class="badge warn" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(a.waiting_cents) }))}</span></p>` : ''}
     ${admin || uid === me ? `<p><button type="button" class="btn" id="depbtn">${esc(admin ? t('acc_add') : t('acc_report'))}</button></p>` : ''}
     <h3>${esc(t('acc_history'))}</h3>${items.length ? items.map(row).join('') : `<p class="sub">${esc(t('acc_empty'))}</p>`}`, t('close'), () => {});
   const again = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); walletDialog(uid); } catch (e) { toast(e.message); } };
