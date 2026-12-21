@@ -90,6 +90,9 @@ Die Seite ist eine installierbare Web-App (Manifest, Icon, Service Worker) und b
 - PC/Mac (Chrome/Edge): Installieren-Symbol in der Adressleiste.
 Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfläche angezeigt, Daten gibt es nur online.
 
+## Gruppe löschen
+In der Gefahrenzone (Reiter „Gruppe“, nur Admins) löscht „Gruppe löschen“ die ganze Gruppe: Einträge, Katalog, Zeiträume, Konten und Einzahlungen, Einladung, Protokoll und Mitgliedschaften. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher entsteht automatisch eine Sicherung der Datenbank (`pre-update/vor-loeschen-*.sqlite`, die letzten fünf bleiben). Die Konten der Mitglieder bleiben bestehen; nicht angemeldete Personen, die nur in dieser Gruppe waren, werden mit gelöscht.
+
 ## Gruppe leeren
 Admins finden im Tab „Gruppe“ unter „Gefahrenzone“ die Funktion „Gruppe leeren“. Sie löscht alle Einträge, das Archiv mit den Bezahlt-Markierungen und das Protokoll. Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher wird automatisch eine Sicherung der Datenbank im Ordner `pre-update` neben der Datenbank angelegt (`vor-leeren-….sqlite`, die letzten 5 bleiben).
 

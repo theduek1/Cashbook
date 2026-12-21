@@ -1324,6 +1324,38 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
+// Gruppe komplett löschen (nur Admins, Bestätigung mit dem Gruppennamen). Vorher Sicherung der ganzen Datenbank.
+// Entfernt alle Daten der Gruppe; Konten der Mitglieder bleiben, nur nicht angemeldete Personen ausschließlich dieser Gruppe werden gelöscht.
+club.delete('/', adminOnly, jsonOnly, (req, res) => {
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
+  try {
+    const fs = require('fs');
+    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
+    fs.mkdirSync(dir, { recursive: true });
+    db.prepare('VACUUM INTO ?').run(path.join(dir, `vor-loeschen-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
+    const old = fs.readdirSync(dir).filter((f) => /^vor-loeschen-.*\.sqlite$/.test(f)).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
+  } catch (e) { console.error('[Löschen] Sicherung fehlgeschlagen:', e.message); }
+  const cid = req.club.id, name = req.club.name;
+  // Alle Tabellen mit club_id (außer clubs), Einträge zuerst, Zeiträume und Katalog zuletzt (Fremdschlüssel)
+  const order = ['season_payments', 'penalties', 'deposits', 'audit_log', 'memberships'];
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((x) => x.name)
+    .filter((t) => t !== 'clubs' && cols(t).includes('club_id'))
+    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || (a === 'seasons') - (b === 'seasons'));
+  const orphans = db.prepare(`SELECT u.id FROM users u JOIN memberships m ON m.user_id = u.id AND m.club_id = ?
+    WHERE u.pending = 1 AND NOT EXISTS (SELECT 1 FROM memberships o WHERE o.user_id = u.id AND o.club_id != ?)`).all(cid, cid).map((x) => x.id);
+  db.transaction(() => {
+    db.prepare('DELETE FROM season_payments WHERE season_id IN (SELECT id FROM seasons WHERE club_id = ?)').run(cid);
+    db.prepare('UPDATE clubs SET default_type_id = NULL WHERE id = ?').run(cid);
+    for (const t of tables) db.prepare(`DELETE FROM ${t} WHERE club_id = ?`).run(cid);
+    db.prepare('DELETE FROM clubs WHERE id = ?').run(cid);
+    for (const id of orphans) db.prepare('DELETE FROM users WHERE id = ? AND pending = 1').run(id);
+  })();
+  console.log(`[Gruppe] gelöscht: ${cid} „${name}“ von Nutzer ${req.user.id} (${orphans.length} nicht angemeldete Personen entfernt)`);
+  res.json({ ok: true });
+});
+
 // Rückgängig: letzte Abrechnung zurücknehmen. Das letzte archivierte Jahr wird wieder laufend,
 // Strafen des aktuellen Jahres werden übernommen, der Name vor der Abrechnung wird wiederhergestellt.
 club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
