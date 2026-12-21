@@ -131,3 +131,8 @@ Admins finden im Reiter „Gruppe“ unter dem Einladungslink den Knopf „QR-Co
 
 ## E-Mail-Adresse ändern
 Über „Name & E-Mail“ oben kann jede Person ihre E-Mail-Adresse ändern. Sie bekommt einen Bestätigungslink an die neue Adresse (24 Stunden gültig); erst nach der Bestätigung wird umgestellt. Die alte Adresse erhält eine Benachrichtigung, das Protokoll der Gruppen einen Eintrag (ohne Adressen). Danach ist die nächste Änderung erst nach `EMAIL_CHANGE_DAYS` Tagen möglich (Standard 10). Eine Adresse, die schon ein anderes Konto nutzt, wird abgelehnt. Betreiber-Adressen aus `ADMIN_EMAILS` können nur in der `.env` geändert werden.
+
+## Selbst zuordnen beim Beitritt
+Admins können Personen anlegen und Einträge für sie machen, bevor diese sich anmelden. Wer danach über den allgemeinen Einladungslink oder QR-Code beitritt, sieht nach der Bestätigung der Mailadresse einmalig „Wer bist du?“ mit den noch nicht angemeldeten Personen dieser Gruppe und „Ich bin nicht in der Liste“. Die Wahl gilt sofort: Einträge, Bezahlt-Markierungen und Name der Person gehen auf das eigene Konto über; das Protokoll hält sie fest. Das gilt für neue und für schon registrierte Adressen, sobald sie einer Gruppe neu beitreten. Danach ist keine weitere Wahl möglich.
+
+Eine falsche Zuordnung setzt ein Admin im Reiter „Gruppe“ mit „Zuordnung zurücksetzen“ zurück: Die Person ist dann wieder „noch nicht angemeldet“ mit allen Einträgen und einem neuen persönlichen Link, die falsche Anmeldung wird gelöscht. Das geht für Konten, die nur in dieser Gruppe sind; sonst bleibt „Entfernen“. Ein Schalter pro Gruppe („Neue Mitglieder dürfen sich … selbst zuordnen“, Standard an) schaltet die Auswahl ab. Persönliche Links pro Person funktionieren weiterhin.

@@ -30,7 +30,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -261,6 +261,11 @@ addCol('sessions', 'last_seen', 'INTEGER');
 addCol('sessions', 'device', 'TEXT');
 // E-Mail-Adresse ändern: Zeitpunkt der letzten Änderung (Sperrfrist) und offene Bestätigungen an die neue Adresse
 addCol('users', 'email_changed_at', 'INTEGER');
+// Selbst zuordnen: Wer über den allgemeinen Einladungslink neu beitritt, darf sich einmal einer vom Admin angelegten,
+// noch nicht angemeldeten Person der Gruppe zuordnen (claim_open). claimed_from merkt sich, dass das geschehen ist.
+addCol('clubs', 'self_claim', 'INTEGER NOT NULL DEFAULT 1');
+addCol('memberships', 'claim_open', 'INTEGER NOT NULL DEFAULT 0');
+addCol('memberships', 'claimed_from', 'TEXT');
 db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
@@ -558,7 +563,7 @@ app.post('/auth/verify', (req, res) => {
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
   }
   if (inviteClub)
-    db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(inviteClub.id, user.id, iso());
+    db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, ?)').run(inviteClub.id, user.id, iso(), placeholder ? 0 : 1);
   const sid = rnd();
   const maxAge = 30 * 24 * 3600;
   db.prepare('INSERT INTO sessions (id_hash, user_id, expires_at, created_at, last_seen, device) VALUES (?, ?, ?, ?, ?, ?)')
@@ -771,14 +776,14 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
   if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
   const club = db.prepare('SELECT * FROM clubs WHERE invite_code = ?').get(clean(req.body.code, 40));
   if (!club) { f.n++; joinFails.set(req.user.id, f); return res.status(404).json({ error: M(req, 'e_invite_join') }); }
-  db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 0, ?)').run(club.id, req.user.id, iso());
+  db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, 1)').run(club.id, req.user.id, iso());
   res.json({ club_id: club.id, club_name: club.name });
 });
 
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.default_type_id, m.is_admin, m.quick_type_id FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.default_type_id, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -788,12 +793,80 @@ const adminOnly = (req, res, next) => (req.club.is_admin ? next() : res.status(4
 const otherAdmins = (cid, exceptUser) =>
   db.prepare('SELECT COUNT(*) c FROM memberships WHERE club_id = ? AND is_admin = 1 AND user_id != ?').get(cid, exceptUser).c;
 
+// Noch nicht angemeldete Personen, denen sich die angemeldete Person zuordnen darf (leer = keine Auswahl anzeigen).
+// Ist nichts (mehr) zur Auswahl, wird die offene Auswahl geschlossen.
+const claimable = (req) => {
+  if (!req.club.claim_open) return [];
+  const list = req.club.self_claim ? db.prepare(`SELECT u.id, COALESCE(m.display_name, u.name) AS name FROM memberships m JOIN users u ON u.id = m.user_id
+    WHERE m.club_id = ? AND u.pending = 1 ORDER BY 2 COLLATE NOCASE`).all(req.club.id) : [];
+  if (!list.length) db.prepare('UPDATE memberships SET claim_open = 0 WHERE club_id = ? AND user_id = ?').run(req.club.id, req.user.id);
+  return list;
+};
+// Auswahl treffen: { person_id } = „das bin ich“ (Einträge und Name der Person gehen auf das eigene Konto über),
+// { none: true } = „ich bin nicht in der Liste“. Gilt sofort; das Protokoll hält es fest, Admins können es zurücksetzen.
+club.post('/self-claim', jsonOnly, (req, res) => {
+  const list = claimable(req);
+  if (req.body.none === true || !list.length) {
+    db.prepare('UPDATE memberships SET claim_open = 0 WHERE club_id = ? AND user_id = ?').run(req.club.id, req.user.id);
+    return res.json({ ok: true });
+  }
+  const p = list.find((x) => x.id === Number(req.body.person_id));
+  if (!p) return res.status(400).json({ error: M(req, 'e_nf') });
+  const uid = req.user.id, cid = req.club.id;
+  // Nur Personen, die ausschließlich in dieser Gruppe angelegt sind, damit keine fremden Gruppendaten übernommen werden
+  if (db.prepare('SELECT COUNT(*) n FROM memberships WHERE user_id = ?').get(p.id).n !== 1) return res.status(400).json({ error: M(req, 'e_nf') });
+  db.transaction(() => {
+    db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(uid, p.id);
+    db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(uid, p.id);
+    db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(uid, p.id);
+    db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(p.id);
+    const pm = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, p.id);
+    db.prepare('DELETE FROM memberships WHERE user_id = ?').run(p.id);
+    // Hat das Konto noch den automatischen Namen (Teil der Mailadresse), wird der angelegte Name zum Kontonamen
+    const auto = req.user.name === req.user.email.split('@')[0].slice(0, 40);
+    if (auto) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(p.name, uid);
+    db.prepare('UPDATE memberships SET claim_open = 0, claimed_from = ?, display_name = ?, is_admin = MAX(is_admin, ?) WHERE club_id = ? AND user_id = ?')
+      .run(p.name, auto || p.name === req.user.name ? null : p.name, pm ? pm.is_admin : 0, cid, uid);
+    db.prepare('DELETE FROM users WHERE id = ?').run(p.id);
+    logEvent(cid, 'self_claim', req.user.name, { receiver_name: p.name });
+  })();
+  res.json({ ok: true });
+});
+// Admin: Zuordnung zurücksetzen. Das Konto wird wieder zur „noch nicht angemeldeten“ Person mit ihren Einträgen,
+// die falsch zugeordnete Anmeldung wird gelöscht. Nur für Konten, die ausschließlich in dieser Gruppe sind.
+const unclaimable = (cid, uid) => {
+  const m = db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid);
+  const u = db.prepare('SELECT email, pending FROM users WHERE id = ?').get(uid);
+  return !!(m && m.claimed_from && u && !u.pending && !isOperator(u.email)
+    && db.prepare('SELECT COUNT(*) n FROM memberships WHERE user_id = ?').get(uid).n === 1);
+};
+club.post('/people/:id/unclaim', adminOnly, jsonOnly, (req, res) => {
+  const uid = Number(req.params.id), cid = req.club.id;
+  if (uid === req.user.id || !unclaimable(cid, uid)) return res.status(400).json({ error: M(req, 'e_bad') });
+  const m = db.prepare('SELECT claimed_from, is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid);
+  if (m.is_admin && otherAdmins(cid, uid) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
+  const u = db.prepare('SELECT email FROM users WHERE id = ?').get(uid);
+  const actor = mName(cid, req.user.id), wrong = maskMail(u.email);
+  db.transaction(() => {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM login_tokens WHERE email = ?').run(u.email);
+    db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(uid);
+    db.prepare('UPDATE users SET email = ?, name = ?, pending = 1, claim_code = ?, email_changed_at = NULL WHERE id = ?')
+      .run(`person-${crypto.randomBytes(8).toString('hex')}@platzhalter.invalid`, m.claimed_from, newClaim(), uid);
+    db.prepare('UPDATE memberships SET display_name = NULL, claimed_from = NULL, claim_open = 0, is_admin = 0, quick_type_id = NULL WHERE club_id = ? AND user_id = ?').run(cid, uid);
+    logEvent(cid, 'unclaim', actor, { receiver_name: m.claimed_from, detail: wrong });
+  })();
+  res.json({ ok: true });
+});
+
 club.get('/', (req, res) => res.json({
   id: req.club.id, name: req.club.name,
   term_item: req.club.term_item, term_items: req.club.term_items, term_period: req.club.term_period,
   self_only: !!req.club.self_only,
   default_type_id: req.club.default_type_id || null,
   quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
+  self_claim: !!req.club.self_claim,
+  claimable: claimable(req),
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
 
@@ -825,9 +898,10 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
     up[k] = v;
   }
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
+  if ('self_claim' in b) up.self_claim = b.self_claim ? 1 : 0;
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   const changed = {};
   for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
@@ -853,7 +927,8 @@ club.get('/users', (req, res) => {
     .all(currentSeason(req.club.id).id, req.club.id);
   res.json(rows.map((r) => ({
     id: r.id, name: r.name, is_admin: !!r.is_admin, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
-    ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}) } : {}),
+    ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}),
+      ...(!r.pending && unclaimable(req.club.id, r.id) ? { claimed_from: db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, r.id).claimed_from } : {}) } : {}),
   })));
 });
 
