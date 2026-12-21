@@ -19,7 +19,8 @@ const isOperator = (email) => OPERATORS.includes(String(email).toLowerCase());
 const CLUB_CREATION = (process.env.CLUB_CREATION || (INVITE_ONLY ? 'operators' : 'everyone')).trim().toLowerCase();
 const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email);
 
-const APP_VERSION = (process.env.APP_VERSION || 'dev').slice(0, 40);
+// Version kommt aus der Datei im Image; APP_VERSION in der Umgebung nur als Fallback (z. B. lokal)
+const APP_VERSION = (() => { try { return require('fs').readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return ''; } })().slice(0, 40) || (process.env.APP_VERSION || 'dev').slice(0, 40);
 // Nur diesen Absendern (z. B. dem Cloudflare-Tunnel) wird die weitergereichte Client-Adresse geglaubt. Leer = allen.
 const TRUSTED_PROXY = (process.env.TRUSTED_PROXY || '').split(',').map((s) => s.trim()).filter(Boolean);
 // Anmeldelinks: höchstens so viele pro Stunde und Absender-Adresse, und so viele Mails pro Tag insgesamt
