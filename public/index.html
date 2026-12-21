@@ -104,6 +104,7 @@ de: {
   create_group: 'Gruppe anlegen', group_name_label: 'Name der Gruppe', group_name_ph: 'z. B. Stammtisch Freitag', template: 'Vorlage',
   tpl_strafe: 'Strafenkasse (Strafen, Katalog mit Beispielen)', tpl_kaffee: 'Kaffeekasse (Getränke, Katalog mit Kaffeesorten)', terms_hint: 'Begriffe und Katalog lassen sich danach jederzeit ändern.',
   join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
+  tab_stats: 'Statistik', stats_title: 'Wer hat die meisten {items} eingetragen?', stats_period: 'Zeitraum', stats_current: '{name} (laufend)', stats_all: 'Gesamt (alle Zeiträume)', stats_empty: 'In diesem Zeitraum wurde noch nichts eingetragen.',
   switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
@@ -159,6 +160,7 @@ en: {
   create_group: 'Create group', group_name_label: 'Group name', group_name_ph: 'e.g. Friday regulars', template: 'Template',
   tpl_strafe: 'Fine box (fines, catalog with examples)', tpl_kaffee: 'Coffee fund (drinks, catalog with coffee types)', terms_hint: 'Terms and catalog can be changed at any time afterwards.',
   join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
+  tab_stats: 'Statistics', stats_title: 'Who entered the most {items}?', stats_period: 'Period', stats_current: '{name} (current)', stats_all: 'Total (all periods)', stats_empty: 'Nothing has been entered in this period yet.',
   switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
@@ -214,6 +216,7 @@ it: {
   create_group: 'Crea gruppo', group_name_label: 'Nome del gruppo', group_name_ph: 'es. Tavolo del venerdì', template: 'Modello',
   tpl_strafe: 'Cassa multe (multe, catalogo con esempi)', tpl_kaffee: 'Cassa del caffè (bevande, catalogo con tipi di caffè)', terms_hint: 'Termini e catalogo si possono modificare in qualsiasi momento.',
   join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
+  tab_stats: 'Statistiche', stats_title: 'Chi ha inserito più {items}?', stats_period: 'Periodo', stats_current: '{name} (in corso)', stats_all: 'Totale (tutti i periodi)', stats_empty: 'In questo periodo non è stato ancora inserito nulla.',
   switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
@@ -448,7 +451,7 @@ function renderWelcome() {
 function render() {
   state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t('tab_board')], ['log', T().term_items], ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ['archive', t('tab_archive')], ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
@@ -467,7 +470,7 @@ function render() {
   $('#logout').onclick = doLogout;
   $('#rename').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">`, t('save'),
     () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
-  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub })[state.tab]();
+  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats })[state.tab]();
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -619,6 +622,26 @@ function viewCatalog() {
     $('[data-toggle]', row).onclick = () => save(!ty.active);
     if ($('[data-def]', row)) $('[data-def]', row).onclick = () => act(() => capi('PUT', '/default-type', { type_id: state.club.default_type_id === ty.id ? null : ty.id }));
   });
+}
+
+// Statistik: Rangliste der Eintragenden mit Aufteilung nach Katalog-Arten, Zeitraum wählbar
+async function viewStats() {
+  const v = $('#view'), it = T(), cur = curSeason();
+  const sel = state.statsSeason && (state.statsSeason === 'all' || state.seasons.some(s => String(s.id) === state.statsSeason)) ? state.statsSeason : String(cur.id);
+  const opts = [[String(cur.id), t('stats_current', { name: cur.name })],
+    ...state.seasons.filter(s => s.closed_at).map(s => [String(s.id), s.name]), ['all', t('stats_all')]];
+  v.innerHTML = `<div class="filterrow" style="align-items:center"><label for="ssel" class="sub" style="margin:0;flex:1 1 auto">${esc(t('stats_period'))}</label>
+    <select id="ssel">${opts.map(([k, l]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+    <h2>${esc(t('stats_title', { items: it.term_items }))}</h2><div id="slist"><p class="sub">${esc(t('loading'))}</p></div>`;
+  $('#ssel').onchange = (e) => { state.statsSeason = e.target.value; viewStats(); };
+  let d;
+  try { d = await capi('GET', '/stats?season=' + sel); } catch (e) { $('#slist').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (state.tab !== 'stats' || !$('#slist')) return;
+  $('#slist').innerHTML = d.givers.length ? d.givers.map((g, i) => `<div class="row"><div class="grow">
+      <div class="name">${i + 1}. ${esc(g.name)}${g.id === state.me.id ? ' ' + esc(t('you')) : ''}</div>
+      <div class="sub">${g.types.map(x => `${esc(x.name)} ${x.count}× (${eur(x.amount_cents)})`).join(' · ')}</div></div>
+      <div style="text-align:right"><div class="sum">${eur(g.amount_cents)}</div><div class="sub">${esc(nItems(g.count))}</div></div></div>`).join('')
+    : `<p class="sub">${esc(t('stats_empty'))}</p>`;
 }
 
 async function viewArchive() {

@@ -930,6 +930,35 @@ club.get('/log', (req, res) => {
 });
 
 // Strafenjahre
+// Statistik: wer hat wie viele Einträge vergeben, aufgeteilt nach Katalog-Arten.
+// ?season=<id> für einen Zeitraum der Gruppe, ?season=all für alle; ohne Angabe der laufende Zeitraum.
+club.get('/stats', (req, res) => {
+  let sid = null;
+  if (req.query.season !== 'all') {
+    const s = req.query.season ? db.prepare('SELECT id FROM seasons WHERE id = ? AND club_id = ?').get(Number(req.query.season), req.club.id) : currentSeason(req.club.id);
+    if (!s) return res.status(404).json({ error: M(req, 'e_nf') });
+    sid = s.id;
+  }
+  const rows = db.prepare(`
+    SELECT p.giver_id AS id, COALESCE(m.display_name, u.name) AS name, COALESCE(pt.name, p.type_name) AS type_name,
+           SUM(p.quantity) AS count, SUM(p.amount_cents) AS amount_cents
+    FROM penalties p JOIN users u ON u.id = p.giver_id
+    LEFT JOIN memberships m ON m.club_id = p.club_id AND m.user_id = p.giver_id
+    LEFT JOIN penalty_types pt ON pt.id = p.type_id
+    WHERE p.club_id = ? AND (? IS NULL OR p.season_id = ?)
+    GROUP BY p.giver_id, COALESCE(pt.name, p.type_name)`).all(req.club.id, sid, sid);
+  const by = new Map();
+  for (const r of rows) {
+    const g = by.get(r.id) || { id: r.id, name: r.name, count: 0, amount_cents: 0, types: [] };
+    g.count += r.count; g.amount_cents += r.amount_cents;
+    g.types.push({ name: r.type_name, count: r.count, amount_cents: r.amount_cents });
+    by.set(r.id, g);
+  }
+  const givers = [...by.values()].sort((a, b) => b.count - a.count || b.amount_cents - a.amount_cents || a.name.localeCompare(b.name));
+  for (const g of givers) g.types.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  res.json({ season_id: sid, givers });
+});
+
 club.get('/seasons', (req, res) => {
   res.json(db.prepare(`
     SELECT s.id, s.name, s.started_at, s.closed_at, COALESCE(SUM(p.amount_cents), 0) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count,
