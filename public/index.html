@@ -593,9 +593,9 @@ async function walletDialog(uid) {
     : `<div class="row"><div class="grow"><div>${esc(t('acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}</div>
        <div class="sub">${esc(when(x.at))} · ${esc(x.d.status === 'pending' ? t('acc_pending') : x.d.status === 'rejected' ? t('acc_rejected') : x.d.status === 'cancelled' ? t('acc_cancelled') : (x.d.created_by_name && x.d.decided_by_name && x.d.created_by_name !== x.d.decided_by_name ? t('acc_confirmed_by', { name: x.d.decided_by_name }) : t('acc_by', { name: x.d.created_by_name || '' })))}</div></div>
        <div class="sum ${x.d.status === 'confirmed' ? 'credit' : 'zero'}" ${x.d.status === 'rejected' || x.d.status === 'cancelled' ? 'style="text-decoration:line-through"' : ''}>+${eur(x.d.amount_cents)}</div>
-       <div class="btns">${x.d.status === 'pending' && admin ? `<button class="btn small" data-dc="${x.d.id}">${esc(t('acc_confirm'))}</button><button class="danger small" data-dr="${x.d.id}">${esc(t('acc_reject'))}</button>` : ''}
-       ${x.d.status === 'pending' && !admin && uid === me ? `<button class="ghost small" data-dx="${x.d.id}">${esc(t('acc_withdraw'))}</button>` : ''}
-       ${x.d.status === 'confirmed' && admin ? `<button class="ghost small" data-dx="${x.d.id}" data-amt="${x.d.amount_cents}">${esc(t('acc_delete'))}</button>` : ''}</div></div>`;
+       <div class="btns">${x.d.status === 'pending' && admin ? `<button type="button" class="btn small" data-dc="${x.d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${x.d.id}">${esc(t('acc_reject'))}</button>` : ''}
+       ${x.d.status === 'pending' && !admin && uid === me ? `<button type="button" class="ghost small" data-dx="${x.d.id}">${esc(t('acc_withdraw'))}</button>` : ''}
+       ${x.d.status === 'confirmed' && admin ? `<button type="button" class="ghost small" data-dx="${x.d.id}" data-amt="${x.d.amount_cents}">${esc(t('acc_delete'))}</button>` : ''}</div></div>`;
   const b = a.balance_cents;
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_title', { name: u.name }))}</h2>
     <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
@@ -631,7 +631,7 @@ async function pendingDialog() {
   let list; try { list = await capi('GET', '/deposits/pending'); } catch (e) { return toast(e.message); }
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_pending_title'))}</h2>${list.length ? list.map(d => `<div class="row"><div class="grow"><div class="name">${esc(d.user_name || '')}</div>
     <div class="sub">${esc(when(d.created_at))}${d.note ? ' · ' + esc(d.note) : ''}</div></div><div class="sum credit">+${eur(d.amount_cents)}</div>
-    <div class="btns"><button class="btn small" data-dc="${d.id}">${esc(t('acc_confirm'))}</button><button class="danger small" data-dr="${d.id}">${esc(t('acc_reject'))}</button></div></div>`).join('') : `<p class="sub">${esc(t('acc_none_pending'))}</p>`}`, t('close'), () => {});
+    <div class="btns"><button type="button" class="btn small" data-dc="${d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${d.id}">${esc(t('acc_reject'))}</button></div></div>`).join('') : `<p class="sub">${esc(t('acc_none_pending'))}</p>`}`, t('close'), () => {});
   const go = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); pendingDialog(); } catch (e) { toast(e.message); } };
   document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
   document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
