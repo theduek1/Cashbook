@@ -61,6 +61,7 @@ const MSG = {
     email_old_subject: '{app}: deine E-Mail-Adresse wurde geändert', email_old_text: 'Hallo,\n\ndie E-Mail-Adresse deines Kontos bei {app} wurde gerade auf {masked} geändert. Ab sofort kommen Anmeldelinks an die neue Adresse.\n\nWarst du das nicht, wende dich bitte sofort an einen Admin deiner Gruppe.',
     email_page_title: 'E-Mail-Adresse bestätigen', email_page_btn: 'Neue E-Mail-Adresse bestätigen', email_page_done: 'Deine E-Mail-Adresse wurde geändert auf {email}.', email_page_bad: 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', email_page_open: 'Zur App',
     e_amount: 'Bitte einen Betrag zwischen 0,01 € und 10.000 € eingeben.', e_deposit_done: 'Diese Einzahlung wurde bereits bearbeitet.', e_account_off: 'In dieser Gruppe gibt es keine Konten.',
+    og_desc: 'Gemeinsame Kasse für Strafen, Kaffee und Getränke.', og_join: 'Einladung zur Gruppe „{group}“. Zum Beitreten öffnen.', og_claim: 'Persönlicher Link für {name} in „{group}“. Zum Anmelden öffnen.',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -87,6 +88,7 @@ const MSG = {
     email_old_subject: '{app}: your email address was changed', email_old_text: 'Hello,\n\nthe email address of your {app} account was just changed to {masked}. Sign-in links will now go to the new address.\n\nIf this was not you, please contact an admin of your group immediately.',
     email_page_title: 'Confirm email address', email_page_btn: 'Confirm new email address', email_page_done: 'Your email address was changed to {email}.', email_page_bad: 'This confirmation link is invalid or has expired.', email_page_open: 'Open the app',
     e_amount: 'Please enter an amount between €0.01 and €10,000.', e_deposit_done: 'This deposit has already been handled.', e_account_off: 'This group has no accounts.',
+    og_desc: 'A shared kitty for fines, coffee and drinks.', og_join: 'Invitation to the group “{group}”. Open to join.', og_claim: 'Personal link for {name} in “{group}”. Open to sign in.',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -113,6 +115,7 @@ const MSG = {
     email_old_subject: '{app}: il tuo indirizzo e-mail è stato cambiato', email_old_text: 'Ciao,\n\nl’indirizzo e-mail del tuo account {app} è appena stato cambiato in {masked}. D’ora in poi i link di accesso arriveranno al nuovo indirizzo.\n\nSe non sei stato tu, contatta subito un amministratore del tuo gruppo.',
     email_page_title: 'Conferma indirizzo e-mail', email_page_btn: 'Conferma il nuovo indirizzo e-mail', email_page_done: 'Il tuo indirizzo e-mail è stato cambiato in {email}.', email_page_bad: 'Questo link di conferma non è valido o è scaduto.', email_page_open: 'Apri l’app',
     e_amount: 'Inserisci un importo tra 0,01 € e 10.000 €.', e_deposit_done: 'Questo versamento è già stato gestito.', e_account_off: 'Questo gruppo non ha conti.',
+    og_desc: 'Cassa comune per multe, caffè e bevande.', og_join: 'Invito al gruppo «{group}». Apri per unirti.', og_claim: 'Link personale per {name} in «{group}». Apri per accedere.',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -1422,7 +1425,33 @@ app.get('/manifest.webmanifest', (req, res) => {
   });
 });
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('application/javascript').sendFile(path.join(__dirname, 'public', 'sw.js')); });
-app.use(express.static(path.join(__dirname, 'public')));
+// Startseite mit Vorschau-Angaben für Messenger (WhatsApp, Signal, Telegram …): Bei Einladungslinks (?join=)
+// und persönlichen Links (?claim=) stehen Gruppenname und Hinweis im Titel, sonst der App-Name.
+// Nur der <head> ändert sich; das Skript bleibt gleich, damit seine Prüfsumme in der Content-Security-Policy gilt.
+const INDEX_HTML = require('fs').readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+app.get(['/', '/index.html'], (req, res) => {
+  let title = APP_NAME, desc = M(req, 'og_desc');
+  const join = typeof req.query.join === 'string' ? clean(req.query.join, 40) : '';
+  const claim = typeof req.query.claim === 'string' ? clean(req.query.claim, 200) : '';
+  if (join) {
+    const c = db.prepare('SELECT name FROM clubs WHERE invite_code = ?').get(join);
+    if (c) { title = c.name; desc = M(req, 'og_join', { group: c.name }); }
+  } else if (claim) {
+    const c = db.prepare(`SELECT COALESCE(m.display_name, u.name) AS name, c.name AS club FROM users u JOIN memberships m ON m.user_id = u.id
+      JOIN clubs c ON c.id = m.club_id WHERE u.claim_code = ? AND u.pending = 1 ORDER BY m.joined_at LIMIT 1`).get(claim);
+    if (c) { title = c.club; desc = M(req, 'og_claim', { name: c.name, group: c.club }); }
+  }
+  const url = BASE_URL + req.originalUrl;
+  const meta = `<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(APP_NAME)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(BASE_URL)}/icon-512.png">
+<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">`;
+  res.set('Cache-Control', 'no-cache').type('html').send(INDEX_HTML.replace(/<title>[^<]*<\/title>/, () => meta));
+});
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((err, req, res, next) => res.status(err.status || 400).json({ error: M(req, 'e_bad') }));
 if (!SECURE && !/\/\/(localhost|127\.0\.0\.1)(:|$)/.test(BASE_URL))
   console.warn(`[Hinweis] BASE_URL (${BASE_URL}) beginnt nicht mit https://. Für den Betrieb im Internet BASE_URL=https://… setzen, sonst fehlt dem Anmelde-Cookie der Secure-Schutz.`);

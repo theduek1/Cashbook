@@ -129,6 +129,9 @@ Oben steht der Name der gewählten Gruppe statt des App-Namens; dasselbe gilt f�
 ## Statistik
 In Gruppen ohne „nur eigene Einträge“ (also Strafenkassen) gibt es den Reiter „Statistik“: eine Rangliste, wer die meisten Einträge vergeben hat, mit Anzahl und Betrag, sortiert nach Anzahl. Unter jeder Person steht die Aufteilung nach Katalog-Arten, z. B. „Zu spät gekommen 3× (6,00 €) · Verloren 1× (5,00 €)“. Der Zeitraum ist wählbar: laufendes Strafenjahr, jedes archivierte Jahr oder gesamt. Sichtbar für alle Mitglieder der Gruppe.
 
+## Vorschau beim Teilen von Links
+Wird ein Einladungslink (`/?join=…`) oder ein persönlicher Link (`/?claim=…`) in WhatsApp, Signal, Telegram o. Ä. geteilt, zeigt die Vorschau den Gruppennamen und einen kurzen Hinweis („Einladung zur Gruppe … Zum Beitreten öffnen.“). Andere Links zeigen den App-Namen. Messenger speichern Vorschauen eine Weile zwischen; ein schon früher geteilter Link kann noch die alte Vorschau zeigen.
+
 ## Einladung als QR-Code drucken
 Admins finden im Reiter „Gruppe“ unter dem Einladungslink den Knopf „QR-Code drucken“. Er öffnet eine Druckseite (A4) mit dem Gruppennamen, darunter dem QR-Code, einem kurzen Hinweis zum Scannen und dem Link in kleiner Schrift; der Druckdialog öffnet sich automatisch. Der QR-Code wird auf dem Server erzeugt (Paket `qrcode`), es wird kein fremder Dienst verwendet. Der Link beruht auf `BASE_URL`. Wird der Einladungscode erneuert, ist ein alter Ausdruck ungültig.
 
