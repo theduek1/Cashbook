@@ -93,6 +93,7 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+  offline_title: 'Server gerade nicht erreichbar', offline_text: 'Vermutlich wird die App gerade aktualisiert. Du bleibst angemeldet, es geht gleich automatisch weiter.', retry: 'Erneut versuchen',
   lang_label: 'Sprache', loading: 'Lädt …', you: '(du)', cancel: 'Abbrechen', save: 'Speichern', delete: 'Löschen', back: 'Zurück', total: 'Gesamt', admin: 'Admin', error: 'Fehler',
   login_invited: 'Du wurdest eingeladen. Gib deine E-Mail-Adresse ein, du bekommst einen Link zum Anmelden.',
   login_only: 'Die Anmeldung ist nur mit Einladung möglich. Wenn du schon registriert bist, gib deine E-Mail-Adresse ein und du bekommst einen Link zum Anmelden.',
@@ -147,6 +148,7 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+  offline_title: 'Server not reachable right now', offline_text: 'The app is probably being updated. You stay signed in; it will continue automatically in a moment.', retry: 'Try again',
   lang_label: 'Language', loading: 'Loading …', you: '(you)', cancel: 'Cancel', save: 'Save', delete: 'Delete', back: 'Back', total: 'Total', admin: 'Admin', error: 'Error',
   login_invited: 'You have been invited. Enter your email address and you will get a link to sign in.',
   login_only: 'Sign-in is by invitation only. If you are already registered, enter your email address and you will get a link to sign in.',
@@ -201,6 +203,7 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+  offline_title: 'Server momentaneamente non raggiungibile', offline_text: 'Probabilmente l’app è in aggiornamento. Resti connesso, si riprende automaticamente tra poco.', retry: 'Riprova',
   lang_label: 'Lingua', loading: 'Caricamento …', you: '(tu)', cancel: 'Annulla', save: 'Salva', delete: 'Elimina', back: 'Indietro', total: 'Totale', admin: 'Admin', error: 'Errore',
   login_invited: 'Sei stato invitato. Inserisci il tuo indirizzo e-mail e riceverai un link per accedere.',
   login_only: 'L’accesso è possibile solo su invito. Se sei già registrato, inserisci il tuo indirizzo e-mail e riceverai un link per accedere.',
@@ -328,7 +331,9 @@ async function boot() {
   if (jp) LS.set('pendingJoin', jp);
   if (cp) { LS.set('pendingClaim', cp); LS.del('pendingJoin'); }
   if (jp || cp || qp.has('lang')) history.replaceState(null, '', location.pathname);
-  try { state.me = await api('GET', '/api/me'); } catch { return renderLogin(); }
+  // Nur „nicht angemeldet“ (401) führt zur Anmeldeseite. Ist der Server kurz weg (z. B. Neustart beim Update),
+  // bleibt die Anmeldung gültig: Hinweis zeigen und automatisch erneut versuchen.
+  try { state.me = await api('GET', '/api/me'); } catch (e) { return e.status === 401 ? renderLogin() : renderOffline(); }
   LS.del('pendingClaim');
   const pj = LS.get('pendingJoin');
   if (pj) {
@@ -373,6 +378,16 @@ async function act(fn) {
     if (!state.me.clubs.some(c => c.id === state.clubId)) return enter();
     await load(); render();
   } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); }
+}
+
+let offlineTimer = null;
+function renderOffline() {
+  state.screen = 'offline';
+  $('#app').innerHTML = `<div class="login"><h1>${esc(state.cfg.appName)}</h1><h2>${esc(t('offline_title'))}</h2>
+    <p class="sub">${esc(t('offline_text'))}</p><button class="btn" id="retry">${esc(t('retry'))}</button></div>`;
+  const again = () => { clearTimeout(offlineTimer); offlineTimer = null; boot(); };
+  $('#retry').onclick = again;
+  clearTimeout(offlineTimer); offlineTimer = setTimeout(again, 5000);
 }
 
 async function renderLogin() {
