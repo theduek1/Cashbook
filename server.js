@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -43,6 +43,7 @@ db.pragma('foreign_keys = ON');
 const LANGS = ['de', 'en', 'it'];
 const MSG = {
   de: {
+    e_game_type: 'Bitte einen Spieltyp wählen.', e_game_sides: 'Auf beiden Seiten muss mindestens eine Person aus der Gruppe stehen, niemand auf beiden.', e_game_score: 'Es braucht einen Sieger, mit 0 bis 99 Runden pro Seite.', e_game_extra: '180er oder Finish sind nicht möglich.', e_game_perm: 'Nur wer das Spiel eingetragen hat oder ein Administrator darf es löschen.', e_game_archived: 'Das Spiel gehört zu einem abgerechneten Zeitraum und kann nicht gelöscht werden.', e_game_entry: 'Dieser Eintrag gehört zu einem Spiel. Lösche dafür das Spiel.', e_game_settings: 'Punkte pro Sieg (1 bis 10) und Startgeld prüfen.', game_stake: 'Startgeld {type}', game_round: 'Verloren: {drink}',
     e_operator_only: 'Nur für Betreiber.', e_text_nf: 'Dieser Text ist nicht bekannt.', e_text_ph: '{lang}: Diese Platzhalter müssen genau so vorkommen: {ph}', e_text_noph: '{lang}: In diesem Text sind keine Platzhalter in geschweiften Klammern erlaubt.', e_text_long: '{lang}: Der Text ist zu lang (höchstens {n} Zeichen).', e_text_import: 'Die Datei enthält keine passenden Texte.',
     e_email: 'Bitte eine gültige E-Mail-Adresse eingeben.', e_domain: 'Nur Adressen @{d} sind erlaubt.',
     e_wait_link: 'Bitte warte kurz, bevor du einen neuen Link anforderst.', e_too_many: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
@@ -72,6 +73,7 @@ const MSG = {
     page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
   },
   en: {
+    e_game_type: 'Please choose a game type.', e_game_sides: 'Each side needs at least one person from the group, and nobody can be on both.', e_game_score: 'There must be a winner, with 0 to 99 rounds per side.', e_game_extra: 'These 180s or this finish are not possible.', e_game_perm: 'Only the person who recorded the game or an administrator can delete it.', e_game_archived: 'The game belongs to a settled period and cannot be deleted.', e_game_entry: 'This entry belongs to a game. Delete the game instead.', e_game_settings: 'Check points per win (1 to 10) and stake.', game_stake: 'Stake {type}', game_round: 'Lost: {drink}',
     e_operator_only: 'Operators only.', e_text_nf: 'This text is not known.', e_text_ph: '{lang}: These placeholders must appear exactly like this: {ph}', e_text_noph: '{lang}: Placeholders in curly brackets are not allowed in this text.', e_text_long: '{lang}: The text is too long ({n} characters at most).', e_text_import: 'The file contains no matching texts.',
     e_email: 'Please enter a valid email address.', e_domain: 'Only @{d} addresses are allowed.',
     e_wait_link: 'Please wait a moment before requesting a new link.', e_too_many: 'Too many attempts. Please wait a few minutes.',
@@ -101,6 +103,7 @@ const MSG = {
     page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
   },
   it: {
+    e_game_type: 'Scegli un tipo di partita.', e_game_sides: 'Ogni lato deve avere almeno una persona del gruppo e nessuno può stare su entrambi.', e_game_score: 'Serve un vincitore, con 0–99 round per lato.', e_game_extra: 'Questi 180 o questa chiusura non sono possibili.', e_game_perm: 'Solo chi ha inserito la partita o un amministratore può eliminarla.', e_game_archived: 'La partita appartiene a un periodo già chiuso e non può essere eliminata.', e_game_entry: 'Questa voce appartiene a una partita. Elimina la partita.', e_game_settings: 'Controlla i punti per vittoria (da 1 a 10) e la quota.', game_stake: 'Quota {type}', game_round: 'Persa: {drink}',
     e_operator_only: 'Solo per i gestori.', e_text_nf: 'Questo testo non è conosciuto.', e_text_ph: '{lang}: Questi segnaposto devono comparire esattamente così: {ph}', e_text_noph: '{lang}: In questo testo non sono ammessi segnaposto tra parentesi graffe.', e_text_long: '{lang}: Il testo è troppo lungo (al massimo {n} caratteri).', e_text_import: 'Il file non contiene testi corrispondenti.',
     e_email: 'Inserisci un indirizzo e-mail valido.', e_domain: 'Sono consentiti solo indirizzi @{d}.',
     e_wait_link: 'Attendi un momento prima di richiedere un nuovo link.', e_too_many: 'Troppi tentativi. Attendi qualche minuto.',
@@ -344,6 +347,43 @@ if (!db.prepare('SELECT 1 FROM audit_log LIMIT 1').get()) {
            SELECT p.club_id, p.created_at, 'add', g.name, r.name, g.name, p.type_name, p.quantity, p.amount_cents, p.location
            FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id ORDER BY p.created_at, p.id`);
 }
+// Spiele (Darten): pro Gruppe einschaltbar. Buchungen eines Spiels (Startgeld, Getränke) stehen in penalties mit game_id.
+addCol('clubs', 'games', 'INTEGER NOT NULL DEFAULT 0');
+addCol('clubs', 'win_points', 'INTEGER NOT NULL DEFAULT 2');
+addCol('clubs', 'stake_cents', 'INTEGER NOT NULL DEFAULT 50');
+addCol('penalty_types', 'kind', 'TEXT'); // 'drink' | 'fine', nur für Gruppen mit Spielen
+addCol('penalties', 'game_id', 'INTEGER');
+db.exec(`
+CREATE TABLE IF NOT EXISTS game_types (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, x01 INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS games (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  type_id INTEGER, type_name TEXT NOT NULL,
+  score_a INTEGER NOT NULL, score_b INTEGER NOT NULL,
+  stake_cents INTEGER NOT NULL DEFAULT 0, round_name TEXT,
+  created_by INTEGER NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS game_players (
+  game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  club_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+  side TEXT NOT NULL, n180 INTEGER NOT NULL DEFAULT 0, finish INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (game_id, user_id));
+CREATE INDEX IF NOT EXISTS games_club ON games (club_id, id);
+CREATE INDEX IF NOT EXISTS game_players_club ON game_players (club_id);
+CREATE INDEX IF NOT EXISTS penalties_game ON penalties (game_id) WHERE game_id IS NOT NULL;
+`);
+const defaultGameTypes = (cid) => {
+  if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
+  for (const [n, x] of [['501', 1], ['301', 1], ['Cricket', 0]]) db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(cid, n, x);
+};
+// Einträge einer Person gehen auf ein anderes Konto über: auch ihre Spiele
+const moveGames = (from, to) => {
+  db.prepare('UPDATE games SET created_by = ? WHERE created_by = ?').run(to, from);
+  db.prepare('UPDATE OR IGNORE game_players SET user_id = ? WHERE user_id = ?').run(to, from);
+  db.prepare('DELETE FROM game_players WHERE user_id = ?').run(from);
+};
 // Texte pflegen: nur Abweichungen vom Text im Code. *_base = Text im Code zum Zeitpunkt der Änderung.
 db.exec(`
 CREATE TABLE IF NOT EXISTS texts (
@@ -380,6 +420,12 @@ const PRESETS = {
     en: { item: 'Fine', items: 'Fines', period: 'Fine year', season: 'Fine year', types: [['Forgot pocketknife', 80], ['Lost', 500]] },
     it: { item: 'Multa', items: 'Multe', period: 'Anno delle multe', season: 'Anno delle multe', types: [['Coltellino dimenticato', 80], ['Perso', 500]] },
   },
+  dart: {
+    accountMode: 1, games: 1,
+    de: { item: 'Eintrag', items: 'Einträge', period: 'Saison', season: 'Saison', types: [['Bier 0,3 l', 250, 'drink'], ['Bier 0,5 l', 380, 'drink'], ['Mineralwasser', 180, 'drink'], ['Bouncer', 20, 'fine'], ['Unter 26 geworfen', 50, 'fine']] },
+    en: { item: 'Entry', items: 'Entries', period: 'Season', season: 'Season', types: [['Beer 0.3 l', 250, 'drink'], ['Beer 0.5 l', 380, 'drink'], ['Mineral water', 180, 'drink'], ['Bouncer', 20, 'fine'], ['Scored under 26', 50, 'fine']] },
+    it: { item: 'Voce', items: 'Voci', period: 'Stagione', season: 'Stagione', types: [['Birra 0,3 l', 250, 'drink'], ['Birra 0,5 l', 380, 'drink'], ['Acqua minerale', 180, 'drink'], ['Bouncer', 20, 'fine'], ['Meno di 26 punti', 50, 'fine']] },
+  },
   kaffee: {
     selfOnly: 1, accountMode: 1,
     de: { item: 'Getränk', items: 'Getränke', period: 'Abrechnungszeitraum', season: 'Kaffeekasse', types: [['Kaffee', 50], ['Espresso', 50], ['Cappuccino', 80], ['Milchkaffee', 80]] },
@@ -395,8 +441,9 @@ function createClub(name, userId, presetKey, lang) {
     const id = db.prepare('INSERT INTO clubs (name, invite_code, created_at, term_item, term_items, term_period, self_only, account_mode) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(name, newCode(), iso(), pr.item, pr.items, pr.period, pr.selfOnly || 0, pr.accountMode).lastInsertRowid;
     db.prepare('INSERT INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 1, ?)').run(id, userId, iso());
-    const ins = db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents) VALUES (?, ?, ?)');
-    for (const [n, c] of pr.types) ins.run(id, n, c);
+    const ins = db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents, kind) VALUES (?, ?, ?, ?)');
+    for (const [n, c, kind] of pr.types) ins.run(id, n, c, kind || null);
+    if (set.games) { db.prepare('UPDATE clubs SET games = 1, cashbook = 1, cashbook_since = ? WHERE id = ?').run(iso(), id); defaultGameTypes(id); }
     ensureOpenSeason(id, `${pr.season} ${new Date().getFullYear()}`);
     return Number(id);
   })();
@@ -622,6 +669,7 @@ app.post('/auth/verify', (req, res) => {
         db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(user.id, placeholder.id);
         db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
+        moveGames(placeholder.id, user.id);
         db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
         db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(placeholder.id);
         db.prepare('UPDATE OR IGNORE memberships SET user_id = ? WHERE user_id = ?').run(user.id, placeholder.id);
@@ -861,7 +909,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.games, c.win_points, c.stake_cents, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -897,6 +945,7 @@ club.post('/self-claim', jsonOnly, (req, res) => {
     db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(uid, p.id);
     db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(uid, p.id);
     db.prepare('UPDATE deposits SET user_id = ? WHERE user_id = ?').run(uid, p.id);
+    moveGames(p.id, uid);
     db.prepare('UPDATE OR IGNORE season_payments SET user_id = ? WHERE user_id = ?').run(uid, p.id);
     db.prepare('DELETE FROM season_payments WHERE user_id = ?').run(p.id);
     const pm = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, p.id);
@@ -947,6 +996,7 @@ club.get('/', (req, res) => res.json({
   self_claim: !!req.club.self_claim,
   account_mode: !!req.club.account_mode,
   cashbook: !!req.club.cashbook,
+  games: !!req.club.games, win_points: req.club.win_points, stake_cents: req.club.stake_cents,
   is_treasurer: !!req.club.is_treasurer,
   ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
   claimable: claimable(req),
@@ -988,10 +1038,21 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
     // Start des Kassenbuchs beim ersten Einschalten: Einnahmen zählen ab hier
     if (up.cashbook && !db.prepare('SELECT cashbook_since FROM clubs WHERE id = ?').get(req.club.id).cashbook_since) up.cashbook_since = iso();
   }
+  if ('games' in b) up.games = b.games ? 1 : 0;
+  for (const [k, min, max] of [['win_points', 1, 10], ['stake_cents', 0, 100000]]) {
+    if (!(k in b)) continue;
+    if (!Number.isInteger(b[k]) || b[k] < min || b[k] > max) return res.status(400).json({ error: M(req, 'e_game_settings') });
+    up[k] = b[k];
+  }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
+  if (up.games && !before.games) {
+    defaultGameTypes(req.club.id);
+    // Bestehender Katalog: in Gruppen, in denen jede Person selbst einträgt, sind es Getränke, sonst Strafen (im Katalog änderbar)
+    db.prepare('UPDATE penalty_types SET kind = ? WHERE club_id = ? AND kind IS NULL').run(before.self_only ? 'drink' : 'fine', req.club.id);
+  }
   const changed = {};
   for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
   if (Object.keys(changed).length) logEvent(req.club.id, 'settings', mName(req.club.id, req.user.id), { detail: JSON.stringify(changed) });
@@ -1231,18 +1292,19 @@ club.post('/people/:id/claim', adminOnly, jsonOnly, (req, res) => {
 });
 
 // Strafenkatalog
+const kindOf = (k) => (k === 'drink' || k === 'fine' ? k : null);
 const parseType = (b) => {
   const name = clean(b.name, 60), cents = Number(b.amount_cents);
   return name && Number.isInteger(cents) && cents >= 0 && cents <= 1000000 ? { name, cents } : null;
 };
 club.get('/penalty-types', (req, res) => {
   const all = req.club.is_admin && req.query.all === '1';
-  res.json(db.prepare(`SELECT id, name, amount_cents, active FROM penalty_types WHERE club_id = ? ${all ? '' : 'AND active = 1'} ORDER BY name COLLATE NOCASE`).all(req.club.id));
+  res.json(db.prepare(`SELECT id, name, amount_cents, active${req.club.games ? ", COALESCE(kind, 'fine') AS kind" : ''} FROM penalty_types WHERE club_id = ? ${all ? '' : 'AND active = 1'} ORDER BY name COLLATE NOCASE`).all(req.club.id));
 });
 club.post('/penalty-types', adminOnly, jsonOnly, (req, res) => {
   const t = parseType(req.body);
   if (!t) return res.status(400).json({ error: M(req, 'e_name_amount') });
-  db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents) VALUES (?, ?, ?)').run(req.club.id, t.name, t.cents);
+  db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents, kind) VALUES (?, ?, ?, ?)').run(req.club.id, t.name, t.cents, kindOf(req.body.kind));
   logEvent(req.club.id, 'type_add', mName(req.club.id, req.user.id), { type_name: t.name, amount_cents: t.cents });
   res.json({ ok: true });
 });
@@ -1252,7 +1314,7 @@ club.put('/penalty-types/:id', adminOnly, jsonOnly, (req, res) => {
   const old = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
   if (!old) return res.status(404).json({ error: M(req, 'e_nf') });
   const active = req.body.active === false ? 0 : 1;
-  db.prepare('UPDATE penalty_types SET name = ?, amount_cents = ?, active = ? WHERE id = ?').run(t.name, t.cents, active, old.id);
+  db.prepare('UPDATE penalty_types SET name = ?, amount_cents = ?, active = ?, kind = ? WHERE id = ?').run(t.name, t.cents, active, kindOf(req.body.kind) || old.kind, old.id);
   const actor = mName(req.club.id, req.user.id);
   if (old.name !== t.name || old.amount_cents !== t.cents)
     logEvent(req.club.id, 'type_edit', actor, { type_name: t.name, amount_cents: t.cents, detail: JSON.stringify({ n: old.name, c: old.amount_cents }) });
@@ -1265,7 +1327,7 @@ const mName = (cid, uid) => (db.prepare('SELECT COALESCE(m.display_name, u.name)
 
 // Strafen
 const PEN_SELECT = `
-  SELECT p.id, p.type_id, p.type_name, p.amount_cents, p.quantity, p.location, p.created_at,
+  SELECT p.id, p.type_id, p.type_name, p.amount_cents, p.quantity, p.location, p.created_at, p.game_id,
          p.receiver_id, COALESCE(mr.display_name, r.name) AS receiver_name, p.giver_id, COALESCE(mg.display_name, g.name) AS giver_name
   FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id
   LEFT JOIN memberships mr ON mr.club_id = p.club_id AND mr.user_id = p.receiver_id
@@ -1307,6 +1369,7 @@ club.put('/penalties/:id', jsonOnly, (req, res) => {
   const p = db.prepare('SELECT * FROM penalties WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
   if (!p) return res.status(404).json({ error: M(req, 'e_nf') });
   if (p.season_id !== currentSeason(req.club.id).id) return res.status(403).json({ error: M(req, 'e_edit_archived') });
+  if (p.game_id) return res.status(400).json({ error: M(req, 'e_game_entry') });
   if (p.giver_id !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_edit_perm') });
   const qty = req.body.quantity === undefined ? p.quantity : Number(req.body.quantity);
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: M(req, 'e_qty') });
@@ -1329,6 +1392,7 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
   if (!p) return res.status(404).json({ error: M(req, 'e_nf') });
   if (p.season_id !== currentSeason(req.club.id).id)
     return res.status(403).json({ error: M(req, 'e_archived') });
+  if (p.game_id) return res.status(400).json({ error: M(req, 'e_game_entry') });
   if (p.giver_id !== req.user.id && !req.club.is_admin)
     return res.status(403).json({ error: M(req, 'e_del_perm') });
   db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
@@ -1337,6 +1401,98 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
 });
 
 // Protokoll: wer hat wann was eingetragen, gelöscht oder abgerechnet (für alle Mitglieder sichtbar)
+// ---------- Spiele (Darten) ----------
+const gamesOnly = (req, res, next) => (req.club.games ? next() : res.status(404).json({ error: M(req, 'e_nf') }));
+// Mit drei Darts und Doppel-Aus nicht erreichbar
+const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
+club.get('/games', gamesOnly, (req, res) => {
+  const cid = req.club.id, names = {}, players = new Map();
+  for (const p of db.prepare('SELECT * FROM game_players WHERE club_id = ? ORDER BY rowid').all(cid)) {
+    if (!players.has(p.game_id)) players.set(p.game_id, []);
+    players.get(p.game_id).push(p);
+    if (!(p.user_id in names)) names[p.user_id] = mName(cid, p.user_id);
+  }
+  res.json({
+    names,
+    types: db.prepare('SELECT id, name, x01, active FROM game_types WHERE club_id = ? ORDER BY id').all(cid).map((x) => ({ ...x, x01: !!x.x01, active: !!x.active })),
+    list: db.prepare('SELECT * FROM games WHERE club_id = ? ORDER BY id DESC').all(cid).map((g) => {
+      const ps = players.get(g.id) || [];
+      return { id: g.id, type_id: g.type_id, type_name: g.type_name, at: g.created_at, la: g.score_a, lb: g.score_b, stake_cents: g.stake_cents, round: g.round_name, by: g.created_by,
+        a: ps.filter((p) => p.side === 'a').map((p) => p.user_id), b: ps.filter((p) => p.side === 'b').map((p) => p.user_id),
+        extra: Object.fromEntries(ps.filter((p) => p.n180 || p.finish).map((p) => [p.user_id, { n180: p.n180, fin: p.finish }])) };
+    }),
+  });
+});
+const gameText = (cid, name, a, b, la, lb) => `${name}: ${a.map((u) => mName(cid, u)).join(' & ')} ${la}:${lb} ${b.map((u) => mName(cid, u)).join(' & ')}`;
+club.post('/games', gamesOnly, jsonOnly, (req, res) => {
+  const cid = req.club.id, b = req.body, bad = (k) => res.status(400).json({ error: M(req, k) });
+  const type = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(b.type_id), cid);
+  if (!type) return bad('e_game_type');
+  const A = Array.isArray(b.a) ? b.a : [], B = Array.isArray(b.b) ? b.b : [], all = [...A, ...B];
+  const member = db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?');
+  if (!A.length || !B.length || all.length > 40 || new Set(all).size !== all.length || !all.every((u) => Number.isInteger(u) && member.get(cid, u))) return bad('e_game_sides');
+  const ok = (n) => Number.isInteger(n) && n >= 0 && n <= 99;
+  if (!ok(b.la) || !ok(b.lb) || b.la === b.lb) return bad('e_game_score');
+  const extra = {};
+  if (type.x01) for (const u of all) {
+    const x = (b.extra && typeof b.extra === 'object' && b.extra[u]) || {}, n180 = x.n180 || 0, fin = x.fin || 0;
+    if (!ok(n180) || !Number.isInteger(fin) || (fin && (fin < 2 || fin > 170 || NO_FINISH.includes(fin)))) return bad('e_game_extra');
+    extra[u] = { n180, fin };
+  }
+  let drink = null;
+  if (b.round_type_id) {
+    drink = db.prepare("SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1 AND kind = 'drink'").get(Number(b.round_type_id), cid);
+    if (!drink) return bad('e_person_type');
+  }
+  const stake = b.stake === true ? req.club.stake_cents : 0, at = iso(), sid = currentSeason(cid).id;
+  const win = b.la > b.lb ? A : B, lose = b.la > b.lb ? B : A;
+  const id = db.transaction(() => {
+    const gid = Number(db.prepare('INSERT INTO games (club_id, type_id, type_name, score_a, score_b, stake_cents, round_name, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(cid, type.id, type.name, b.la, b.lb, stake, drink ? drink.name : null, req.user.id, at).lastInsertRowid);
+    const ip = db.prepare('INSERT INTO game_players (game_id, club_id, user_id, side, n180, finish) VALUES (?, ?, ?, ?, ?, ?)');
+    for (const u of all) ip.run(gid, cid, u, A.includes(u) ? 'a' : 'b', (extra[u] || {}).n180 || 0, (extra[u] || {}).fin || 0);
+    const book = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, created_at, game_id)
+      VALUES (?, ?, ?, ?, NULL, ?, ?, 1, ?, ?)`);
+    if (stake) for (const u of all) book.run(cid, sid, u, req.user.id, M(req, 'game_stake', { type: type.name }), stake, at, gid);
+    // Verlierer zahlen je ein Getränk pro Gewinner, auf den Cent genau aufgeteilt
+    if (drink) {
+      const total = drink.amount_cents * win.length, name = M(req, 'game_round', { drink: (win.length > 1 ? win.length + '× ' : '') + drink.name });
+      lose.forEach((u, i) => book.run(cid, sid, u, req.user.id, name, Math.floor(total / lose.length) + (i < total % lose.length ? 1 : 0), at, gid));
+    }
+    logEvent(cid, 'game_add', mName(cid, req.user.id), { detail: gameText(cid, type.name, A, B, b.la, b.lb) });
+    return gid;
+  })();
+  res.json({ ok: true, id });
+});
+club.delete('/games/:id', gamesOnly, jsonOnly, (req, res) => {
+  const cid = req.club.id, g = db.prepare('SELECT * FROM games WHERE id = ? AND club_id = ?').get(Number(req.params.id), cid);
+  if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (g.created_by !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_game_perm') });
+  if (db.prepare('SELECT 1 FROM penalties WHERE game_id = ? AND season_id != ?').get(g.id, currentSeason(cid).id)) return res.status(400).json({ error: M(req, 'e_game_archived') });
+  const side = (x) => db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY rowid').all(g.id, x).map((p) => p.user_id);
+  db.transaction(() => {
+    logEvent(cid, 'game_delete', mName(cid, req.user.id), { detail: gameText(cid, g.type_name, side('a'), side('b'), g.score_a, g.score_b) });
+    db.prepare('DELETE FROM penalties WHERE game_id = ?').run(g.id);
+    db.prepare('DELETE FROM games WHERE id = ?').run(g.id);
+  })();
+  res.json({ ok: true });
+});
+club.post('/game-types', gamesOnly, adminOnly, jsonOnly, (req, res) => {
+  const name = clean(req.body.name, 30);
+  if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
+  db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(req.club.id, name, req.body.x01 ? 1 : 0);
+  logEvent(req.club.id, 'game_type_add', mName(req.club.id, req.user.id), { type_name: name });
+  res.json({ ok: true });
+});
+club.put('/game-types/:id', gamesOnly, adminOnly, jsonOnly, (req, res) => {
+  const g = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
+  const active = req.body.active === false ? 0 : 1;
+  db.prepare('UPDATE game_types SET active = ? WHERE id = ?').run(active, g.id);
+  if (active !== g.active) logEvent(req.club.id, active ? 'game_type_show' : 'game_type_hide', mName(req.club.id, req.user.id), { type_name: g.name });
+  res.json({ ok: true });
+});
+
 club.get('/log', (req, res) => {
   res.json(db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC LIMIT 500').all(req.club.id));
 });
@@ -1357,7 +1513,7 @@ club.get('/stats', (req, res) => {
     FROM penalties p JOIN users u ON u.id = p.giver_id
     LEFT JOIN memberships m ON m.club_id = p.club_id AND m.user_id = p.giver_id
     LEFT JOIN penalty_types pt ON pt.id = p.type_id
-    WHERE p.club_id = ? AND (? IS NULL OR p.season_id = ?)
+    WHERE p.club_id = ? AND (? IS NULL OR p.season_id = ?) AND p.game_id IS NULL
     GROUP BY p.giver_id, COALESCE(pt.name, p.type_name)`).all(req.club.id, sid, sid);
   const by = new Map();
   for (const r of rows) {
@@ -1445,6 +1601,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM penalties WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM deposits WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM cash_entries WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM games WHERE club_id = ?').run(cid); // Mitspielende hängen daran (CASCADE)
     db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);

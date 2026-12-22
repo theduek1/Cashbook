@@ -168,3 +168,10 @@ Betreiber (`ADMIN_EMAILS`) finden ganz unten auf der Seite den Punkt „Texte pf
 - Ändert ein Update einen Originaltext, den du angepasst hast, erscheint er im Filter „Original inzwischen geändert“.
 - Export und Import als CSV: Vor dem Übernehmen zeigt die App alle Änderungen. Leere Felder bleiben beim Import unverändert. In Excel als „CSV UTF-8“ speichern, sonst gehen Zeichen wie ★ verloren.
 - Der Verlauf zeigt die letzten 200 Änderungen mit Name, Zeit, altem und neuem Text.
+
+## Spiele (Darten)
+Die Vorlage „Darten“ legt eine Gruppe mit Spielen, Getränken, Strafen, Konto pro Person, Kassenbuch und den Spieltypen 501, 301 und Cricket an. In bestehenden Gruppen ist der Reiter „Spiele“ aus; Admins schalten ihn unter „Gruppe“ mit „Spiele erfassen“ ein.
+- Jedes Mitglied trägt Ergebnisse ein: Spieltyp, zwei Seiten (Einzel oder Team) und gewonnene Runden, freiwillig 180er und höchstes Finish. Löschen dürfen die eintragende Person und Admins.
+- Startgeld und „Verlierer zahlt Getränke“ werden als Einträge gebucht. Pro Gewinner zahlt die Verliererseite ein Getränk. Wird das Spiel gelöscht, verschwinden auch die Buchungen; einzeln lassen sie sich nicht ändern. Gehört das Spiel zu einem abgerechneten Zeitraum, kann es nicht gelöscht werden.
+- Tabelle, Bestwerte und direkter Vergleich lassen sich nach Spieltyp und Zeitraum filtern. Punkte pro Sieg und Startgeld stehen unter „Gruppe“, Spieltypen im Katalog.
+- Beim Einschalten in einer bestehenden Gruppe gilt der Katalog als Getränke, wenn jede Person nur selbst einträgt, sonst als Strafen. Die Art lässt sich pro Katalogeintrag ändern.

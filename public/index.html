@@ -99,6 +99,28 @@ dialog:has(.txform){width:min(680px,94vw)}
   .txt td{border:0;padding:4px 12px}
   .txt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}
 }
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
+.seg button{flex:1;border:0;border-radius:0;color:var(--mute);padding:8px 4px}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--accent)}
+.gt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.gt th{font-size:13px;color:var(--mute);font-weight:400;text-align:right;padding:8px 6px}.gt td{padding:9px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.gt .l{text-align:left;white-space:normal;overflow-wrap:anywhere}.gt td:first-child,.gt th:first-child{padding-left:12px;width:1%}.gt td:last-child,.gt th:last-child{padding-right:12px;font-weight:700}
+.gt .me td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;width:100%}
+.match>:last-child{text-align:right}.match .sc{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.match .win{font-weight:700}.match .lose{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+dialog .chips button{background:none;color:var(--ink);border-color:var(--line);border-radius:99px;padding:6px 14px}
+dialog .chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+dialog .chips button:disabled{opacity:.35;cursor:default}
+.legs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.step{display:flex;align-items:center;justify-content:center;gap:4px}.step output{font-size:28px;font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}
+dialog .step button{background:none;color:var(--ink);border-color:var(--line);width:44px;height:44px;padding:0;font-size:20px}
+.pl{display:grid;grid-template-columns:1fr 76px 92px;gap:6px;align-items:center;margin-bottom:6px}
+.res{font-weight:600;margin:12px 0 0;min-height:1.45em}
+.frm{display:inline-block;width:24px;line-height:22px;text-align:center;border:1px solid var(--line);border-radius:5px;font-size:13px;margin-right:4px;color:var(--mute)}.frm.w{border-color:var(--accent);color:var(--accent);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
   .row .acts{width:100%;justify-content:flex-end}
@@ -130,6 +152,20 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    tab_games: 'Spiele', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
+    g_all_types: 'Alle Spieltypen', g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
+    g_player: 'Person', g_n: 'Sp', g_w: 'S', g_legs: 'Runden', g_pts: 'Pkt', g_n_l: 'Spiele',
+    g_w_l: 'Siege', g_pts_l: 'Punkte', g_quote: '{p} % gewonnen', g_legend: 'Sp = Spiele, S = Siege, Runden = gewonnen:verloren. {n} Punkte pro Sieg. Tippe auf eine Person für Details.', g_none: 'Noch keine Spiele in dieser Auswahl.', g_new: 'Spiel eintragen',
+    g_side1: 'Seite 1', g_side2: 'Seite 2', g_side_hint: 'Einzel: je eine Person. Team: mehrere pro Seite antippen.', g_result: 'Gewonnene Runden', g_minus: '{s}: weniger', g_plus: '{s}: mehr',
+    g_wins: '{name} gewinnt {a}:{b}', g_win_team: '{name} gewinnen {a}:{b}', g_pick: 'Wähle auf beiden Seiten mindestens eine Person.', g_tie: 'Es braucht einen Sieger.', g_more: '180er und Finish (freiwillig)', g_180: '180er',
+    g_fin: 'Höchstes Finish', g_fin_bad: 'Ein Finish von {n} ist nicht möglich.', g_money: 'Kasse', g_stake: 'Startgeld: {a} pro Person buchen', g_round: 'Verlierer zahlt Getränke', g_round_no: 'Nein',
+    g_round_info: '{l} zahlt {n}× {d} ({a})', g_round_info_t: '{l} zahlen zusammen {n}× {d} ({a})', g_saved: 'Spiel eingetragen', g_deleted: 'Spiel und zugehörige Buchungen gelöscht', g_del_t: 'Spiel löschen?', g_del_x: 'Startgeld und Getränke dieses Spiels werden ebenfalls vom Konto genommen.',
+    g_del: 'Löschen', g_booked: 'Startgeld {a}', g_booked_r: 'Verlierer zahlt {d}', g_vs: 'Direkter Vergleich', g_by_type: 'Nach Spieltyp', g_form: 'Letzte Spiele',
+    g_won: 'S', g_lost: 'N', g_won_l: 'gewonnen', g_lost_l: 'verloren', g_b180: 'Meiste 180er', g_bfin: 'Höchstes Finish',
+    g_bstreak: 'Längste Siegesserie', g_bwins: 'Meiste Siege', g_streak_n: '{n} in Folge', g_no_val: 'Noch kein Wert', g_set: 'Spiele erfassen (Darten)', g_set_h: 'Zeigt den Reiter „Spiele“ mit Tabelle, Statistik und Bestwerten.',
+    g_set_p: 'Punkte pro Sieg', g_set_s: 'Startgeld pro Person (€)', g_types: 'Spieltypen', g_types_ph: 'z. B. 701', g_x01: 'mit 180ern und Finish', cat_drink: 'Getränke',
+    cat_fine: 'Strafen', cat_kind: 'Art', tpl_dart: 'Darten (Spiele, Getränke, Strafen, Konto pro Person)', g_no_types: 'Im Katalog ist kein Spieltyp aktiv.', set_games: 'Spiele', set_win_points: 'Punkte pro Sieg',
+    set_stake_cents: 'Startgeld', audit_game_add: '{a} hat ein Spiel eingetragen: {what}', audit_game_delete: '{a} hat ein Spiel gelöscht: {what}', audit_game_type_add: '{a} hat den Spieltyp {what} angelegt', audit_game_type_hide: '{a} hat den Spieltyp {what} ausgeblendet', audit_game_type_show: '{a} hat den Spieltyp {what} wieder eingeblendet',
     inst_text: 'Diese Gruppe als App auf diesem Gerät installieren?', inst_btn: 'Als App installieren', inst_ios: 'Als App nutzen: auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.', inst_hide: 'Nicht mehr anzeigen', inst_done: 'App installiert', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Texte pflegen', tx_intro: 'Hier änderst du die Texte der App für alle Gruppen. Ein leeres Feld stellt den Originaltext wieder her.', tx_search: 'Name oder Text suchen', tx_filter: 'Texte filtern', tx_all: 'Alle ({n})', tx_own: 'Geändert ({n})', tx_stale: 'Original inzwischen geändert ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'Verlauf', tx_none: 'Keine passenden Texte.', tx_badge_own: 'geändert', tx_badge_stale: 'Original geändert', tx_badge_unused: 'nicht aktiv', tx_ph: 'Diese Platzhalter müssen stehen bleiben: {list}', tx_orig: 'Original:', tx_reset: 'Original wiederherstellen', tx_stale_note: 'Ein Update hat den Originaltext geändert. Mit „Speichern“ behältst du deinen Text.', tx_unused_note: 'Ein Update hat die Platzhalter geändert. Bis du den Text anpasst, gilt das Original.', tx_saved: 'Text gespeichert', tx_imp_title: 'Import prüfen', tx_imp_count: 'Änderungen: {n}', tx_imp_err: 'Nicht übernommen werden: {n}', tx_imp_unknown: 'Zeilen mit unbekanntem Namen: {n}', tx_imp_more: '… und {n} weitere', tx_imp_none: 'Die Datei enthält keine Änderungen.', tx_imp_ok: 'Übernehmen', tx_imp_done: 'Übernommene Änderungen: {n}', tx_imp_bad: 'Die Datei passt nicht. Nötig sind die Spalte „name“ und mindestens eine Sprachspalte (de, en, it).', tx_log_none: 'Noch keine Änderungen.',
   offline_title: 'Server gerade nicht erreichbar', offline_text: 'Vermutlich wird die App gerade aktualisiert. Du bleibst angemeldet, es geht gleich automatisch weiter.', retry: 'Erneut versuchen',
@@ -199,7 +235,7 @@ de: {
   privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich bis zu 30 Tage angemeldet. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, frühere Protokollzeilen bleiben unverändert.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
   delete_btn: 'Konto löschen', delete_title: 'Konto wirklich löschen?', delete_text: 'Deine E-Mail-Adresse und dein Name werden entfernt, du verlässt alle Gruppen und wirst abgemeldet. Deine Einträge bleiben als „Gelöschtes Konto“ erhalten. Das lässt sich nicht rückgängig machen.', delete_label: 'Zur Bestätigung deine E-Mail-Adresse:', delete_done: 'Dein Konto wurde gelöscht.',
   delgrp_btn: 'Gruppe löschen', delgrp_hint: 'Löscht die Gruppe mit allen Einträgen, Katalog, Archiv, Konten, Einladungen und Protokoll. Die Konten der Mitglieder bleiben bestehen, sie sind nur nicht mehr in dieser Gruppe.', delgrp_title: 'Gruppe „{name}“ endgültig löschen?', delgrp_text: 'Die Gruppe verschwindet für alle Mitglieder, mit allen Daten. Das lässt sich in der App nicht rückgängig machen; auf dem Server entsteht vorher automatisch eine Sicherung. Zur Bestätigung den Gruppennamen eingeben:', delgrp_ok: 'Endgültig löschen', delgrp_done: 'Gruppe „{name}“ gelöscht.',
-  danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
+  danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, Spiele, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
   pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
   rename_global: 'Der Name gilt nur in dieser Gruppe.',
@@ -209,6 +245,20 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    tab_games: 'Games', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
+    g_all_types: 'All game types', g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
+    g_player: 'Person', g_n: 'P', g_w: 'W', g_legs: 'Rounds', g_pts: 'Pts', g_n_l: 'Games',
+    g_w_l: 'Wins', g_pts_l: 'Points', g_quote: '{p}% won', g_legend: 'P = games played, W = wins, Rounds = won:lost. {n} points per win. Tap a person for details.', g_none: 'No games in this selection yet.', g_new: 'Record game',
+    g_side1: 'Side 1', g_side2: 'Side 2', g_side_hint: 'Singles: one person each. Teams: tap several per side.', g_result: 'Rounds won', g_minus: '{s}: less', g_plus: '{s}: more',
+    g_wins: '{name} wins {a}:{b}', g_win_team: '{name} win {a}:{b}', g_pick: 'Choose at least one person on each side.', g_tie: 'There has to be a winner.', g_more: '180s and finish (optional)', g_180: '180s',
+    g_fin: 'Highest finish', g_fin_bad: 'A finish of {n} is not possible.', g_money: 'Cash', g_stake: 'Stake: charge {a} per person', g_round: 'Loser pays drinks', g_round_no: 'No',
+    g_round_info: '{l} pays {n}× {d} ({a})', g_round_info_t: '{l} pay {n}× {d} together ({a})', g_saved: 'Game recorded', g_deleted: 'Game and its bookings deleted', g_del_t: 'Delete game?', g_del_x: 'The stake and drinks of this game are removed as well.',
+    g_del: 'Delete', g_booked: 'Stake {a}', g_booked_r: 'Loser pays {d}', g_vs: 'Head to head', g_by_type: 'By game type', g_form: 'Recent games',
+    g_won: 'W', g_lost: 'L', g_won_l: 'won', g_lost_l: 'lost', g_b180: 'Most 180s', g_bfin: 'Highest finish',
+    g_bstreak: 'Longest winning streak', g_bwins: 'Most wins', g_streak_n: '{n} in a row', g_no_val: 'No value yet', g_set: 'Record games (darts)', g_set_h: 'Shows the “Games” tab with table, statistics and records.',
+    g_set_p: 'Points per win', g_set_s: 'Stake per person (€)', g_types: 'Game types', g_types_ph: 'e.g. 701', g_x01: 'with 180s and finish', cat_drink: 'Drinks',
+    cat_fine: 'Fines', cat_kind: 'Kind', tpl_dart: 'Darts (games, drinks, fines, account per person)', g_no_types: 'No game type is active in the catalog.', set_games: 'Games', set_win_points: 'Points per win',
+    set_stake_cents: 'Stake', audit_game_add: '{a} recorded a game: {what}', audit_game_delete: '{a} deleted a game: {what}', audit_game_type_add: '{a} added the game type {what}', audit_game_type_hide: '{a} hid the game type {what}', audit_game_type_show: '{a} showed the game type {what} again',
     inst_text: 'Install this group as an app on this device?', inst_btn: 'Install app', inst_ios: 'Use it as an app: tap Share, then “Add to Home Screen”.', inst_hide: 'Don’t show again', inst_done: 'App installed', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Edit texts', tx_intro: 'Change the app’s texts for all groups here. An empty field restores the original text.', tx_search: 'Search name or text', tx_filter: 'Filter texts', tx_all: 'All ({n})', tx_own: 'Changed ({n})', tx_stale: 'Original changed since ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'History', tx_none: 'No matching texts.', tx_badge_own: 'changed', tx_badge_stale: 'original changed', tx_badge_unused: 'not active', tx_ph: 'These placeholders must stay in the text: {list}', tx_orig: 'Original:', tx_reset: 'Restore original', tx_stale_note: 'An update changed the original text. Choose “Save” to keep your text.', tx_unused_note: 'An update changed the placeholders. The original is used until you adjust your text.', tx_saved: 'Text saved', tx_imp_title: 'Check import', tx_imp_count: 'Changes: {n}', tx_imp_err: 'Will be skipped: {n}', tx_imp_unknown: 'Rows with an unknown name: {n}', tx_imp_more: '… and {n} more', tx_imp_none: 'The file contains no changes.', tx_imp_ok: 'Apply', tx_imp_done: 'Changes applied: {n}', tx_imp_bad: 'The file does not fit. It needs a “name” column and at least one language column (de, en, it).', tx_log_none: 'No changes yet.',
   offline_title: 'Server not reachable right now', offline_text: 'The app is probably being updated. You stay signed in; it will continue automatically in a moment.', retry: 'Try again',
@@ -278,7 +328,7 @@ en: {
   privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in for up to 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, earlier log lines remain unchanged.\n\nFor information or questions, contact an admin of your group.',
   delete_btn: 'Delete account', delete_title: 'Really delete your account?', delete_text: 'Your email address and name are removed, you leave all groups and are signed out. Your entries remain as “Deleted account”. This cannot be undone.', delete_label: 'Enter your email address to confirm:', delete_done: 'Your account has been deleted.',
   delgrp_btn: 'Delete group', delgrp_hint: 'Deletes the group with all entries, catalog, archive, accounts, invitations and log. Members keep their accounts; they are just no longer in this group.', delgrp_title: 'Permanently delete the group “{name}”?', delgrp_text: 'The group disappears for all members, with all its data. This cannot be undone in the app; a backup is created on the server beforehand. Enter the group name to confirm:', delgrp_ok: 'Delete permanently', delgrp_done: 'Group “{name}” deleted.',
-  danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
+  danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, games, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
   pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   filter_ph: 'Filter by name', filter_none: 'No matches.',
   rename_global: 'The name applies only in this group.',
@@ -288,6 +338,20 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    tab_games: 'Partite', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
+    g_all_types: 'Tutti i tipi', g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
+    g_player: 'Persona', g_n: 'G', g_w: 'V', g_legs: 'Round', g_pts: 'Pt', g_n_l: 'Partite',
+    g_w_l: 'Vittorie', g_pts_l: 'Punti', g_quote: '{p} % vinte', g_legend: 'G = partite giocate, V = vittorie, Round = vinti:persi. {n} punti per vittoria. Tocca una persona per i dettagli.', g_none: 'Ancora nessuna partita in questa selezione.', g_new: 'Inserisci partita',
+    g_side1: 'Lato 1', g_side2: 'Lato 2', g_side_hint: 'Singolo: una persona per lato. Squadre: toccane più di una per lato.', g_result: 'Round vinti', g_minus: '{s}: meno', g_plus: '{s}: più',
+    g_wins: '{name} vince {a}:{b}', g_win_team: '{name} vincono {a}:{b}', g_pick: 'Scegli almeno una persona per lato.', g_tie: 'Serve un vincitore.', g_more: '180 e chiusura (facoltativo)', g_180: '180',
+    g_fin: 'Chiusura più alta', g_fin_bad: 'Una chiusura di {n} non è possibile.', g_money: 'Cassa', g_stake: 'Quota: addebita {a} a persona', g_round: 'Chi perde paga da bere', g_round_no: 'No',
+    g_round_info: '{l} paga {n}× {d} ({a})', g_round_info_t: '{l} pagano insieme {n}× {d} ({a})', g_saved: 'Partita inserita', g_deleted: 'Partita e relativi addebiti eliminati', g_del_t: 'Eliminare la partita?', g_del_x: 'Verranno tolte anche la quota e le bevande di questa partita.',
+    g_del: 'Elimina', g_booked: 'Quota {a}', g_booked_r: 'Chi perde paga {d}', g_vs: 'Scontri diretti', g_by_type: 'Per tipo di partita', g_form: 'Ultime partite',
+    g_won: 'V', g_lost: 'P', g_won_l: 'vinta', g_lost_l: 'persa', g_b180: 'Più 180', g_bfin: 'Chiusura più alta',
+    g_bstreak: 'Serie di vittorie più lunga', g_bwins: 'Più vittorie', g_streak_n: '{n} di fila', g_no_val: 'Ancora nessun valore', g_set: 'Registra partite (freccette)', g_set_h: 'Mostra la scheda «Partite» con classifica, statistiche e record.',
+    g_set_p: 'Punti per vittoria', g_set_s: 'Quota a persona (€)', g_types: 'Tipi di partita', g_types_ph: 'ad es. 701', g_x01: 'con 180 e chiusura', cat_drink: 'Bevande',
+    cat_fine: 'Multe', cat_kind: 'Categoria', tpl_dart: 'Freccette (partite, bevande, multe, conto per persona)', g_no_types: 'Nel catalogo non c’è nessun tipo di partita attivo.', set_games: 'Partite', set_win_points: 'Punti per vittoria',
+    set_stake_cents: 'Quota', audit_game_add: '{a} ha inserito una partita: {what}', audit_game_delete: '{a} ha eliminato una partita: {what}', audit_game_type_add: '{a} ha aggiunto il tipo di partita {what}', audit_game_type_hide: '{a} ha nascosto il tipo di partita {what}', audit_game_type_show: '{a} ha mostrato di nuovo il tipo di partita {what}',
     inst_text: 'Installare questo gruppo come app su questo dispositivo?', inst_btn: 'Installa app', inst_ios: 'Usala come app: tocca Condividi, poi «Aggiungi alla schermata Home».', inst_hide: 'Non mostrare più', inst_done: 'App installata', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Gestisci testi', tx_intro: 'Qui modifichi i testi dell’app per tutti i gruppi. Un campo vuoto ripristina il testo originale.', tx_search: 'Cerca nome o testo', tx_filter: 'Filtra testi', tx_all: 'Tutti ({n})', tx_own: 'Modificati ({n})', tx_stale: 'Originale cambiato nel frattempo ({n})', tx_name: 'Nome', tx_export: 'Esporta (CSV)', tx_import: 'Importa (CSV)', tx_log: 'Cronologia', tx_none: 'Nessun testo corrispondente.', tx_badge_own: 'modificato', tx_badge_stale: 'originale cambiato', tx_badge_unused: 'non attivo', tx_ph: 'Questi segnaposto devono restare nel testo: {list}', tx_orig: 'Originale:', tx_reset: 'Ripristina originale', tx_stale_note: 'Un aggiornamento ha cambiato il testo originale. Con «Salva» mantieni il tuo testo.', tx_unused_note: 'Un aggiornamento ha cambiato i segnaposto. Finché non adegui il testo, vale l’originale.', tx_saved: 'Testo salvato', tx_imp_title: 'Controlla importazione', tx_imp_count: 'Modifiche: {n}', tx_imp_err: 'Non verranno importati: {n}', tx_imp_unknown: 'Righe con nome sconosciuto: {n}', tx_imp_more: '… e altri {n}', tx_imp_none: 'Il file non contiene modifiche.', tx_imp_ok: 'Applica', tx_imp_done: 'Modifiche applicate: {n}', tx_imp_bad: 'Il file non va bene. Servono la colonna «name» e almeno una colonna lingua (de, en, it).', tx_log_none: 'Ancora nessuna modifica.',
   offline_title: 'Server momentaneamente non raggiungibile', offline_text: 'Probabilmente l’app è in aggiornamento. Resti connesso, si riprende automaticamente tra poco.', retry: 'Riprova',
@@ -357,7 +421,7 @@ it: {
   privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso fino a 30 giorni. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», le righe del registro precedenti restano invariate.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
   delete_btn: 'Elimina account', delete_title: 'Eliminare davvero l’account?', delete_text: 'Il tuo indirizzo e-mail e il tuo nome vengono rimossi, lasci tutti i gruppi e vieni disconnesso. Le tue voci restano come «Account eliminato». L’operazione non è reversibile.', delete_label: 'Per confermare inserisci il tuo indirizzo e-mail:', delete_done: 'Il tuo account è stato eliminato.',
   delgrp_btn: 'Elimina gruppo', delgrp_hint: 'Elimina il gruppo con tutte le voci, catalogo, archivio, conti, inviti e registro. I membri mantengono il loro account, semplicemente non fanno più parte di questo gruppo.', delgrp_title: 'Eliminare definitivamente il gruppo «{name}»?', delgrp_text: 'Il gruppo scompare per tutti i membri, con tutti i dati. Non si può annullare nell’app; prima viene creato automaticamente un backup sul server. Per confermare inserisci il nome del gruppo:', delgrp_ok: 'Elimina definitivamente', delgrp_done: 'Gruppo «{name}» eliminato.',
-  danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
+  danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, le partite, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
   pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
   rename_global: 'Il nome vale solo in questo gruppo.',
@@ -443,7 +507,8 @@ const capi = (method, path, body) => api(method, `/api/clubs/${state.clubId}${pa
 // Standard-Begriffe der Vorlagen werden in der gewählten Sprache angezeigt; eigene Begriffe bleiben unverändert
 const TERM_SETS = [
   { de: ['Strafe', 'Strafen', 'Strafenjahr'], en: ['Fine', 'Fines', 'Fine year'], it: ['Multa', 'Multe', 'Anno delle multe'] },
-  { de: ['Getränk', 'Getränke', 'Abrechnungszeitraum'], en: ['Drink', 'Drinks', 'Billing period'], it: ['Bevanda', 'Bevande', 'Periodo di conteggio'] }
+  { de: ['Getränk', 'Getränke', 'Abrechnungszeitraum'], en: ['Drink', 'Drinks', 'Billing period'], it: ['Bevanda', 'Bevande', 'Periodo di conteggio'] },
+  { de: ['Eintrag', 'Einträge', 'Saison'], en: ['Entry', 'Entries', 'Season'], it: ['Voce', 'Voci', 'Stagione'] }
 ];
 const termFor = (val, idx) => { for (const set of TERM_SETS) for (const l in set) if (set[l][idx] === val) return set[LANG][idx]; return val; };
 const T = () => { const c = { term_item: 'Strafe', term_items: 'Strafen', term_period: 'Strafenjahr', ...(state.club || {}) };
@@ -577,7 +642,7 @@ function renderWelcome() {
     ${has ? `<p><button class="ghost" id="wb">${esc(t('back'))}</button></p>` : `<p class="sub">${esc(t('hello', { name: state.me.name }))} ${esc(state.me.can_create_club ? t('welcome_can') : t('welcome_cannot'))}</p>`}
     ${state.me.can_create_club ? `<h2>${esc(t('create_group'))}</h2>
     <form id="cf"><label for="cvn">${esc(t('group_name_label'))}</label><input id="cvn" required maxlength="60" placeholder="${esc(t('group_name_ph'))}">
-      <label for="cvp">${esc(t('template'))}</label><select id="cvp"><option value="strafe">${esc(t('tpl_strafe'))}</option><option value="kaffee">${esc(t('tpl_kaffee'))}</option></select>
+      <label for="cvp">${esc(t('template'))}</label><select id="cvp"><option value="strafe">${esc(t('tpl_strafe'))}</option><option value="kaffee">${esc(t('tpl_kaffee'))}</option><option value="dart">${esc(t('tpl_dart'))}</option></select>
       <p class="sub">${esc(t('terms_hint'))}</p><button class="btn">${esc(t('create_group'))}</button></form>` : ''}
     <h2>${esc(t('join_group'))}</h2>
     <form id="jf"><label for="jc">${esc(t('invite_code_or_link'))}</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">${esc(t('join'))}</button></form>
@@ -597,7 +662,7 @@ function renderWelcome() {
 function render() {
   state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
@@ -617,7 +682,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
-  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash })[state.tab]();
+  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames })[state.tab]();
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -777,11 +842,17 @@ async function quickAdd(receiverId) {
   await act(async () => { const r = await capi('POST', '/penalties', { receiver_id: receiverId, type_id: ty.id, quantity: 1 }); id = r.id; });
   if (id) toastUndo(t('quick_done', { name: ty.name }), () => act(async () => { await capi('DELETE', '/penalties/' + id); toast(t('undone')); }));
 }
+// Katalogauswahl; mit Spielen getrennt nach Getränken und Strafen
+function typeOptions(sel) {
+  const o = (x) => `<option value="${x.id}" ${x === sel ? 'selected' : ''}>${esc(x.name)} – ${eur(x.amount_cents)}</option>`;
+  if (!state.club.games) return state.types.map(o).join('');
+  return ['drink', 'fine'].map(k => `<optgroup label="${esc(t('cat_' + k))}">${state.types.filter(x => (x.kind || 'fine') === k).map(o).join('')}</optgroup>`).join('');
+}
 function giveDialog(receiverId) {
   const u = state.users.find(x => x.id === receiverId), it = T();
   if (!state.types.length) return toast(t('catalog_empty'));
   openDialog(`<h2 style="margin-top:0">${esc(t('give_title', { item: it.term_item, name: u.name }))}</h2>
-    <label for="gt">${esc(t('choice'))}</label><select id="gt">${state.types.map(x => `<option value="${x.id}" ${x === quickType() ? 'selected' : ''}>${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(quickType())}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
     () => { act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
@@ -791,7 +862,7 @@ const penRow = (p, del) => `<div class="row"><div class="grow">
   <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
   <div class="sub">${esc(t('by_line', { name: p.giver_name, when: when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
   <div class="sum">${eur(p.amount_cents)}</div>
-  ${del ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
+  ${del && !p.game_id ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
 
 function editDialog(p) {
   const opts = state.types.some(x => x.id === p.type_id) ? state.types : [{ id: p.type_id, name: p.type_name, amount_cents: p.amount_cents / p.quantity }, ...state.types];
@@ -825,32 +896,33 @@ async function viewAudit() {
   const what = (r) => `${r.quantity > 1 ? r.quantity + '× ' : ''}${esc(r.type_name)} (${eur(r.amount_cents)})${r.location ? ', ' + esc(r.location) : ''}`;
   const text = (r) => {
     const a = `<b>${esc(r.actor_name)}</b>`, detail = r.detail ? ': ' + esc(r.detail) : '';
-    if (r.action === 'add') return r.giver_name === r.receiver_name ? t('audit_self', { a, what: what(r) }) : t('audit_add', { a, r: `<b>${esc(r.receiver_name)}</b>`, what: what(r) });
-    if (r.action === 'delete') return t('audit_del', { a, r: esc(r.receiver_name), what: what(r), g: esc(r.giver_name) });
-    if (r.action === 'close') return t('audit_close', { a, detail });
-    if (r.action === 'reopen') return t('audit_reopen', { a, detail });
+    if (r.action === 'add') return r.giver_name === r.receiver_name ? tHtml('audit_self', { a, what: what(r) }) : tHtml('audit_add', { a, r: `<b>${esc(r.receiver_name)}</b>`, what: what(r) });
+    if (r.action === 'delete') return tHtml('audit_del', { a, r: esc(r.receiver_name), what: what(r), g: esc(r.giver_name) });
+    if (r.action === 'close') return tHtml('audit_close', { a, detail });
+    if (r.action === 'reopen') return tHtml('audit_reopen', { a, detail });
     if (r.action === 'edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       const old = `${o.q > 1 ? o.q + '× ' : ''}${esc(o.n)} (${eur(o.c || 0)})${o.l ? ', ' + esc(o.l) : ''}`;
-      return t('audit_edit', { a, r: `<b>${esc(r.receiver_name)}</b>`, old, what: what(r) }); }
-    if (r.action === 'reset') return t('audit_reset', { a });
+      return tHtml('audit_edit', { a, r: `<b>${esc(r.receiver_name)}</b>`, old, what: what(r) }); }
+    if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' ? t(x ? 'on' : 'off') : esc(x);
-      return t('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
+      const v = (k, x) => k === 'self_only' || k === 'games' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
+      return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      return t('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
-    if (r.action === 'type_default') return r.type_name ? t('audit_type_default', { a, item: esc(r.type_name) }) : t('audit_type_nodefault', { a });
-    if (r.action === 'type_hide' || r.action === 'type_show') return t('audit_' + r.action, { a, item: esc(r.type_name) });
-    if (r.action === 'cash_count') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return t('audit_cash_count', { a, amount: eur(r.amount_cents || 0), expected: eur(o.expected || 0) }); }
-    if (r.action === 'cash_delete') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return t('audit_cash_delete', { a, amount: eur(r.amount_cents || 0), note: esc(o.note || t('cash_k_' + (o.kind || 'expense'))) }); }
-    if (r.action === 'cash_expense' || r.action === 'cash_opening') return t('audit_' + r.action, { a, amount: eur(r.amount_cents || 0), note: esc(r.detail || '') });
-    if (r.action === 'treasurer_on' || r.action === 'treasurer_off') return t('audit_' + r.action, { a, r: rn });
-    if (r.action.startsWith('deposit_')) return t('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
-    if (r.action === 'unclaim') return t('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
-    if (r.action === 'rename') return t('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
-    if (r.action === 'pay' || r.action === 'unpay') return t('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
+      return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
+    if (r.action === 'type_default') return r.type_name ? tHtml('audit_type_default', { a, item: esc(r.type_name) }) : tHtml('audit_type_nodefault', { a });
+    if (r.action === 'type_hide' || r.action === 'type_show') return tHtml('audit_' + r.action, { a, item: esc(r.type_name) });
+    if (r.action === 'cash_count') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return tHtml('audit_cash_count', { a, amount: eur(r.amount_cents || 0), expected: eur(o.expected || 0) }); }
+    if (r.action === 'cash_delete') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return tHtml('audit_cash_delete', { a, amount: eur(r.amount_cents || 0), note: esc(o.note || t('cash_k_' + (o.kind || 'expense'))) }); }
+    if (r.action === 'cash_expense' || r.action === 'cash_opening') return tHtml('audit_' + r.action, { a, amount: eur(r.amount_cents || 0), note: esc(r.detail || '') });
+    if (r.action.startsWith('game_')) return tHtml('audit_' + r.action, { a, what: `<b>${esc(r.type_name || r.detail || '')}</b>` });
+    if (r.action === 'treasurer_on' || r.action === 'treasurer_off') return tHtml('audit_' + r.action, { a, r: rn });
+    if (r.action.startsWith('deposit_')) return tHtml('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
+    if (r.action === 'unclaim') return tHtml('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
+    if (r.action === 'rename') return tHtml('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
+    if (r.action === 'pay' || r.action === 'unpay') return tHtml('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
     if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete', 'email_change', 'self_claim'].includes(r.action))
-      return t('audit_' + r.action, { a, r: rn, item });
+      return tHtml('audit_' + r.action, { a, r: rn, item });
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
@@ -860,21 +932,23 @@ async function viewAudit() {
 function viewCatalog() {
   $('#view').innerHTML = `
     <form class="form-inline" id="nt"><input id="ntn" placeholder="${esc(t('cat_name_ph'))}" required maxlength="60">
-    <input id="nta" placeholder="${esc(t('cat_amount_ph'))}" inputmode="decimal" required><button class="btn">${esc(t('add'))}</button></form>
-    ${state.allTypes.map(ty => `<div class="row ${ty.active ? '' : 'off'}" data-id="${ty.id}">
+    <input id="nta" placeholder="${esc(t('cat_amount_ph'))}" inputmode="decimal" required>${state.club.games ? `<select id="ntk" aria-label="${esc(t('cat_kind'))}"><option value="drink">${esc(t('cat_drink'))}</option><option value="fine">${esc(t('cat_fine'))}</option></select>` : ''}<button class="btn">${esc(t('add'))}</button></form>
+    ${state.allTypes.slice().sort((a, b) => state.club.games ? String(a.kind).localeCompare(String(b.kind)) : 0).map((ty, i, l) => `${state.club.games && (!i || l[i - 1].kind !== ty.kind) ? `<h2>${esc(t('cat_' + ty.kind))}</h2>` : ''}<div class="row ${ty.active ? '' : 'off'}" data-id="${ty.id}">
       <div class="grow"><input class="en" value="${esc(ty.name)}" maxlength="60" aria-label="${esc(t('name_aria'))}"></div>
       <input class="ea" style="width:90px" value="${money(ty.amount_cents)}" inputmode="decimal" aria-label="${esc(t('amount_aria'))}">
+      ${state.club.games ? `<select class="ek" style="width:auto" aria-label="${esc(t('cat_kind'))}">${['drink', 'fine'].map(k => `<option value="${k}" ${k === ty.kind ? 'selected' : ''}>${esc(t('cat_' + k))}</option>`).join('')}</select>` : ''}
       <button class="ghost" data-save>${esc(t('save'))}</button>
       ${state.club.self_only && ty.active ? `<button class="ghost ${state.club.default_type_id === ty.id ? 'on' : ''}" data-def aria-pressed="${state.club.default_type_id === ty.id}">${esc(state.club.default_type_id === ty.id ? t('is_default') : t('set_default'))}</button>` : ''}
       <button class="ghost" data-toggle>${esc(ty.active ? t('hide') : t('show'))}</button></div>`).join('')}
     <p class="sub">${esc(t('cat_note'))}</p>${state.club.self_only ? `<p class="sub">${esc(t('default_note'))}</p>` : ''}`;
   $('#nt').onsubmit = (e) => { e.preventDefault(); const c = toCents($('#nta').value);
     if (c === null) return toast(t('bad_amount'));
-    act(() => capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c })); };
+    act(() => capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c, ...($('#ntk') ? { kind: $('#ntk').value } : {}) })); };
+  if (state.club.games) gameTypesEditor();
   document.querySelectorAll('[data-id]').forEach(row => {
     const id = row.dataset.id, ty = state.allTypes.find(x => x.id == id);
     const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast(t('bad_amount_short'));
-      act(() => capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active })); };
+      act(() => capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active, ...($('.ek', row) ? { kind: $('.ek', row).value } : {}) })); };
     $('[data-save]', row).onclick = () => save(!!ty.active);
     $('[data-toggle]', row).onclick = () => save(!ty.active);
     if ($('[data-def]', row)) $('[data-def]', row).onclick = () => act(() => capi('PUT', '/default-type', { type_id: state.club.default_type_id === ty.id ? null : ty.id }));
@@ -973,6 +1047,9 @@ function viewClub() {
       <p class="sub">${esc(t('account_mode_hint'))}</p>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="scl" style="width:auto" ${c.self_claim ? 'checked' : ''}> ${esc(t('self_claim_label'))}</label>
       <p class="sub">${esc(t('self_claim_hint'))}</p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="gms" style="width:auto" ${c.games ? 'checked' : ''}> ${esc(t('g_set'))}</label>
+      <p class="sub">${esc(t('g_set_h'))}</p>
+      ${c.games ? `<div class="inline" style="margin-bottom:14px"><div style="flex:1"><label for="gmp">${esc(t('g_set_p'))}</label><input id="gmp" type="number" min="1" max="10" value="${c.win_points}"></div><div style="flex:1"><label for="gmk">${esc(t('g_set_s'))}</label><input id="gmk" inputmode="decimal" value="${money(c.stake_cents)}"></div></div>` : ''}
       <button class="btn" id="sos">${esc(t('save'))}</button>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
       <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
@@ -1001,7 +1078,7 @@ function viewClub() {
   if (admin) {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
-    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked }));
+    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked, games: $('#gms').checked, ...($('#gmp') ? { win_points: Number($('#gmp').value), stake_cents: toCents($('#gmk').value) ?? c.stake_cents } : {}) }));
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;
@@ -1072,6 +1149,129 @@ function emailDialog() {
     try { await api('POST', '/api/me/email', { email }); state.me = await api('GET', '/api/me'); toast(t('email_change_sent', { email })); }
     catch (e) { toast(e.message); }
   });
+}
+
+// ---------- Spiele ----------
+const gs = { view: 'table', type: 'all', time: 'year' };
+const gName = (id) => (state.users.find(u => u.id === id) || {}).name || (state.games.names || {})[id] || '?';
+// Mitglieder und frühere Mitglieder, die in Spielen vorkommen
+const gPeople = () => [...new Set([...state.users.map(u => u.id), ...Object.keys(state.games.names || {}).map(Number)])];
+const gSide = (ids) => ids.map(gName).join(' & ');
+const gWon = (g, uid) => (g.a.includes(uid) ? g.la > g.lb : g.lb > g.la);
+const gHas = (g, uid) => g.a.includes(uid) || g.b.includes(uid);
+function gFiltered() {
+  const from = gs.time === 'year' ? new Date(new Date().getFullYear(), 0, 1) : gs.time === '30' ? new Date(Date.now() - 30 * 864e5) : 0;
+  return state.games.list.filter(g => (gs.type === 'all' || g.type_id === Number(gs.type)) && new Date(g.at) >= from);
+}
+function gStat(uid, games) {
+  const my = games.filter(g => gHas(g, uid)), r = { id: uid, n: my.length, w: 0, lf: 0, la: 0, x180: 0, fin: 0, streak: 0 };
+  let run = 0;
+  for (const g of my.slice().reverse()) {
+    const inA = g.a.includes(uid), won = gWon(g, uid);
+    r.w += won; r.lf += inA ? g.la : g.lb; r.la += inA ? g.lb : g.la;
+    run = won ? run + 1 : 0; r.streak = Math.max(r.streak, run);
+    const x = (g.extra || {})[uid]; if (x) { r.x180 += x.n180 || 0; r.fin = Math.max(r.fin, x.fin || 0); }
+  }
+  r.pts = r.w * state.club.win_points; r.q = r.n ? Math.round(r.w / r.n * 100) : 0; return r;
+}
+async function viewGames() {
+  try { state.games = await capi('GET', '/games'); } catch (e) { return toast(e.message); }
+  if (state.tab !== 'games') return;
+  const sel = (id, cur, o, l) => `<select id="${id}" aria-label="${esc(l)}" style="flex:1 1 0;max-width:none">${o.map(([v, x]) => `<option value="${v}" ${String(v) === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  $('#view').innerHTML = `<button class="btn" id="gadd" style="width:100%">${esc(t('g_add'))}</button>
+    <div class="seg">${[['table', 'g_table'], ['list', 'g_list'], ['best', 'g_best']].map(([k, l]) => `<button data-gv="${k}" aria-pressed="${gs.view === k}">${esc(t(l))}</button>`).join('')}</div>
+    <div class="filterrow">${sel('gft', gs.type, [['all', t('g_all_types')], ...state.games.types.map(x => [x.id, x.name])], t('g_type'))}${sel('gfz', gs.time, [['year', t('g_t_year')], ['30', t('g_t_30')], ['all', t('g_t_all')]], t('g_time'))}</div><div id="gbody"></div>`;
+  $('#gadd').onclick = gameDialog;
+  document.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { gs.view = b.dataset.gv; document.querySelectorAll('[data-gv]').forEach(x => x.setAttribute('aria-pressed', x === b)); gBody(); });
+  $('#gft').onchange = (e) => { gs.type = e.target.value; gBody(); };
+  $('#gfz').onchange = (e) => { gs.time = e.target.value; gBody(); };
+  gBody();
+}
+function gBody() {
+  const games = gFiltered(), el = $('#gbody');
+  if (!games.length) { el.innerHTML = `<p class="sub">${esc(t('g_none'))}</p>`; return; }
+  const st = gPeople().map(id => gStat(id, games)).filter(x => x.n).sort((a, b) => b.pts - a.pts || b.q - a.q || (b.lf - b.la) - (a.lf - a.la));
+  if (gs.view === 'table') {
+    el.innerHTML = `<table class="gt"><thead><tr><th></th><th class="l">${esc(t('g_player'))}</th>${['n', 'w'].map(k => `<th><abbr title="${esc(t('g_' + k + '_l'))}" style="text-decoration:none">${esc(t('g_' + k))}</abbr></th>`).join('')}<th>${esc(t('g_legs'))}</th><th>${esc(t('g_pts'))}</th></tr></thead><tbody>
+      ${st.map((x, i) => `<tr class="${x.id === state.me.id ? 'me' : ''}"><td>${i + 1}</td><td class="l"><button class="who-link" data-gp="${x.id}" style="min-height:0"><span class="name">${esc(gName(x.id))}</span><div class="sub">${esc(t('g_quote', { p: x.q }))}</div></button></td><td>${x.n}</td><td>${x.w}</td><td>${x.lf}:${x.la}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>
+      <p class="sub">${esc(t('g_legend', { n: state.club.win_points }))}</p>`;
+  } else if (gs.view === 'list') {
+    el.innerHTML = games.map(g => { const w = g.la > g.lb, note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && t('g_booked_r', { d: g.round })].filter(Boolean).join(' · ');
+      return `<div class="row"><div class="match"><span class="${w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>
+        <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('');
+    document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => act(async () => { await capi('DELETE', '/games/' + b.dataset.gd); toast(t('g_deleted')); })));
+  } else {
+    const top = (title, k, f) => { const l = st.filter(x => x[k]).sort((a, b) => b[k] - a[k]).slice(0, 3);
+      return `<h2>${esc(t(title))}</h2>${l.length ? l.map((x, i) => `<div class="row"><div class="grow name">${i + 1}. ${esc(gName(x.id))}</div><b>${esc(f(x[k]))}</b></div>`).join('') : `<p class="sub">${esc(t('g_no_val'))}</p>`}`; };
+    el.innerHTML = top('g_b180', 'x180', n => n + '×') + top('g_bfin', 'fin', String) + top('g_bstreak', 'streak', n => t('g_streak_n', { n })) + top('g_bwins', 'w', String);
+  }
+  document.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => gPlayer(Number(b.dataset.gp)));
+}
+function gPlayer(uid) {
+  const games = gFiltered().filter(g => gHas(g, uid)), s = gStat(uid, games);
+  const kv = (l, v) => `<div class="kv"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
+  const rec = (l) => `${l.filter(g => gWon(g, uid)).length}:${l.filter(g => !gWon(g, uid)).length}`;
+  const opp = gPeople().filter(id => id !== uid).map(id => [gName(id), games.filter(g => (g.a.includes(uid) && g.b.includes(id)) || (g.b.includes(uid) && g.a.includes(id)))]).filter(x => x[1].length);
+  const ty = [...new Set(games.map(g => g.type_name))].map(n => [n, games.filter(g => g.type_name === n)]);
+  openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${kv(t('g_pts_l'), s.pts)}${kv(t('g_legs'), `${s.lf}:${s.la}`)}${kv(t('g_180'), s.x180)}${kv(t('g_fin'), s.fin || '–')}
+    <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return `<span class="frm ${w ? 'w' : ''}" title="${esc(t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
+    <h2>${esc(t('g_vs'))}</h2>${opp.map(([n, l]) => kv(n, rec(l))).join('')}<h2>${esc(t('g_by_type'))}</h2>${ty.map(([n, l]) => kv(n, rec(l))).join('')}`, t('close'), () => {});
+  $('#dc').remove();
+}
+// Mit drei Darts und Doppel-Aus nicht erreichbar
+const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
+function gameDialog() {
+  const G = state.games, d = { a: [state.me.id], b: [], la: 0, lb: 0, extra: {} };
+  const active = G.types.filter(x => x.active), drinks = state.types.filter(x => x.kind === 'drink');
+  if (!active.length) return toast(t('g_no_types'));
+  const last = G.list[0] && active.some(x => x.id === G.list[0].type_id) ? G.list[0].type_id : (active[0] || {}).id;
+  openDialog(`<h2 style="margin-top:0">${esc(t('g_new'))}</h2>
+    <label for="gty">${esc(t('g_type'))}</label><select id="gty">${active.map(x => `<option value="${x.id}" ${x.id === last ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    ${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${state.users.slice().sort((x, y) => x.name.localeCompare(y.name)).map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div>`).join('')}
+    <p class="sub" style="margin:8px 0 0">${esc(t('g_side_hint'))}</p>
+    <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><output id="go_${k}">0</output><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div>
+    <p class="res" id="gres" aria-live="polite"></p>
+    <details id="gmore"><summary>${esc(t('g_more'))}</summary><div id="gpl"></div></details>
+    <h2 style="margin-top:12px">${esc(t('g_money'))}</h2>
+    ${state.club.stake_cents ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="gst" style="width:auto"> ${esc(t('g_stake', { a: eur(state.club.stake_cents) }))}</label>` : ''}
+    <label for="grd">${esc(t('g_round'))}</label><select id="grd"><option value="">${esc(t('g_round_no'))}</option>${drinks.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select><p class="sub" id="grdi"></p>
+    <p class="err" id="gerr" role="alert"></p>`, t('enter'), () => {});
+  const x01 = () => (G.types.find(x => x.id === Number($('#gty').value)) || {}).x01;
+  const upd = () => {
+    document.querySelectorAll('[data-s]').forEach(b => { const u = Number(b.dataset.u), k = b.dataset.s; b.setAttribute('aria-pressed', d[k].includes(u)); b.disabled = d[k === 'a' ? 'b' : 'a'].includes(u); });
+    $('#go_a').textContent = d.la; $('#go_b').textContent = d.lb;
+    const full = d.a.length && d.b.length, done = full && d.la !== d.lb, w = d.la > d.lb ? d.a : d.b, l = d.la > d.lb ? d.b : d.a;
+    $('#gres').textContent = done ? t(w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : '';
+    const dr = drinks.find(x => x.id === Number($('#grd').value));
+    $('#grdi').textContent = dr && done ? t(l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(l), n: w.length, d: dr.name, a: eur(dr.amount_cents * w.length) }) : '';
+    $('#gmore').hidden = !x01();
+    $('#gpl').innerHTML = `<div class="pl sub"><span></span><span>${esc(t('g_180'))}</span><span>${esc(t('g_fin'))}</span></div>` + [...d.a, ...d.b].map(u => `<div class="pl"><span>${esc(gName(u))}</span><input type="number" inputmode="numeric" min="0" max="99" data-x="n180" data-u2="${u}" value="${(d.extra[u] || {}).n180 || ''}" aria-label="${esc(t('g_180') + ' ' + gName(u))}"><input type="number" inputmode="numeric" min="2" max="170" data-x="fin" data-u2="${u}" value="${(d.extra[u] || {}).fin || ''}" aria-label="${esc(t('g_fin') + ' ' + gName(u))}"></div>`).join('');
+    document.querySelectorAll('[data-x]').forEach(i => i.oninput = () => { (d.extra[i.dataset.u2] = d.extra[i.dataset.u2] || {})[i.dataset.x] = Number(i.value) || 0; $('#gerr').textContent = ''; });
+    $('#gerr').textContent = '';
+  };
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const u = Number(b.dataset.u), k = b.dataset.s; d[k] = d[k].includes(u) ? d[k].filter(x => x !== u) : [...d[k], u]; upd(); });
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
+  $('#gty').onchange = upd; $('#grd').onchange = upd; upd();
+  // Bei fehlenden Angaben bleibt der Dialog offen
+  $('#dlgForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const err = (m) => { $('#gerr').textContent = m; $('#gerr').scrollIntoView({ block: 'nearest' }); };
+    if (!d.a.length || !d.b.length) return err(t('g_pick'));
+    if (d.la === d.lb) return err(t('g_tie'));
+    const extra = {}; if (x01()) for (const u of [...d.a, ...d.b]) { const x = d.extra[u]; if (!x) continue; if (x.fin && (x.fin < 2 || x.fin > 170 || NO_FINISH.includes(x.fin))) return err(t('g_fin_bad', { n: x.fin })); extra[u] = x; }
+    try { await capi('POST', '/games', { type_id: Number($('#gty').value), a: d.a, b: d.b, la: d.la, lb: d.lb, extra, stake: !!($('#gst') && $('#gst').checked), round_type_id: Number($('#grd').value) || null }); } catch (er) { return err(er.message); }
+    $('#dlg').close(); act(async () => toast(t('g_saved')));
+  };
+}
+// Im Katalog: Spieltypen
+async function gameTypesEditor() {
+  let g; try { g = await capi('GET', '/games'); } catch (e) { return toast(e.message); }
+  if (state.tab !== 'catalog') return;
+  $('#view').insertAdjacentHTML('beforeend', `<h2>${esc(t('g_types'))}</h2><form class="inline" id="gnt" style="align-items:center;margin-bottom:12px"><input id="gntn" required maxlength="30" placeholder="${esc(t('g_types_ph'))}" aria-label="${esc(t('g_type'))}">
+    <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="gntx" style="width:auto" checked> ${esc(t('g_x01'))}</label><button class="btn">${esc(t('add'))}</button></form>
+    ${g.types.map(x => `<div class="row ${x.active ? '' : 'off'}"><div class="grow"><div class="name">${esc(x.name)}</div>${x.x01 ? `<div class="sub">${esc(t('g_x01'))}</div>` : ''}</div><button class="ghost" data-gtt="${x.id}">${esc(x.active ? t('hide') : t('show'))}</button></div>`).join('')}`);
+  $('#gnt').onsubmit = (e) => { e.preventDefault(); act(() => capi('POST', '/game-types', { name: $('#gntn').value, x01: $('#gntx').checked })); };
+  document.querySelectorAll('[data-gtt]').forEach(b => b.onclick = () => act(() => capi('PUT', '/game-types/' + b.dataset.gtt, { active: !g.types.find(x => x.id === Number(b.dataset.gtt)).active })));
 }
 
 // ---------- Texte pflegen (nur Betreiber) ----------
