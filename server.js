@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -63,6 +63,7 @@ const MSG = {
     email_page_title: 'E-Mail-Adresse bestätigen', email_page_btn: 'Neue E-Mail-Adresse bestätigen', email_page_done: 'Deine E-Mail-Adresse wurde geändert auf {email}.', email_page_bad: 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', email_page_open: 'Zur App',
     e_amount: 'Bitte einen Betrag zwischen 0,01 € und 10.000 € eingeben.', e_deposit_done: 'Diese Einzahlung wurde bereits bearbeitet.', e_account_off: 'In dieser Gruppe gibt es keine Konten.',
     og_desc: 'Gemeinsame Kasse für Strafen, Kaffee und Getränke.', og_join: 'Einladung zur Gruppe „{group}“. Zum Beitreten öffnen.', og_claim: 'Persönlicher Link für {name} in „{group}“. Zum Anmelden öffnen.',
+    e_cash_off: 'In dieser Gruppe ist das Kassenbuch nicht eingeschaltet.', e_cash_perm: 'Nur Admins und Kassiere dürfen das Kassenbuch bearbeiten.', e_cash_note: 'Bitte angeben, wofür die Ausgabe war.', e_date: 'Bitte ein gültiges Datum angeben.',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -90,6 +91,7 @@ const MSG = {
     email_page_title: 'Confirm email address', email_page_btn: 'Confirm new email address', email_page_done: 'Your email address was changed to {email}.', email_page_bad: 'This confirmation link is invalid or has expired.', email_page_open: 'Open the app',
     e_amount: 'Please enter an amount between €0.01 and €10,000.', e_deposit_done: 'This deposit has already been handled.', e_account_off: 'This group has no accounts.',
     og_desc: 'A shared kitty for fines, coffee and drinks.', og_join: 'Invitation to the group “{group}”. Open to join.', og_claim: 'Personal link for {name} in “{group}”. Open to sign in.',
+    e_cash_off: 'The cash book is not enabled in this group.', e_cash_perm: 'Only admins and treasurers may edit the cash book.', e_cash_note: 'Please state what the expense was for.', e_date: 'Please enter a valid date.',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -117,6 +119,7 @@ const MSG = {
     email_page_title: 'Conferma indirizzo e-mail', email_page_btn: 'Conferma il nuovo indirizzo e-mail', email_page_done: 'Il tuo indirizzo e-mail è stato cambiato in {email}.', email_page_bad: 'Questo link di conferma non è valido o è scaduto.', email_page_open: 'Apri l’app',
     e_amount: 'Inserisci un importo tra 0,01 € e 10.000 €.', e_deposit_done: 'Questo versamento è già stato gestito.', e_account_off: 'Questo gruppo non ha conti.',
     og_desc: 'Cassa comune per multe, caffè e bevande.', og_join: 'Invito al gruppo «{group}». Apri per unirti.', og_claim: 'Link personale per {name} in «{group}». Apri per accedere.',
+    e_cash_off: 'In questo gruppo il libro cassa non è attivo.', e_cash_perm: 'Solo amministratori e cassieri possono modificare il libro cassa.', e_cash_note: 'Indica per cosa è stata la spesa.', e_date: 'Inserisci una data valida.',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -291,6 +294,21 @@ db.exec(`CREATE TABLE IF NOT EXISTS deposits (
 db.exec('CREATE INDEX IF NOT EXISTS deposits_club_user ON deposits (club_id, user_id)');
 // Falls die Tabelle aus der Zwischenfassung stammt, fehlt decided_by (dort: decided_by_name); stornierte Einzahlungen zählen nicht
 addCol('deposits', 'decided_by', 'INTEGER');
+// Kassenbuch (pro Gruppe zuschaltbar): Kassenstand = Anfangsbestand + Einnahmen seit Start - Ausgaben.
+// Einnahmen kommen automatisch (bestätigte Einzahlungen bzw. als bezahlt markierte Zeiträume), Ausgaben,
+// Anfangsbestand und Kassensturz erfassen Admins oder Kassiere (Rolle pro Gruppe).
+addCol('clubs', 'cashbook', 'INTEGER NOT NULL DEFAULT 0');
+addCol('clubs', 'cashbook_since', 'TEXT');
+addCol('memberships', 'is_treasurer', 'INTEGER NOT NULL DEFAULT 0');
+db.exec(`CREATE TABLE IF NOT EXISTS cash_entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                 -- expense | opening | count
+  amount_cents INTEGER NOT NULL,      -- Ausgabe/Anfangsbestand: Betrag; Kassensturz: gezähltes Bargeld
+  expected_cents INTEGER,             -- Kassensturz: Soll-Bestand zum Zeitpunkt der Zählung
+  note TEXT, entry_date TEXT NOT NULL,
+  created_by INTEGER, created_at TEXT NOT NULL)`);
+db.exec('CREATE INDEX IF NOT EXISTS cash_entries_club ON cash_entries (club_id)');
 db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
@@ -817,7 +835,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.default_type_id, m.is_admin, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -902,6 +920,8 @@ club.get('/', (req, res) => res.json({
   quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
   self_claim: !!req.club.self_claim,
   account_mode: !!req.club.account_mode,
+  cashbook: !!req.club.cashbook,
+  is_treasurer: !!req.club.is_treasurer,
   ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
   claimable: claimable(req),
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
@@ -937,9 +957,14 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   if ('self_only' in b) up.self_only = b.self_only ? 1 : 0;
   if ('self_claim' in b) up.self_claim = b.self_claim ? 1 : 0;
   if ('account_mode' in b) up.account_mode = b.account_mode ? 1 : 0;
+  if ('cashbook' in b) {
+    up.cashbook = b.cashbook ? 1 : 0;
+    // Start des Kassenbuchs beim ersten Einschalten: Einnahmen zählen ab hier
+    if (up.cashbook && !db.prepare('SELECT cashbook_since FROM clubs WHERE id = ?').get(req.club.id).cashbook_since) up.cashbook_since = iso();
+  }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   const changed = {};
   for (const k of keys) if (before[k] !== up[k]) changed[k] = [before[k], up[k]];
@@ -957,7 +982,7 @@ club.post('/invite', adminOnly, jsonOnly, (req, res) => {
 // Mitglieder
 club.get('/users', (req, res) => {
   const rows = db.prepare(`
-    SELECT u.id, COALESCE(m.display_name, u.name) AS name, u.email, u.pending, u.claim_code, m.is_admin,
+    SELECT u.id, COALESCE(m.display_name, u.name) AS name, u.email, u.pending, u.claim_code, m.is_admin, m.is_treasurer,
            COALESCE(SUM(p.amount_cents), 0) AS total_cents, COALESCE(SUM(p.quantity), 0) AS count
     FROM memberships m JOIN users u ON u.id = m.user_id
     LEFT JOIN penalties p ON p.receiver_id = u.id AND p.club_id = m.club_id AND p.season_id = ?
@@ -965,7 +990,7 @@ club.get('/users', (req, res) => {
     .all(currentSeason(req.club.id).id, req.club.id);
   const acc = req.club.account_mode ? accounts(req.club.id) : null;
   res.json(rows.map((r) => ({
-    id: r.id, name: r.name, is_admin: !!r.is_admin, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
+    id: r.id, name: r.name, is_admin: !!r.is_admin, is_treasurer: !!r.is_treasurer, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
     ...(acc ? acc.get(r.id) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 } : {}),
     ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}),
       ...(!r.pending && unclaimable(req.club.id, r.id) ? { claimed_from: db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, r.id).claimed_from } : {}) } : {}),
@@ -1037,6 +1062,68 @@ club.delete('/deposits/:id', accountOnly, jsonOnly, (req, res) => {
   if (!req.club.is_admin && !(d.status === 'pending' && d.created_by === req.user.id)) return res.status(403).json({ error: M(req, 'e_admin_only') });
   db.prepare('DELETE FROM deposits WHERE id = ?').run(d.id);
   logEvent(req.club.id, 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: d.amount_cents, detail: d.status });
+  res.json({ ok: true });
+});
+
+// ---- Kassenbuch ----
+const cashOnly = (req, res, next) => req.club.cashbook ? next() : res.status(400).json({ error: M(req, 'e_cash_off') });
+const cashEdit = (req, res, next) => req.club.is_admin || req.club.is_treasurer ? next() : res.status(403).json({ error: M(req, 'e_cash_perm') });
+function cashState(cid) {
+  const c = db.prepare('SELECT account_mode, cashbook_since FROM clubs WHERE id = ?').get(cid);
+  const since = c.cashbook_since || '1970-01-01';
+  // Einnahmen: bestätigte Einzahlungen (Konto-Modus) bzw. als bezahlt markierte Zeiträume (Zeitraum-Modus), jeweils ab Start
+  const income = c.account_mode
+    ? db.prepare(`SELECT d.id, 'deposit' kind, d.amount_cents, COALESCE(d.decided_at, d.created_at) at, COALESCE(m.display_name, u.name) who, d.note
+        FROM deposits d JOIN users u ON u.id = d.user_id LEFT JOIN memberships m ON m.club_id = d.club_id AND m.user_id = d.user_id
+        WHERE d.club_id = ? AND d.status = 'confirmed' AND COALESCE(d.decided_at, d.created_at) >= ?`).all(cid, since)
+    : db.prepare(`SELECT sp.season_id * 1000000 + sp.user_id id, 'payment' kind, (SELECT COALESCE(SUM(p.amount_cents), 0) FROM penalties p WHERE p.season_id = sp.season_id AND p.receiver_id = sp.user_id) amount_cents,
+        sp.paid_at at, COALESCE(m.display_name, u.name) who, s.name note
+        FROM season_payments sp JOIN seasons s ON s.id = sp.season_id JOIN users u ON u.id = sp.user_id
+        LEFT JOIN memberships m ON m.club_id = s.club_id AND m.user_id = sp.user_id WHERE s.club_id = ? AND sp.paid_at >= ?`).all(cid, since);
+  const manual = db.prepare(`SELECT e.*, COALESCE(m.display_name, u.name) who FROM cash_entries e LEFT JOIN users u ON u.id = e.created_by
+    LEFT JOIN memberships m ON m.club_id = e.club_id AND m.user_id = e.created_by WHERE e.club_id = ?`).all(cid);
+  const sum = (a) => a.reduce((x, y) => x + y.amount_cents, 0);
+  const opening = sum(manual.filter((e) => e.kind === 'opening')), expenses = sum(manual.filter((e) => e.kind === 'expense')), inc = sum(income);
+  const consumed = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) c FROM penalties WHERE club_id = ? AND created_at >= ?').get(cid, since).c;
+  const counts = manual.filter((e) => e.kind === 'count').sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const entries = [
+    ...income.map((i) => ({ id: null, kind: i.kind, amount_cents: i.amount_cents, date: i.at, who: i.who, note: i.note })),
+    ...manual.map((e) => ({ id: e.id, kind: e.kind, amount_cents: e.amount_cents, expected_cents: e.expected_cents, date: e.entry_date, at: e.created_at, who: e.who, note: e.note })),
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || '').localeCompare(String(a.at || '')));
+  return { since: c.cashbook_since, balance_cents: opening + inc - expenses, opening_cents: opening, income_cents: inc, expense_cents: expenses,
+    consumed_cents: consumed, last_count: counts[0] ? { counted_cents: counts[0].amount_cents, expected_cents: counts[0].expected_cents, date: counts[0].entry_date, who: counts[0].who } : null,
+    entries: entries.slice(0, 300) };
+}
+club.get('/cash', cashOnly, (req, res) => res.json(cashState(req.club.id)));
+// Ausgabe, Anfangsbestand oder Kassensturz erfassen
+club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
+  const kind = ['expense', 'opening', 'count'].includes(req.body.kind) ? req.body.kind : null;
+  if (!kind) return res.status(400).json({ error: M(req, 'e_bad') });
+  const c = Math.round(Number(req.body.amount_cents));
+  if (!(Number.isInteger(c) && c >= (kind === 'expense' ? 1 : 0) && c <= 10000000)) return res.status(400).json({ error: M(req, 'e_amount') });
+  const note = clean(req.body.note, 80) || null;
+  if (kind === 'expense' && !note) return res.status(400).json({ error: M(req, 'e_cash_note') });
+  const date = String(req.body.date || '').slice(0, 10) || iso().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return res.status(400).json({ error: M(req, 'e_date') });
+  const expected = kind === 'count' ? cashState(req.club.id).balance_cents : null;
+  const info = db.prepare('INSERT INTO cash_entries (club_id, kind, amount_cents, expected_cents, note, entry_date, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(req.club.id, kind, c, expected, note, date, req.user.id, iso());
+  logEvent(req.club.id, 'cash_' + kind, mName(req.club.id, req.user.id), { amount_cents: c, detail: kind === 'count' ? JSON.stringify({ expected }) : note });
+  res.json({ ok: true, id: info.lastInsertRowid, ...(kind === 'count' ? { expected_cents: expected, diff_cents: c - expected } : {}) });
+});
+club.delete('/cash/:id', cashOnly, cashEdit, jsonOnly, (req, res) => {
+  const e = db.prepare('SELECT * FROM cash_entries WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!e) return res.status(404).json({ error: M(req, 'e_nf') });
+  db.prepare('DELETE FROM cash_entries WHERE id = ?').run(e.id);
+  logEvent(req.club.id, 'cash_delete', mName(req.club.id, req.user.id), { amount_cents: e.amount_cents, detail: JSON.stringify({ kind: e.kind, note: e.note }) });
+  res.json({ ok: true });
+});
+// Rolle Kassier vergeben oder entziehen (nur Admins)
+club.put('/users/:id/treasurer', adminOnly, jsonOnly, (req, res) => {
+  const id = Number(req.params.id), make = req.body.is_treasurer ? 1 : 0;
+  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  db.prepare('UPDATE memberships SET is_treasurer = ? WHERE club_id = ? AND user_id = ?').run(make, req.club.id, id);
+  logEvent(req.club.id, make ? 'treasurer_on' : 'treasurer_off', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id) });
   res.json({ ok: true });
 });
 
@@ -1320,6 +1407,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM season_payments WHERE season_id IN (SELECT id FROM seasons WHERE club_id = ?)').run(cid);
     db.prepare('DELETE FROM penalties WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM deposits WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM cash_entries WHERE club_id = ?').run(cid);
     db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);

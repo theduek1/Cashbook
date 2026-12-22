@@ -150,3 +150,11 @@ Statt nach Zeiträumen kann eine Gruppe pro Person als Konto abrechnen (Reiter �
 - Mitglieder melden eine Einzahlung selbst („Einzahlung melden“); sie zählt erst nach Bestätigung durch einen Admin. Admins sehen offene Meldungen oben in der Rangliste und bestätigen oder lehnen sie ab. Admins können Einzahlungen für jede Person auch direkt erfassen (zählt sofort) und als Korrektur löschen.
 - Abrechnungszeitraum, Archiv und Bezahlt-Markierungen entfallen in diesem Modus. Beim Umstellen einer bestehenden Gruppe zählen der laufende Zeitraum und alle früheren, nicht als bezahlt markierten Zeiträume als offen.
 - Meldungen, Bestätigungen, Ablehnungen, direkte Einzahlungen und Löschungen stehen im Protokoll.
+
+## Kassenbuch und Rolle Kassier
+Pro Gruppe zuschaltbar (Reiter „Gruppe“: „Kassenbuch“). Der neue Reiter „Kasse“ ist für alle Mitglieder sichtbar und zeigt den Kassenstand = Anfangsbestand + Einnahmen − Ausgaben.
+
+- Einnahmen kommen automatisch ab dem Einschalten: in Gruppen mit Konto pro Person die bestätigten Einzahlungen, sonst die als bezahlt markierten Zeiträume.
+- Ausgaben (Betrag, wofür, Datum), Anfangsbestand und Kassensturz (gezähltes Bargeld, die App zeigt die Differenz zum Soll) erfassen Admins und Kassiere. Buchungen lassen sich löschen; alles steht im Protokoll.
+- Bei Getränkegruppen zeigt die Kasse zusätzlich, zu wie viel Prozent die eingetragenen Getränke die Ausgaben decken.
+- Die Rolle „Kassier“ vergeben Admins im Reiter „Gruppe“ (nur bei eingeschaltetem Kassenbuch). Kassiere dürfen das Kassenbuch bearbeiten, aber die Gruppe nicht verwalten.

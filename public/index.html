@@ -130,6 +130,14 @@ de: {
   account_mode_label: 'Abrechnung als Konto pro Person (Guthaben und Schulden) statt nach Zeiträumen', account_mode_hint: 'Jede Person hat einen Kontostand: bestätigte Einzahlungen minus offene Einträge. Einzahlungen melden die Personen selbst, Admins bestätigen sie oder erfassen sie direkt. Beim Umstellen zählen der laufende und alle nicht als bezahlt markierten früheren Zeiträume als offen.',
   set_account_mode: 'Konto pro Person',
   audit_deposit_add: '{a} hat für {r} eine Einzahlung von {amount} erfasst', audit_deposit_report: '{a} hat eine Einzahlung von {amount} gemeldet', audit_deposit_confirm: '{a} hat die Einzahlung von {r} über {amount} bestätigt', audit_deposit_reject: '{a} hat die Einzahlung von {r} über {amount} abgelehnt', audit_deposit_delete: '{a} hat eine Einzahlung von {r} über {amount} gelöscht',
+  tab_cash: 'Kasse', cash_balance: 'Kassenstand', cash_income: 'Einnahmen', cash_expenses: 'Ausgaben', cash_since: 'seit {date}', cash_opening_line: 'davon Anfangsbestand {amount}',
+  cash_coverage: 'Eingetragen: {consumed} · Kosten gedeckt zu {pct} %', cash_consumed: 'Eingetragen: {consumed}', cash_last_count: 'Letzter Kassensturz {date}: gezählt {counted}, Soll {expected}', cash_diff_ok: 'stimmt', cash_diff_minus: '{amount} fehlen', cash_diff_plus: '{amount} zu viel',
+  cash_add_expense: 'Ausgabe erfassen', cash_add_count: 'Kassensturz', cash_add_opening: 'Anfangsbestand', cash_entries: 'Buchungen', cash_empty: 'Noch keine Buchungen.',
+  cash_k_expense: 'Ausgabe', cash_k_opening: 'Anfangsbestand', cash_k_count: 'Kassensturz', cash_k_deposit: 'Einzahlung', cash_k_payment: 'Bezahlt',
+  cash_what: 'Wofür', cash_what_ph: 'z. B. Kaffeebohnen 1 kg', cash_date: 'Datum', cash_counted: 'Gezähltes Bargeld in €', cash_expected: 'Soll laut Kassenbuch: {amount}', cash_opening_hint: 'Wie viel Geld war beim Start des Kassenbuchs schon in der Kasse?',
+  cash_saved: 'Gespeichert.', cash_count_saved: 'Kassensturz gespeichert: {diff}', cash_del_q: 'Löschen?', cashbook_label: 'Kassenbuch: Kassenstand mit Einnahmen und Ausgaben führen', cashbook_hint: 'Neuer Reiter „Kasse“ für alle Mitglieder. Einnahmen kommen automatisch (bestätigte Einzahlungen bzw. bezahlte Zeiträume ab dem Einschalten), Ausgaben, Anfangsbestand und Kassensturz erfassen Admins und Kassiere.',
+  treasurer: 'Kassier', make_treasurer: 'Zum Kassier machen', revoke_treasurer: 'Kassier entziehen', set_cashbook: 'Kassenbuch',
+  audit_cash_expense: '{a} hat eine Ausgabe von {amount} erfasst ({note})', audit_cash_opening: '{a} hat den Anfangsbestand von {amount} erfasst', audit_cash_count: '{a} hat einen Kassensturz gemacht: gezählt {amount}, Soll {expected}', audit_cash_delete: '{a} hat eine Kassenbuchung über {amount} gelöscht ({note})', audit_treasurer_on: '{a} hat {r} zum Kassier gemacht', audit_treasurer_off: '{a} hat {r} die Rolle Kassier entzogen',
   switch_group: 'Gruppe wechseln …', tab_board: 'Rangliste', tab_audit: 'Protokoll', tab_archive: 'Archiv', tab_catalog: 'Katalog', tab_group: 'Gruppe', group_aria: 'Gruppe',
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
@@ -199,6 +207,14 @@ en: {
   account_mode_label: 'Settle as an account per person (credit and debt) instead of by periods', account_mode_hint: 'Each person has a balance: confirmed deposits minus open entries. People report deposits themselves; admins confirm them or record them directly. When switching, the current period and all earlier periods not marked as paid count as open.',
   set_account_mode: 'account per person',
   audit_deposit_add: '{a} recorded a deposit of {amount} for {r}', audit_deposit_report: '{a} reported a deposit of {amount}', audit_deposit_confirm: '{a} confirmed the deposit of {r} of {amount}', audit_deposit_reject: '{a} rejected the deposit of {r} of {amount}', audit_deposit_delete: '{a} deleted a deposit of {r} of {amount}',
+  tab_cash: 'Cash', cash_balance: 'Cash balance', cash_income: 'Income', cash_expenses: 'Expenses', cash_since: 'since {date}', cash_opening_line: 'incl. opening balance {amount}',
+  cash_coverage: 'Entered: {consumed} · costs covered {pct} %', cash_consumed: 'Entered: {consumed}', cash_last_count: 'Last cash count {date}: counted {counted}, expected {expected}', cash_diff_ok: 'matches', cash_diff_minus: '{amount} missing', cash_diff_plus: '{amount} surplus',
+  cash_add_expense: 'Record expense', cash_add_count: 'Cash count', cash_add_opening: 'Opening balance', cash_entries: 'Bookings', cash_empty: 'No bookings yet.',
+  cash_k_expense: 'Expense', cash_k_opening: 'Opening balance', cash_k_count: 'Cash count', cash_k_deposit: 'Deposit', cash_k_payment: 'Paid',
+  cash_what: 'What for', cash_what_ph: 'e.g. coffee beans 1 kg', cash_date: 'Date', cash_counted: 'Cash counted in €', cash_expected: 'Expected per cash book: {amount}', cash_opening_hint: 'How much money was already in the till when the cash book started?',
+  cash_saved: 'Saved.', cash_count_saved: 'Cash count saved: {diff}', cash_del_q: 'Delete?', cashbook_label: 'Cash book: keep a cash balance with income and expenses', cashbook_hint: 'New tab “Cash” for all members. Income comes in automatically (confirmed deposits or paid periods from the moment it is enabled); admins and treasurers record expenses, opening balance and cash counts.',
+  treasurer: 'Treasurer', make_treasurer: 'Make treasurer', revoke_treasurer: 'Revoke treasurer', set_cashbook: 'cash book',
+  audit_cash_expense: '{a} recorded an expense of {amount} ({note})', audit_cash_opening: '{a} recorded an opening balance of {amount}', audit_cash_count: '{a} did a cash count: counted {amount}, expected {expected}', audit_cash_delete: '{a} deleted a cash booking of {amount} ({note})', audit_treasurer_on: '{a} made {r} treasurer', audit_treasurer_off: '{a} revoked the treasurer role from {r}',
   switch_group: 'Switch group …', tab_board: 'Ranking', tab_audit: 'Log', tab_archive: 'Archive', tab_catalog: 'Catalog', tab_group: 'Group', group_aria: 'Group',
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
@@ -268,6 +284,14 @@ it: {
   account_mode_label: 'Conteggio come conto per persona (credito e debito) invece che per periodi', account_mode_hint: 'Ogni persona ha un saldo: versamenti confermati meno voci aperte. Le persone segnalano i versamenti, gli amministratori li confermano o li registrano direttamente. Al cambio contano come aperti il periodo in corso e tutti i periodi precedenti non segnati come pagati.',
   set_account_mode: 'conto per persona',
   audit_deposit_add: '{a} ha registrato un versamento di {amount} per {r}', audit_deposit_report: '{a} ha segnalato un versamento di {amount}', audit_deposit_confirm: '{a} ha confermato il versamento di {r} di {amount}', audit_deposit_reject: '{a} ha rifiutato il versamento di {r} di {amount}', audit_deposit_delete: '{a} ha eliminato un versamento di {r} di {amount}',
+  tab_cash: 'Cassa', cash_balance: 'Saldo di cassa', cash_income: 'Entrate', cash_expenses: 'Uscite', cash_since: 'dal {date}', cash_opening_line: 'di cui saldo iniziale {amount}',
+  cash_coverage: 'Inserito: {consumed} · costi coperti al {pct} %', cash_consumed: 'Inserito: {consumed}', cash_last_count: 'Ultima conta di cassa {date}: contati {counted}, previsto {expected}', cash_diff_ok: 'corrisponde', cash_diff_minus: 'mancano {amount}', cash_diff_plus: '{amount} in più',
+  cash_add_expense: 'Registra uscita', cash_add_count: 'Conta di cassa', cash_add_opening: 'Saldo iniziale', cash_entries: 'Movimenti', cash_empty: 'Ancora nessun movimento.',
+  cash_k_expense: 'Uscita', cash_k_opening: 'Saldo iniziale', cash_k_count: 'Conta di cassa', cash_k_deposit: 'Versamento', cash_k_payment: 'Pagato',
+  cash_what: 'Per cosa', cash_what_ph: 'p. es. caffè in grani 1 kg', cash_date: 'Data', cash_counted: 'Contanti contati in €', cash_expected: 'Previsto dal libro cassa: {amount}', cash_opening_hint: 'Quanto denaro c’era già in cassa all’avvio del libro cassa?',
+  cash_saved: 'Salvato.', cash_count_saved: 'Conta di cassa salvata: {diff}', cash_del_q: 'Eliminare?', cashbook_label: 'Libro cassa: tenere il saldo con entrate e uscite', cashbook_hint: 'Nuova scheda «Cassa» per tutti i membri. Le entrate arrivano automaticamente (versamenti confermati o periodi pagati dall’attivazione); amministratori e cassieri registrano uscite, saldo iniziale e conte di cassa.',
+  treasurer: 'Cassiere', make_treasurer: 'Nomina cassiere', revoke_treasurer: 'Togli cassiere', set_cashbook: 'libro cassa',
+  audit_cash_expense: '{a} ha registrato un’uscita di {amount} ({note})', audit_cash_opening: '{a} ha registrato un saldo iniziale di {amount}', audit_cash_count: '{a} ha fatto una conta di cassa: contati {amount}, previsto {expected}', audit_cash_delete: '{a} ha eliminato un movimento di cassa di {amount} ({note})', audit_treasurer_on: '{a} ha nominato {r} cassiere', audit_treasurer_off: '{a} ha tolto il ruolo di cassiere a {r}',
   switch_group: 'Cambia gruppo …', tab_board: 'Classifica', tab_audit: 'Registro', tab_archive: 'Archivio', tab_catalog: 'Catalogo', tab_group: 'Gruppo', group_aria: 'Gruppo',
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
@@ -521,7 +545,7 @@ function renderWelcome() {
 function render() {
   state.screen = 'app';
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', t('tab_board')], ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
   $('#app').innerHTML = `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
@@ -539,7 +563,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
-  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats })[state.tab]();
+  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash })[state.tab]();
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -594,6 +618,46 @@ function viewBoard() {
   };
   $('#sortsel').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewBoard(); };
   filterBox(draw); draw();
+}
+
+// ---- Kassenbuch ----
+const canCash = () => isAdmin() || state.club.is_treasurer;
+const isoDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+async function viewCash() {
+  const v = $('#view');
+  if (!state.club.cashbook) { state.tab = 'board'; return render(); }
+  let c; try { c = await capi('GET', '/cash'); } catch (e) { v.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (state.tab !== 'cash') return;
+  const card = (label, val, cls = '') => `<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1 1 140px"><div class="sub">${esc(label)}</div><div class="sum ${cls}" style="font-size:20px">${val}</div></div>`;
+  const diff = (d) => d === 0 ? t('cash_diff_ok') : d < 0 ? t('cash_diff_minus', { amount: eur(-d) }) : t('cash_diff_plus', { amount: eur(d) });
+  const sign = (e) => e.kind === 'expense' ? '−' : e.kind === 'count' ? '' : '+';
+  const row = (e) => `<div class="row"><div class="grow"><div>${esc(t('cash_k_' + e.kind))}${e.note ? ' · ' + esc(e.note) : ''}${e.kind === 'deposit' || e.kind === 'payment' ? ' · ' + esc(e.who || '') : ''}</div>
+    <div class="sub">${esc(day(e.date))}${e.kind !== 'deposit' && e.kind !== 'payment' && e.who ? ' · ' + esc(e.who) : ''}${e.kind === 'count' && e.expected_cents != null ? ' · ' + esc(diff(e.amount_cents - e.expected_cents)) : ''}</div></div>
+    <div class="sum ${e.kind === 'expense' ? '' : e.kind === 'count' ? 'zero' : 'credit'}">${sign(e)}${eur(e.amount_cents)}</div>
+    ${e.id && canCash() ? `<div class="btns"><button type="button" class="ghost small" data-cdel="${e.id}">${esc(t('delete'))}</button></div>` : ''}</div>`;
+  const pct = c.expense_cents ? Math.round(c.consumed_cents / c.expense_cents * 100) : null;
+  v.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">${card(t('cash_balance'), (c.balance_cents < 0 ? '−' : '') + eur(Math.abs(c.balance_cents)), c.balance_cents < 0 ? '' : 'credit')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">${card(t('cash_income'), '+' + eur(c.income_cents), 'credit')}${card(t('cash_expenses'), '−' + eur(c.expense_cents))}</div>
+    <p class="sub">${c.since ? esc(t('cash_since', { date: day(c.since) })) : ''}${c.opening_cents ? ' · ' + esc(t('cash_opening_line', { amount: eur(c.opening_cents) })) : ''}</p>
+    <p class="sub">${esc(state.club.self_only && pct !== null ? t('cash_coverage', { consumed: eur(c.consumed_cents), pct }) : t('cash_consumed', { consumed: eur(c.consumed_cents) }))}</p>
+    ${c.last_count ? `<p class="sub">${esc(t('cash_last_count', { date: day(c.last_count.date), counted: eur(c.last_count.counted_cents), expected: eur(c.last_count.expected_cents) }))} · <b>${esc(diff(c.last_count.counted_cents - c.last_count.expected_cents))}</b></p>` : ''}
+    ${canCash() ? `<div class="acts" style="margin:10px 0;margin-left:0;flex-wrap:wrap"><button class="btn" id="cexp">${esc(t('cash_add_expense'))}</button><button class="btn alt" id="ccnt">${esc(t('cash_add_count'))}</button><button class="btn alt" id="copn">${esc(t('cash_add_opening'))}</button></div>` : ''}
+    <h3>${esc(t('cash_entries'))}</h3>${c.entries.length ? c.entries.map(row).join('') : `<p class="sub">${esc(t('cash_empty'))}</p>`}`;
+  if (!canCash()) return;
+  const save = async (body, msg) => { try { const r = await capi('POST', '/cash', body); toast(msg ? msg(r) : t('cash_saved')); viewCash(); } catch (e) { toast(e.message); } };
+  $('#cexp').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_expense'))}</h2><label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off">
+    <label for="cn">${esc(t('cash_what'))}</label><input id="cn" maxlength="80" placeholder="${esc(t('cash_what_ph'))}"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}">`, t('save'),
+    () => save({ kind: 'expense', amount_cents: toCents($('#ca').value), note: $('#cn').value, date: $('#cd').value }));
+  $('#ccnt').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_count'))}</h2><p class="sub">${esc(t('cash_expected', { amount: eur(c.balance_cents) }))}</p>
+    <label for="ca">${esc(t('cash_counted'))}</label><input id="ca" inputmode="decimal" autocomplete="off">`, t('save'),
+    () => save({ kind: 'count', amount_cents: toCents($('#ca').value) || 0, date: isoDay() }, (r) => t('cash_count_saved', { diff: diff(r.diff_cents) })));
+  $('#copn').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_opening'))}</h2><p class="sub">${esc(t('cash_opening_hint'))}</p>
+    <label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}">`, t('save'),
+    () => save({ kind: 'opening', amount_cents: toCents($('#ca').value) || 0, note: null, date: $('#cd').value }));
+  document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.className = 'danger small'; b.textContent = t('cash_del_q'); return; }
+    try { await capi('DELETE', '/cash/' + b.dataset.cdel, {}); viewCash(); } catch (e) { toast(e.message); }
+  });
 }
 
 // ---- Konto pro Person ----
@@ -722,6 +786,10 @@ async function viewAudit() {
       return t('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
     if (r.action === 'type_default') return r.type_name ? t('audit_type_default', { a, item: esc(r.type_name) }) : t('audit_type_nodefault', { a });
     if (r.action === 'type_hide' || r.action === 'type_show') return t('audit_' + r.action, { a, item: esc(r.type_name) });
+    if (r.action === 'cash_count') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return t('audit_cash_count', { a, amount: eur(r.amount_cents || 0), expected: eur(o.expected || 0) }); }
+    if (r.action === 'cash_delete') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return t('audit_cash_delete', { a, amount: eur(r.amount_cents || 0), note: esc(o.note || t('cash_k_' + (o.kind || 'expense'))) }); }
+    if (r.action === 'cash_expense' || r.action === 'cash_opening') return t('audit_' + r.action, { a, amount: eur(r.amount_cents || 0), note: esc(r.detail || '') });
+    if (r.action === 'treasurer_on' || r.action === 'treasurer_off') return t('audit_' + r.action, { a, r: rn });
     if (r.action.startsWith('deposit_')) return t('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
     if (r.action === 'unclaim') return t('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
     if (r.action === 'rename') return t('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
@@ -844,6 +912,8 @@ function viewClub() {
       <label for="t3">${esc(t('period_label'))}</label><div class="inline"><input id="t3" maxlength="30" value="${esc(T().term_period)}"><button class="btn" id="tsave">${esc(t('save'))}</button></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="so" style="width:auto" ${c.self_only ? 'checked' : ''}> ${esc(t('self_only_label', { items: T().term_items }))}</label>
       <p class="sub">${esc(t('self_only_hint'))}</p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="cbk" style="width:auto" ${c.cashbook ? 'checked' : ''}> ${esc(t('cashbook_label'))}</label>
+      <p class="sub">${esc(t('cashbook_hint'))}</p>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="acm" style="width:auto" ${c.account_mode ? 'checked' : ''}> ${esc(t('account_mode_label'))}</label>
       <p class="sub">${esc(t('account_mode_hint'))}</p>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="scl" style="width:auto" ${c.self_claim ? 'checked' : ''}> ${esc(t('self_claim_label'))}</label>
@@ -863,8 +933,8 @@ function viewClub() {
         <button class="ghost small" data-cn="${u.id}">${esc(t('claim_regen'))}</button><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>
         <button class="danger small" data-rm="${u.id}">${esc(t('remove'))}</button></div></div>`
       : `<div class="row"><div class="grow">
-        <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</div><div class="sub">${esc(u.email)}${u.claimed_from ? ' · ' + esc(t('claimed_badge', { from: u.claimed_from })) : ''}</div></div>
-        <div class="btns">${u.claimed_from ? `<button class="ghost small" data-uc="${u.id}">${esc(t('unclaim_btn'))}</button>` : ''}<button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button><button class="ghost small" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
+        <div class="name">${esc(u.name)}${u.id === me.id ? ' ' + esc(t('you')) : ''}${u.is_admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}${u.is_treasurer ? `<span class="badge">${esc(t('treasurer'))}</span>` : ''}</div><div class="sub">${esc(u.email)}${u.claimed_from ? ' · ' + esc(t('claimed_badge', { from: u.claimed_from })) : ''}</div></div>
+        <div class="btns">${u.claimed_from ? `<button class="ghost small" data-uc="${u.id}">${esc(t('unclaim_btn'))}</button>` : ''}<button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>${c.cashbook ? `<button class="ghost small" data-tre="${u.id}" data-to="${u.is_treasurer ? 0 : 1}">${esc(u.is_treasurer ? t('revoke_treasurer') : t('make_treasurer'))}</button>` : ''}<button class="ghost small" data-adm="${u.id}" data-to="${u.is_admin ? 0 : 1}">${esc(u.is_admin ? t('revoke_admin') : t('make_admin'))}</button>
         <button class="danger small" data-rm="${u.id}">${esc(u.id === me.id ? t('leave') : t('remove'))}</button></div></div>`).join('');
     h += `<h2>${esc(t('danger_zone'))}</h2><p class="sub">${esc(t('reset_hint'))}</p><button class="danger" id="reset">${esc(t('reset_btn'))}</button>
       <p class="sub" style="margin-top:18px">${esc(t('delgrp_hint'))}</p><button class="danger" id="delgrp">${esc(t('delgrp_btn'))}</button>`;
@@ -876,7 +946,7 @@ function viewClub() {
   if (admin) {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
-    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked }));
+    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked }));
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;
@@ -911,6 +981,7 @@ function viewClub() {
       const u = state.users.find(x => x.id === Number(b.dataset.uc));
       openDialog(`<h2 style="margin-top:0">${esc(t('unclaim_title', { name: u.name }))}</h2><p>${esc(t('unclaim_text', { name: u.name, from: u.claimed_from }))}</p>`, t('unclaim_btn'),
         () => act(async () => { await capi('POST', `/people/${u.id}/unclaim`, {}); toast(t('unclaim_done')); })); });
+    document.querySelectorAll('[data-tre]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.tre}/treasurer`, { is_treasurer: b.dataset.to === '1' })));
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
