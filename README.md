@@ -158,3 +158,12 @@ Pro Gruppe zuschaltbar (Reiter „Gruppe“: „Kassenbuch“). Der neue Reiter 
 - Ausgaben (Betrag, wofür, Datum), Anfangsbestand und Kassensturz (gezähltes Bargeld, die App zeigt die Differenz zum Soll) erfassen Admins und Kassiere. Buchungen lassen sich löschen; alles steht im Protokoll.
 - Bei Getränkegruppen zeigt die Kasse zusätzlich, zu wie viel Prozent die eingetragenen Getränke die Ausgaben decken.
 - Die Rolle „Kassier“ vergeben Admins im Reiter „Gruppe“ (nur bei eingeschaltetem Kassenbuch). Kassiere dürfen das Kassenbuch bearbeiten, aber die Gruppe nicht verwalten.
+
+## Texte pflegen
+Betreiber (`ADMIN_EMAILS`) finden ganz unten auf der Seite den Punkt „Texte pflegen“. Dort steht jeder Text der App in einer Zeile: eindeutiger Name, daneben Deutsch, Englisch und Italienisch. Änderungen gelten für alle Gruppen, bei anderen ab dem nächsten Laden der Seite.
+- Namen beginnen mit `ui.` (Oberfläche), `srv.` (Servermeldungen) oder `mail.` (E-Mails).
+- In der Datenbank (Tabelle `texts`) stehen nur Abweichungen. Ein leeres Feld stellt den Originaltext wieder her.
+- Platzhalter wie `{link}` müssen erhalten bleiben, sonst wird nicht gespeichert. HTML wird nur als Text angezeigt.
+- Ändert ein Update einen Originaltext, den du angepasst hast, erscheint er im Filter „Original inzwischen geändert“.
+- Export und Import als CSV: Vor dem Übernehmen zeigt die App alle Änderungen. Leere Felder bleiben beim Import unverändert. In Excel als „CSV UTF-8“ speichern, sonst gehen Zeichen wie ★ verloren.
+- Der Verlauf zeigt die letzten 200 Änderungen mit Name, Zeit, altem und neuem Text.

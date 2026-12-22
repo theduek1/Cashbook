@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -43,6 +43,7 @@ db.pragma('foreign_keys = ON');
 const LANGS = ['de', 'en', 'it'];
 const MSG = {
   de: {
+    e_operator_only: 'Nur für Betreiber.', e_text_nf: 'Dieser Text ist nicht bekannt.', e_text_ph: '{lang}: Diese Platzhalter müssen genau so vorkommen: {ph}', e_text_noph: '{lang}: In diesem Text sind keine Platzhalter in geschweiften Klammern erlaubt.', e_text_long: '{lang}: Der Text ist zu lang (höchstens {n} Zeichen).', e_text_import: 'Die Datei enthält keine passenden Texte.',
     e_email: 'Bitte eine gültige E-Mail-Adresse eingeben.', e_domain: 'Nur Adressen @{d} sind erlaubt.',
     e_wait_link: 'Bitte warte kurz, bevor du einen neuen Link anforderst.', e_too_many: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
     e_invite_login: 'Der Einladungscode ist ungültig. Bitte entferne ihn oder frage nach einem neuen Link.', e_mail_fail: 'Die E-Mail konnte nicht gesendet werden.',
@@ -71,6 +72,7 @@ const MSG = {
     page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
   },
   en: {
+    e_operator_only: 'Operators only.', e_text_nf: 'This text is not known.', e_text_ph: '{lang}: These placeholders must appear exactly like this: {ph}', e_text_noph: '{lang}: Placeholders in curly brackets are not allowed in this text.', e_text_long: '{lang}: The text is too long ({n} characters at most).', e_text_import: 'The file contains no matching texts.',
     e_email: 'Please enter a valid email address.', e_domain: 'Only @{d} addresses are allowed.',
     e_wait_link: 'Please wait a moment before requesting a new link.', e_too_many: 'Too many attempts. Please wait a few minutes.',
     e_invite_login: 'The invitation code is invalid. Please remove it or ask for a new link.', e_mail_fail: 'The email could not be sent.',
@@ -99,6 +101,7 @@ const MSG = {
     page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
   },
   it: {
+    e_operator_only: 'Solo per i gestori.', e_text_nf: 'Questo testo non è conosciuto.', e_text_ph: '{lang}: Questi segnaposto devono comparire esattamente così: {ph}', e_text_noph: '{lang}: In questo testo non sono ammessi segnaposto tra parentesi graffe.', e_text_long: '{lang}: Il testo è troppo lungo (al massimo {n} caratteri).', e_text_import: 'Il file non contiene testi corrispondenti.',
     e_email: 'Inserisci un indirizzo e-mail valido.', e_domain: 'Sono consentiti solo indirizzi @{d}.',
     e_wait_link: 'Attendi un momento prima di richiedere un nuovo link.', e_too_many: 'Troppi tentativi. Attendi qualche minuto.',
     e_invite_login: 'Il codice d\u2019invito non è valido. Rimuovilo o chiedi un nuovo link.', e_mail_fail: 'Impossibile inviare l\u2019e-mail.',
@@ -134,7 +137,10 @@ const langOf = (req) => {
   const al = String(req.headers['accept-language'] || '').slice(0, 2).toLowerCase();
   return LANGS.includes(al) ? al : 'de';
 };
-const M = (req, key, p = {}) => String((MSG[langOf(req)] || MSG.de)[key] ?? MSG.de[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
+// Angepasste Texte aus der Datenbank (siehe „Texte pflegen“): { de: { 'srv.e_nf': '…' }, … }, ohne Eintrag gilt der Text im Code
+let TEXT_OVR = { de: {}, en: {}, it: {} };
+const msgName = (key) => (/^(mail_|email_mail_|email_old_)/.test(key) ? 'mail.' : 'srv.') + key;
+const M = (req, key, p = {}) => String(TEXT_OVR[langOf(req)][msgName(key)] ?? (MSG[langOf(req)] || MSG.de)[key] ?? MSG.de[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
 
 const hasTable = (t) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
 const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
@@ -337,6 +343,21 @@ if (!db.prepare('SELECT 1 FROM audit_log LIMIT 1').get()) {
            SELECT p.club_id, p.created_at, 'add', g.name, r.name, g.name, p.type_name, p.quantity, p.amount_cents, p.location
            FROM penalties p JOIN users r ON r.id = p.receiver_id JOIN users g ON g.id = p.giver_id ORDER BY p.created_at, p.id`);
 }
+// Texte pflegen: nur Abweichungen vom Text im Code. *_base = Text im Code zum Zeitpunkt der Änderung.
+db.exec(`
+CREATE TABLE IF NOT EXISTS texts (
+  name TEXT PRIMARY KEY,
+  de TEXT, en TEXT, it TEXT,
+  de_base TEXT, en_base TEXT, it_base TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS text_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL, actor_name TEXT NOT NULL,
+  name TEXT NOT NULL, lang TEXT NOT NULL,
+  old_text TEXT NOT NULL, new_text TEXT NOT NULL
+);
+`);
 db.pragma(`user_version = ${SCHEMA_VERSION}`);
 const logEvent = (clubId, action, actorName, f = {}) =>
   db.prepare(`INSERT INTO audit_log (club_id, at, action, actor_name, receiver_name, giver_name, type_name, quantity, amount_cents, location, detail)
@@ -404,7 +425,9 @@ const clean = (v, n) => String(v || '').trim().slice(0, n);
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '10kb' }));
+// Kleine Anfragen überall; nur „Texte pflegen“ darf größere senden (Import) und liest sie erst nach der Rechteprüfung
+const smallJson = express.json({ limit: '10kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/texts') ? next() : smallJson(req, res, next)));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 // Content-Security-Policy: nur eigene Skripte; das eingebettete Skript der Oberfläche ist per Prüfsumme freigegeben
 const INLINE_SCRIPT_HASHES = (() => {
@@ -428,7 +451,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY, version: APP_VERSION }));
+app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY, version: APP_VERSION, texts: uiTexts() }));
 
 // ---------- Anmeldung ----------
 const lastMail = new Map();
@@ -673,7 +696,7 @@ function meInfo(u) {
   const pend = db.prepare('SELECT new_email FROM email_changes WHERE user_id = ? AND expires_at > ?').get(u.id, now());
   return { id: u.id, name: u.name, email: u.email, can_create_club: canCreateClub(u), clubs,
     email_change_days: EMAIL_CHANGE_DAYS, email_next_change: next > now() ? new Date(next).toISOString() : null,
-    email_pending: pend ? pend.new_email : null, email_locked: isOperator(u.email) };
+    email_pending: pend ? pend.new_email : null, email_locked: isOperator(u.email), is_operator: isOperator(u.email) };
 }
 app.get('/api/me', auth, (req, res) => res.json(meInfo(req.user)));
 
@@ -1474,6 +1497,121 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
   })();
   logEvent(req.club.id, 'reopen', mName(req.club.id, req.user.id), { detail: last.name });
   res.json({ ok: true });
+});
+
+// ---------- Texte pflegen (nur Betreiber) ----------
+// Alle Texte mit eindeutigem Namen: ui.* (Oberfläche, aus index.html), srv.* (Servermeldungen), mail.* (E-Mails)
+const TEXT_MAX = 6000;
+const TEXT_DEF = (() => {
+  const def = new Map();
+  try {
+    const html = require('fs').readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+    const m = /\/\*I18N\*\/\s*const I18N = ([\s\S]*?);\s*\/\*END-I18N\*\//.exec(html);
+    const ui = require('vm').runInNewContext(`(${m[1]})`, {}, { timeout: 1000 });
+    for (const k of Object.keys(ui.de)) def.set('ui.' + k, Object.fromEntries(LANGS.map((l) => [l, String(ui[l][k] ?? ui.de[k])])));
+  } catch (e) { console.error('[Texte] Texte der Oberfläche konnten nicht gelesen werden:', e.message); }
+  for (const k of Object.keys(MSG.de)) def.set(msgName(k), Object.fromEntries(LANGS.map((l) => [l, String(MSG[l][k] ?? MSG.de[k])])));
+  return def;
+})();
+const placeholders = (s) => [...new Set(String(s).match(/\{\w+\}/g) || [])].sort();
+const samePh = (a, b) => placeholders(a).join() === placeholders(b).join();
+// Zeilenumbrüche nur dort, wo der Originaltext welche hat; keine Steuerzeichen
+const cleanText = (v, def) => {
+  const s = String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ');
+  return (def.includes('\n') ? s : s.replace(/\s*\n\s*/g, ' ')).trim();
+};
+// Passt eine Anpassung nach einem Update nicht mehr zu den Platzhaltern des Codes, gilt der Text aus dem Code
+function loadTexts() {
+  const o = { de: {}, en: {}, it: {} };
+  for (const row of db.prepare('SELECT * FROM texts').all()) {
+    const def = TEXT_DEF.get(row.name);
+    if (def) for (const l of LANGS) if (row[l] != null && samePh(row[l], def[l])) o[l][row.name] = row[l];
+  }
+  TEXT_OVR = o;
+}
+loadTexts();
+const uiTexts = () => Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(Object.entries(TEXT_OVR[l])
+  .filter(([n]) => n.startsWith('ui.')).map(([n, v]) => [n.slice(3), v]))]));
+// Prüft eine Eingabe. Leer oder gleich dem Original = Anpassung entfernen (null)
+function checkText(req, name, lang, value) {
+  const def = TEXT_DEF.get(name)[lang], v = cleanText(value, def), L = lang.toUpperCase();
+  if (!v || v === def) return { value: null };
+  if (v.length > TEXT_MAX) return { error: M(req, 'e_text_long', { lang: L, n: TEXT_MAX }) };
+  if (!samePh(v, def)) {
+    const ph = placeholders(def);
+    return { error: ph.length ? M(req, 'e_text_ph', { lang: L, ph: ph.join(', ') }) : M(req, 'e_text_noph', { lang: L }) };
+  }
+  return { value: v };
+}
+// changes: [{ name, lang, value|null }]
+const saveTexts = db.transaction((actor, changes) => {
+  for (const { name, lang, value } of changes) {
+    const def = TEXT_DEF.get(name)[lang];
+    const row = db.prepare('SELECT * FROM texts WHERE name = ?').get(name);
+    const before = row && row[lang] != null ? row[lang] : def;
+    db.prepare('INSERT OR IGNORE INTO texts (name, updated_at) VALUES (?, ?)').run(name, iso());
+    db.prepare(`UPDATE texts SET ${lang} = ?, ${lang}_base = ?, updated_at = ? WHERE name = ?`).run(value, value == null ? null : def, iso(), name);
+    if (before !== (value ?? def))
+      db.prepare('INSERT INTO text_log (at, actor_name, name, lang, old_text, new_text) VALUES (?, ?, ?, ?, ?, ?)').run(iso(), actor, name, lang, before, value ?? def);
+  }
+  db.prepare('DELETE FROM texts WHERE de IS NULL AND en IS NULL AND it IS NULL').run();
+});
+const operatorOnly = (req, res, next) => (isOperator(req.user.email) ? next() : res.status(403).json({ error: M(req, 'e_operator_only') }));
+const texts = express.Router();
+texts.use(auth, operatorOnly, express.json({ limit: '1mb' }));
+app.use('/api/texts', texts);
+texts.get('/', (req, res) => {
+  const rows = new Map(db.prepare('SELECT * FROM texts').all().map((r) => [r.name, r]));
+  res.json([...TEXT_DEF].map(([name, def]) => {
+    const r = rows.get(name) || {}, own = {}, stale = {};
+    for (const l of LANGS) {
+      if (r[l] == null) continue;
+      own[l] = r[l];
+      if (r[`${l}_base`] !== def[l]) stale[l] = samePh(r[l], def[l]) ? 'changed' : 'unused';
+    }
+    return { name, def, own, stale };
+  }));
+});
+texts.get('/log', (req, res) => res.json(db.prepare('SELECT at, actor_name, name, lang, old_text, new_text FROM text_log ORDER BY id DESC LIMIT 200').all()));
+texts.put('/item/:name', jsonOnly, (req, res) => {
+  const name = req.params.name, values = req.body.values || {};
+  if (!TEXT_DEF.has(name)) return res.status(404).json({ error: M(req, 'e_text_nf') });
+  const changes = [];
+  for (const l of LANGS) {
+    if (typeof values[l] !== 'string') continue;
+    const c = checkText(req, name, l, values[l]);
+    if (c.error) return res.status(400).json({ error: c.error });
+    changes.push({ name, lang: l, value: c.value });
+  }
+  if (!changes.length) return res.status(400).json({ error: M(req, 'e_nothing') });
+  saveTexts(req.user.name, changes);
+  loadTexts();
+  res.json({ ok: true });
+});
+// Import: zuerst Vorschau (apply: false), dann übernehmen. Leere Felder und fehlende Spalten bleiben unverändert.
+texts.post('/import', jsonOnly, (req, res) => {
+  const rows = Array.isArray(req.body.rows) ? req.body.rows.slice(0, 5000) : [];
+  const own = new Map(db.prepare('SELECT * FROM texts').all().map((r) => [r.name, r]));
+  const changes = new Map(), errors = [];
+  let known = 0, unknown = 0;
+  for (const r of rows) {
+    const name = String((r && r.name) || '').trim();
+    if (!name) continue;
+    if (!TEXT_DEF.has(name)) { unknown++; continue; }
+    known++;
+    for (const l of LANGS) {
+      if (typeof r[l] !== 'string' || !r[l].trim()) continue;
+      const def = TEXT_DEF.get(name)[l], cur = (own.get(name) || {})[l] ?? def;
+      if (cleanText(r[l], def) === cur) continue;
+      const c = checkText(req, name, l, r[l]);
+      if (c.error) errors.push({ name, lang: l, error: c.error });
+      else changes.set(`${name}|${l}`, { name, lang: l, value: c.value, old_text: cur, new_text: c.value ?? def });
+    }
+  }
+  if (!known) return res.status(400).json({ error: M(req, 'e_text_import') });
+  const list = [...changes.values()];
+  if (req.body.apply === true && list.length) { saveTexts(req.user.name, list); loadTexts(); }
+  res.json({ applied: req.body.apply === true, count: list.length, unknown, errors, changes: list.map(({ value, ...c }) => c) });
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));

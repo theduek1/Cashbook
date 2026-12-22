@@ -75,6 +75,30 @@ dialog::backdrop{background:#0008}
 .off{opacity:.5}
 .paid .sum{color:var(--accent);text-decoration:line-through}
 .badge{display:inline-block;font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px}
+textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%;max-width:100%;min-height:64px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Texte pflegen: eine Zeile pro Text, Sprachen in Spalten; auf schmalen Geräten untereinander */
+main:has(.txpage){max-width:1240px}
+dialog:has(.txform){width:min(680px,94vw)}
+.txbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.txbar input[type=search]{flex:1 1 200px;width:auto}.txbar select{flex:0 1 auto;width:auto}
+.txt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.txt th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.txt td{vertical-align:top;padding:8px 10px;border-top:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-line}
+.txt tr:first-child td{border-top:0}
+.txt td.chg{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.txt td.stl{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.txt .clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.txname{background:none;border:0;padding:0;min-height:0;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--accent);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.txt .badge{margin:4px 0 0;display:table}
+.txdiff{border-top:1px solid var(--line);padding:8px 0;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+.txdiff del{color:var(--mute)}
+@media (max-width:700px){
+  .txt,.txt tbody,.txt tr,.txt td{display:block;width:auto}.txt colgroup,.txt thead{display:none}
+  .txt tr{border-top:1px solid var(--line);padding:8px 0}.txt tr:first-child{border-top:0}
+  .txt td{border:0;padding:4px 12px}
+  .txt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}
+}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
   .row .acts{width:100%;justify-content:flex-end}
@@ -106,6 +130,7 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    tx_title: 'Texte pflegen', tx_intro: 'Hier änderst du die Texte der App für alle Gruppen. Ein leeres Feld stellt den Originaltext wieder her.', tx_search: 'Name oder Text suchen', tx_filter: 'Texte filtern', tx_all: 'Alle ({n})', tx_own: 'Geändert ({n})', tx_stale: 'Original inzwischen geändert ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'Verlauf', tx_none: 'Keine passenden Texte.', tx_badge_own: 'geändert', tx_badge_stale: 'Original geändert', tx_badge_unused: 'nicht aktiv', tx_ph: 'Diese Platzhalter müssen stehen bleiben: {list}', tx_orig: 'Original:', tx_reset: 'Original wiederherstellen', tx_stale_note: 'Ein Update hat den Originaltext geändert. Mit „Speichern“ behältst du deinen Text.', tx_unused_note: 'Ein Update hat die Platzhalter geändert. Bis du den Text anpasst, gilt das Original.', tx_saved: 'Text gespeichert', tx_imp_title: 'Import prüfen', tx_imp_count: 'Änderungen: {n}', tx_imp_err: 'Nicht übernommen werden: {n}', tx_imp_unknown: 'Zeilen mit unbekanntem Namen: {n}', tx_imp_more: '… und {n} weitere', tx_imp_none: 'Die Datei enthält keine Änderungen.', tx_imp_ok: 'Übernehmen', tx_imp_done: 'Übernommene Änderungen: {n}', tx_imp_bad: 'Die Datei passt nicht. Nötig sind die Spalte „name“ und mindestens eine Sprachspalte (de, en, it).', tx_log_none: 'Noch keine Änderungen.',
   offline_title: 'Server gerade nicht erreichbar', offline_text: 'Vermutlich wird die App gerade aktualisiert. Du bleibst angemeldet, es geht gleich automatisch weiter.', retry: 'Erneut versuchen',
   lang_label: 'Sprache', loading: 'Lädt …', you: '(du)', cancel: 'Abbrechen', save: 'Speichern', delete: 'Löschen', back: 'Zurück', total: 'Gesamt', admin: 'Admin', error: 'Fehler',
   login_invited: 'Du wurdest eingeladen. Gib deine E-Mail-Adresse ein, du bekommst einen Link zum Anmelden.',
@@ -183,6 +208,7 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    tx_title: 'Edit texts', tx_intro: 'Change the app’s texts for all groups here. An empty field restores the original text.', tx_search: 'Search name or text', tx_filter: 'Filter texts', tx_all: 'All ({n})', tx_own: 'Changed ({n})', tx_stale: 'Original changed since ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'History', tx_none: 'No matching texts.', tx_badge_own: 'changed', tx_badge_stale: 'original changed', tx_badge_unused: 'not active', tx_ph: 'These placeholders must stay in the text: {list}', tx_orig: 'Original:', tx_reset: 'Restore original', tx_stale_note: 'An update changed the original text. Choose “Save” to keep your text.', tx_unused_note: 'An update changed the placeholders. The original is used until you adjust your text.', tx_saved: 'Text saved', tx_imp_title: 'Check import', tx_imp_count: 'Changes: {n}', tx_imp_err: 'Will be skipped: {n}', tx_imp_unknown: 'Rows with an unknown name: {n}', tx_imp_more: '… and {n} more', tx_imp_none: 'The file contains no changes.', tx_imp_ok: 'Apply', tx_imp_done: 'Changes applied: {n}', tx_imp_bad: 'The file does not fit. It needs a “name” column and at least one language column (de, en, it).', tx_log_none: 'No changes yet.',
   offline_title: 'Server not reachable right now', offline_text: 'The app is probably being updated. You stay signed in; it will continue automatically in a moment.', retry: 'Try again',
   lang_label: 'Language', loading: 'Loading …', you: '(you)', cancel: 'Cancel', save: 'Save', delete: 'Delete', back: 'Back', total: 'Total', admin: 'Admin', error: 'Error',
   login_invited: 'You have been invited. Enter your email address and you will get a link to sign in.',
@@ -260,6 +286,7 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    tx_title: 'Gestisci testi', tx_intro: 'Qui modifichi i testi dell’app per tutti i gruppi. Un campo vuoto ripristina il testo originale.', tx_search: 'Cerca nome o testo', tx_filter: 'Filtra testi', tx_all: 'Tutti ({n})', tx_own: 'Modificati ({n})', tx_stale: 'Originale cambiato nel frattempo ({n})', tx_name: 'Nome', tx_export: 'Esporta (CSV)', tx_import: 'Importa (CSV)', tx_log: 'Cronologia', tx_none: 'Nessun testo corrispondente.', tx_badge_own: 'modificato', tx_badge_stale: 'originale cambiato', tx_badge_unused: 'non attivo', tx_ph: 'Questi segnaposto devono restare nel testo: {list}', tx_orig: 'Originale:', tx_reset: 'Ripristina originale', tx_stale_note: 'Un aggiornamento ha cambiato il testo originale. Con «Salva» mantieni il tuo testo.', tx_unused_note: 'Un aggiornamento ha cambiato i segnaposto. Finché non adegui il testo, vale l’originale.', tx_saved: 'Testo salvato', tx_imp_title: 'Controlla importazione', tx_imp_count: 'Modifiche: {n}', tx_imp_err: 'Non verranno importati: {n}', tx_imp_unknown: 'Righe con nome sconosciuto: {n}', tx_imp_more: '… e altri {n}', tx_imp_none: 'Il file non contiene modifiche.', tx_imp_ok: 'Applica', tx_imp_done: 'Modifiche applicate: {n}', tx_imp_bad: 'Il file non va bene. Servono la colonna «name» e almeno una colonna lingua (de, en, it).', tx_log_none: 'Ancora nessuna modifica.',
   offline_title: 'Server momentaneamente non raggiungibile', offline_text: 'Probabilmente l’app è in aggiornamento. Resti connesso, si riprende automaticamente tra poco.', retry: 'Riprova',
   lang_label: 'Lingua', loading: 'Caricamento …', you: '(tu)', cancel: 'Annulla', save: 'Salva', delete: 'Elimina', back: 'Indietro', total: 'Totale', admin: 'Admin', error: 'Errore',
   login_invited: 'Sei stato invitato. Inserisci il tuo indirizzo e-mail e riceverai un link per accedere.',
@@ -349,8 +376,11 @@ const pickLang = () => {
 };
 let LANG = pickLang();
 document.documentElement.lang = LANG;
-// {platzhalter} werden eingesetzt; in HTML-Texten müssen Werte vorher mit esc() behandelt werden
-const t = (k, p = {}) => String((I18N[LANG] || I18N.de)[k] ?? I18N.de[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (p[n] ?? m));
+// {platzhalter} werden eingesetzt
+// Vom Betreiber angepasste Texte (state.cfg.texts) gehen vor
+const t = (k, p = {}) => String(((state.cfg.texts || {})[LANG] || {})[k] ?? (I18N[LANG] || I18N.de)[k] ?? I18N.de[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (p[n] ?? m));
+// Für HTML: Der Text wird maskiert, nur die eingesetzten Werte dürfen (vorher mit esc() geprüftes) HTML enthalten
+const tHtml = (k, p = {}) => esc(t(k)).replace(/\{(\w+)\}/g, (m, n) => (p[n] ?? m));
 const eur = (c) => new Intl.NumberFormat(LOCALES[LANG], {style:'currency', currency:'EUR'}).format(c / 100);
 const when = (iso) => new Date(iso).toLocaleString(LOCALES[LANG], {dateStyle:'medium', timeStyle:'short'});
 const day = (iso) => new Date(iso).toLocaleDateString(LOCALES[LANG]);
@@ -370,6 +400,7 @@ function bindLang() {
     const typed = $('#em') ? $('#em').value : '';
     if (!state.me) { renderLogin(); if (typed) $('#em').value = typed; }
     else if (state.screen === 'welcome') renderWelcome();
+    else if (state.screen === 'texts') renderTexts();
     else render();
   };
 }
@@ -512,7 +543,7 @@ async function renderLogin() {
     const mail = $('#em').value;
     const invite = pending || ($('#ic') ? $('#ic').value.trim() : '');
     try { await api('POST', '/api/login', { email: mail, invite, claim: claimInfo ? claim : '' });
-      $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${t('mail_sent_text', { mail: `<b>${esc(mail)}</b>` })}</p></div>`;
+      $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${tHtml('mail_sent_text', { mail: `<b>${esc(mail)}</b>` })}</p></div>`;
     } catch (er) { if (pending) { LS.del('pendingJoin'); renderLogin(); $('#le').textContent = er.message; } else $('#le').textContent = er.message; }
   };
 }
@@ -529,7 +560,7 @@ function renderWelcome() {
       <p class="sub">${esc(t('terms_hint'))}</p><button class="btn">${esc(t('create_group'))}</button></form>` : ''}
     <h2>${esc(t('join_group'))}</h2>
     <form id="jf"><label for="jc">${esc(t('invite_code_or_link'))}</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">${esc(t('join'))}</button></form>
-    <p><button class="ghost" id="lo">${esc(t('logout'))}</button></p></div>`;
+    <p><button class="ghost" id="lo">${esc(t('logout'))}</button></p>${state.me.is_operator ? `<p class="sub"><a href="#" data-texts>${esc(t('tx_title'))}</a></p>` : ''}</div>`;
   bindLang();
   if (has) $('#wb').onclick = () => enter();
   $('#lo').onclick = doLogout;
@@ -556,7 +587,7 @@ function render() {
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <section id="view"></section>
-    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))} · <a href="#" data-privacy>${esc(t('privacy'))}</a> · <a href="#" data-devices>${esc(t('devices'))}</a></p>`;
+    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))} · <a href="#" data-privacy>${esc(t('privacy'))}</a> · <a href="#" data-devices>${esc(t('devices'))}</a>${me.is_operator ? ` · <a href="#" data-texts>${esc(t('tx_title'))}</a>` : ''}</p>`;
   applyBrand(myClub().name);
   bindLang();
   $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
@@ -922,7 +953,7 @@ function viewClub() {
       <button class="btn" id="sos">${esc(t('save'))}</button>
       <label for="il">${esc(t('invite_link'))}</label><div class="inline"><input id="il" readonly value="${esc(link)}"><button class="ghost" id="cp">${esc(t('copy'))}</button></div>
       <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
-      <p class="sub">${t('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
+      <p class="sub">${tHtml('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
       <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
@@ -1020,6 +1051,122 @@ function emailDialog() {
   });
 }
 
+// ---------- Texte pflegen (nur Betreiber) ----------
+const TXL = Object.keys(LANGS);
+const tx = { list: [], q: '', f: 'all' };
+const txCur = (x, l) => x.own[l] ?? x.def[l];
+const txStale = (x) => Object.keys(x.stale).length > 0;
+const loadTexts = async () => { tx.list = (await api('GET', '/api/texts')).sort((a, b) => a.name.localeCompare(b.name)); };
+const reloadCfg = async () => { try { state.cfg = await api('GET', '/api/config'); } catch {} };
+async function openTexts() {
+  try { await loadTexts(); } catch (e) { return toast(e.message); }
+  tx.q = ''; tx.f = 'all'; renderTexts(); scrollTo(0, 0);
+}
+function renderTexts() {
+  state.screen = 'texts';
+  const own = tx.list.filter(x => Object.keys(x.own).length).length, stale = tx.list.filter(txStale).length;
+  const opt = (v, l) => `<option value="${v}" ${tx.f === v ? 'selected' : ''}>${esc(l)}</option>`;
+  $('#app').innerHTML = `<div class="txpage"><header><div class="hl"><h1>${esc(t('tx_title'))}</h1><div class="sub">${esc(t('tx_intro'))}</div></div>
+      <div class="who"><span class="whobtns"><button class="ghost small" id="txback">${esc(t('back'))}</button>${langSelect()}</span></div></header>
+    <div class="txbar"><input type="search" id="txq" value="${esc(tx.q)}" placeholder="${esc(t('tx_search'))}" aria-label="${esc(t('tx_search'))}">
+      <select id="txf" aria-label="${esc(t('tx_filter'))}">${opt('all', t('tx_all', { n: tx.list.length }))}${opt('own', t('tx_own', { n: own }))}${opt('stale', t('tx_stale', { n: stale }))}</select></div>
+    <div class="txbar"><button class="ghost small" id="txexp">${esc(t('tx_export'))}</button><button class="ghost small" id="tximp">${esc(t('tx_import'))}</button>
+      <button class="ghost small" id="txlog">${esc(t('tx_log'))}</button><input type="file" id="txfile" accept=".csv,.txt,text/csv,text/plain" hidden></div>
+    <div id="txlist"></div></div>`;
+  bindLang(); txRows();
+  $('#txback').onclick = () => enter();
+  $('#txq').oninput = (e) => { tx.q = e.target.value; txRows(); };
+  $('#txf').onchange = (e) => { tx.f = e.target.value; txRows(); };
+  $('#txexp').onclick = txExport;
+  $('#tximp').onclick = () => $('#txfile').click();
+  $('#txfile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) txImport(await f.arrayBuffer()); };
+  $('#txlog').onclick = txLogDialog;
+}
+function txRows() {
+  const q = tx.q.trim().toLowerCase();
+  const rows = tx.list.filter(x => (tx.f === 'own' ? Object.keys(x.own).length : tx.f === 'stale' ? txStale(x) : true)
+    && (!q || x.name.toLowerCase().includes(q) || TXL.some(l => txCur(x, l).toLowerCase().includes(q))));
+  const cell = (x, l) => {
+    const st = x.stale[l], ch = x.own[l] != null;
+    return `<td data-l="${LANGS[l]}" class="${st ? 'stl' : ch ? 'chg' : ''}"><div class="clip">${esc(txCur(x, l))}</div>${st ? `<span class="badge warn">${esc(t(st === 'unused' ? 'tx_badge_unused' : 'tx_badge_stale'))}</span>` : ch ? `<span class="badge">${esc(t('tx_badge_own'))}</span>` : ''}</td>`;
+  };
+  $('#txlist').innerHTML = rows.length ? `<table class="txt"><colgroup><col style="width:22%"></colgroup><thead><tr><th>${esc(t('tx_name'))}</th>${TXL.map(l => `<th>${LANGS[l]}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(x => `<tr><td><button class="txname" data-tx="${esc(x.name)}">${esc(x.name)}</button></td>${TXL.map(l => cell(x, l)).join('')}</tr>`).join('')}</tbody></table>`
+    : `<p class="sub">${esc(t('tx_none'))}</p>`;
+  document.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => txEdit(tx.list.find(x => x.name === b.dataset.tx)));
+}
+function txEdit(x) {
+  const ph = [...new Set(x.def.de.match(/\{\w+\}/g) || [])];
+  openDialog(`<div class="txform"><h2 style="margin-top:0;overflow-wrap:anywhere">${esc(x.name)}</h2>${ph.length ? `<p class="sub">${esc(t('tx_ph', { list: ph.join(', ') }))}</p>` : ''}
+    ${TXL.map(l => `<label for="tx_${l}">${LANGS[l]}</label><textarea id="tx_${l}" lang="${l}" maxlength="6000" rows="${Math.min(10, 1 + Math.ceil(txCur(x, l).length / 60) + (txCur(x, l).match(/\n/g) || []).length)}">${esc(txCur(x, l))}</textarea>
+      ${x.stale[l] ? `<p class="sub" style="color:var(--warn)">${esc(t(x.stale[l] === 'unused' ? 'tx_unused_note' : 'tx_stale_note'))}</p>` : ''}
+      ${x.own[l] != null ? `<p class="sub" style="white-space:pre-line">${esc(t('tx_orig'))} ${esc(x.def[l])}</p><button type="button" class="ghost small" data-txr="${l}">${esc(t('tx_reset'))}</button>` : ''}`).join('')}
+    <p class="err" id="txe" role="alert"></p></div>`, t('save'), () => {});
+  document.querySelectorAll('[data-txr]').forEach(b => b.onclick = () => { $('#tx_' + b.dataset.txr).value = x.def[b.dataset.txr]; });
+  // Bei einem Fehler bleibt der Dialog offen, damit nichts verloren geht
+  $('#dlgForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const values = {};
+    for (const l of TXL) { const v = $('#tx_' + l).value; if (v !== txCur(x, l) || x.stale[l]) values[l] = v; }
+    if (!Object.keys(values).length) return $('#dlg').close();
+    try { await api('PUT', '/api/texts/item/' + encodeURIComponent(x.name), { values }); }
+    catch (er) { $('#txe').textContent = er.message; return; }
+    $('#dlg').close(); await txRefresh(); toast(t('tx_saved'));
+  };
+}
+async function txRefresh() {
+  const y = scrollY;
+  await reloadCfg();
+  try { await loadTexts(); } catch (e) { return toast(e.message); }
+  renderTexts(); scrollTo(0, y);
+}
+// CSV: Semikolon und BOM, damit Excel Spalten und Umlaute erkennt; ' vor = + - @, damit Excel keine Formel daraus macht
+const csvCell = (v) => '"' + (/^'?[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"';
+function txExport() {
+  const csv = '\ufeff' + [['name', ...TXL], ...tx.list.map(x => [x.name, ...TXL.map(l => txCur(x, l))])].map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'texte-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function parseCsv(s) {
+  s = s.replace(/^\ufeff/, '');
+  const head = s.split(/\r?\n/, 1)[0], sep = [';', '\t', ','].sort((a, b) => head.split(b).length - head.split(a).length)[0];
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c !== '"') f += c; else if (s[i + 1] === '"') { f += '"'; i++; } else q = false; }
+    else if (c === '"' && f === '') q = true;
+    else if (c === sep) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && s[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function txImport(buf) {
+  // Excel speichert CSV je nach Auswahl als UTF-8 oder im Windows-Zeichensatz
+  let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { s = new TextDecoder('windows-1252').decode(buf); }
+  const [head = [], ...body] = parseCsv(s);
+  const col = head.map(h => h.trim().toLowerCase()), ni = col.indexOf('name'), ls = TXL.filter(l => col.includes(l));
+  if (ni < 0 || !ls.length) return toast(t('tx_imp_bad'));
+  const rows = body.filter(r => (r[ni] || '').trim()).map(r => ({ name: r[ni].trim(), ...Object.fromEntries(ls.map(l => [l, (r[col.indexOf(l)] ?? '').replace(/^'(?='?[=+\-@])/, '')])) }));
+  let p; try { p = await api('POST', '/api/texts/import', { rows, apply: false }); } catch (e) { return toast(e.message); }
+  const MAX = 100;
+  openDialog(`<div class="txform"><h2 style="margin-top:0">${esc(t('tx_imp_title'))}</h2><p><b>${esc(p.count ? t('tx_imp_count', { n: p.count }) : t('tx_imp_none'))}</b></p>
+    ${p.unknown ? `<p class="sub">${esc(t('tx_imp_unknown', { n: p.unknown }))}</p>` : ''}
+    ${p.errors.length ? `<p style="color:var(--red)">${esc(t('tx_imp_err', { n: p.errors.length }))}</p>${p.errors.slice(0, MAX).map(x => `<div class="txdiff"><b>${esc(x.name)}</b>\n${esc(x.error)}</div>`).join('')}` : ''}
+    ${p.changes.slice(0, MAX).map(txDiff).join('')}${p.count > MAX ? `<p class="sub">${esc(t('tx_imp_more', { n: p.count - MAX }))}</p>` : ''}</div>`, p.count ? t('tx_imp_ok') : t('close'), async () => {
+    if (!p.count) return;
+    try { const r = await api('POST', '/api/texts/import', { rows, apply: true }); await txRefresh(); toast(t('tx_imp_done', { n: r.count })); } catch (e) { toast(e.message); }
+  });
+}
+const txDiff = (x) => `<div class="txdiff"><b>${esc(x.name)}</b> · ${esc(LANGS[x.lang] || x.lang)}${x.at ? ` · <span class="sub">${esc(when(x.at))}, ${esc(x.actor_name)}</span>` : ''}\n<del>${esc(x.old_text)}</del>\n${esc(x.new_text)}</div>`;
+async function txLogDialog() {
+  let l; try { l = await api('GET', '/api/texts/log'); } catch (e) { return toast(e.message); }
+  openDialog(`<div class="txform"><h2 style="margin-top:0">${esc(t('tx_log'))}</h2>${l.length ? l.map(txDiff).join('') : `<p class="sub">${esc(t('tx_log_none'))}</p>`}</div>`, t('close'), () => {});
+}
+
 // Datenschutzhinweis (überall über Links mit data-privacy erreichbar), angemeldet mit „Konto löschen“
 function privacyDialog() {
   const paras = t('privacy_text').split('\n\n').map(x => `<p>${esc(x)}</p>`).join('');
@@ -1050,6 +1197,7 @@ async function devicesDialog() {
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-privacy]')) { e.preventDefault(); privacyDialog(); }
   if (e.target.closest('[data-devices]')) { e.preventDefault(); devicesDialog(); }
+  if (e.target.closest('[data-texts]')) { e.preventDefault(); openTexts(); }
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /*BOOT*/
