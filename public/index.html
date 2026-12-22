@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gruppenkasse</title>
-<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#1d6b49">
@@ -482,10 +481,10 @@ addEventListener('appinstalled', () => { installEvt = null; installHint(); toast
 function installHint() {
   const el = $('#inst'); if (!el) return;
   const ios = !installEvt && isIOS();
-  if (isApp() || LS.get('noinstall') || !(installEvt || ios)) { el.innerHTML = ''; return; }
+  if (isApp() || LS.get('noinstall_' + state.clubId) || !(installEvt || ios)) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="notice"><span class="grow">${esc(t(ios ? 'inst_ios' : 'inst_text'))}</span><span class="btns">${ios ? '' : `<button class="btn" id="instgo">${esc(t('inst_btn'))}</button>`}
     <button class="ghost small" id="insthide">${esc(t('inst_hide'))}</button></span></div>`;
-  $('#insthide').onclick = () => { LS.set('noinstall', '1'); installHint(); };
+  $('#insthide').onclick = () => { LS.set('noinstall_' + state.clubId, '1'); installHint(); };
   // Der Browser erlaubt den Dialog pro Ereignis nur einmal
   if ($('#instgo')) $('#instgo').onclick = async () => { const ev = installEvt; installEvt = null; installHint(); try { await ev.prompt(); } catch {} };
 }
@@ -545,13 +544,21 @@ function applyBrand(name) {
   const n = name || state.cfg.appName;
   document.title = n;
   const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = n;
-  const l = document.querySelector('link[rel="manifest"]');
-  if (l) l.href = '/manifest.webmanifest' + (name ? '?n=' + encodeURIComponent(name) + '&c=' + state.clubId : '');
+  // Im Browser hat jede Gruppe eine eigene Adresse (/g/ID/), damit sich jede einzeln installieren lässt. In der installierten
+  // App bleibt die Adresse stehen, sonst blendet Chrome beim Gruppenwechsel eine Adressleiste ein.
+  const path = name ? `/g/${state.clubId}/` : '/';
+  if (state.cfg.paths && !isApp() && location.pathname !== path) history.replaceState(null, '', path);
+  // Die App-Beschreibung (Manifest) kommt erst hier dazu, damit nie die allgemeine statt der Gruppe angeboten wird
+  let l = document.querySelector('link[rel="manifest"]');
+  const href = '/manifest.webmanifest' + (name ? '?n=' + encodeURIComponent(name) + '&c=' + state.clubId : '');
+  // Neue Gruppe: das bisherige Angebot gilt nicht mehr, der Browser meldet sich für die neue Gruppe erneut
+  if (!l) { l = document.createElement('link'); l.rel = 'manifest'; l.href = href; document.head.append(l); }
+  else if (l.getAttribute('href') !== href) { installEvt = null; l.href = href; }
 }
 
 async function enter() {
   if (!state.me.clubs.length) return renderWelcome();
-  const saved = Number(new URLSearchParams(location.search).get('c')) || Number(LS.get('club'));
+  const saved = Number((/^\/g\/(\d+)\//.exec(location.pathname) || [])[1]) || Number(new URLSearchParams(location.search).get('c')) || Number(LS.get('club'));
   if (!state.me.clubs.some(c => c.id === state.clubId))
     state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
   LS.set('club', state.clubId);
@@ -593,6 +600,13 @@ async function act(fn) {
     await load(); render();
   } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); }
 }
+
+// Anmeldelink in einem anderen Fenster geöffnet: beim Zurückkehren zur Anmeldeseite direkt weiter
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || state.screen !== 'login') return;
+  try { await api('GET', '/api/me'); } catch { return; }
+  if (state.screen === 'login') boot();
+});
 
 let offlineTimer = null;
 function renderOffline() {

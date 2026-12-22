@@ -499,7 +499,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY, version: APP_VERSION, texts: uiTexts() }));
+app.get('/api/config', (req, res) => res.json({ appName: APP_NAME, inviteOnly: INVITE_ONLY, version: APP_VERSION, texts: uiTexts(), paths: true }));
 
 // ---------- Anmeldung ----------
 const lastMail = new Map();
@@ -1814,7 +1814,10 @@ app.get('/manifest.webmanifest', (req, res) => {
   const gid = /^\d{1,9}$/.test(String(req.query.c || '')) ? String(req.query.c) : '';
   const nm = gn || APP_NAME;
   res.type('application/manifest+json').json({
-    name: nm, short_name: nm.slice(0, 12), start_url: gn && gid ? '/?c=' + gid : '/', id: gn && gid ? '/?c=' + gid : '/', scope: '/', display: 'standalone',
+    name: nm, short_name: nm.slice(0, 12), start_url: gn && gid ? `/g/${gid}/` : '/',
+    // Eigener Adressbereich (scope) je Gruppe: sonst hält Chrome nach der ersten installierten Gruppe alle anderen für installiert.
+    // Die id bleibt wie früher, damit bereits installierte Apps aktualisiert und nicht verdoppelt werden.
+    id: gn && gid ? '/?c=' + gid : '/', scope: gn && gid ? `/g/${gid}/` : '/', display: 'standalone',
     background_color: '#f1f4f0', theme_color: '#1d6b49',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
@@ -1827,7 +1830,8 @@ app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type
 // und persönlichen Links (?claim=) stehen Gruppenname und Hinweis im Titel, sonst der App-Name.
 // Nur der <head> ändert sich; das Skript bleibt gleich, damit seine Prüfsumme in der Content-Security-Policy gilt.
 const INDEX_HTML = require('fs').readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-app.get(['/', '/index.html'], (req, res) => {
+app.get(/^\/g\/\d{1,9}$/, (req, res) => res.redirect(302, req.path + '/'));
+app.get(['/', '/index.html', /^\/g\/\d{1,9}\/$/], (req, res) => {
   let title = APP_NAME, desc = M(req, 'og_desc');
   const join = typeof req.query.join === 'string' ? clean(req.query.join, 40) : '';
   const claim = typeof req.query.claim === 'string' ? clean(req.query.claim, 200) : '';
