@@ -991,7 +991,7 @@ club.get('/users', (req, res) => {
   const acc = req.club.account_mode ? accounts(req.club.id) : null;
   res.json(rows.map((r) => ({
     id: r.id, name: r.name, is_admin: !!r.is_admin, is_treasurer: !!r.is_treasurer, pending: !!r.pending, total_cents: r.total_cents, count: r.count,
-    ...(acc ? acc.get(r.id) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 } : {}),
+    ...(acc ? acc.get(r.id) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0, open_count: 0 } : {}),
     ...(req.club.is_admin ? { email: r.pending ? null : r.email, ...(r.pending ? { claim_code: r.claim_code } : {}),
       ...(!r.pending && unclaimable(req.club.id, r.id) ? { claimed_from: db.prepare('SELECT claimed_from FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, r.id).claimed_from } : {}) } : {}),
   })));
@@ -1008,6 +1008,17 @@ function accounts(cid) {
   for (const r of db.prepare(`SELECT user_id id, status, SUM(amount_cents) c FROM deposits WHERE club_id = ? AND status IN ('confirmed','pending') GROUP BY user_id, status`).all(cid))
     get(r.id)[r.status === 'confirmed' ? 'deposit_cents' : 'waiting_cents'] = r.c;
   for (const a of m.values()) a.balance_cents = a.deposit_cents - a.open_cents;
+  // Anzahl offener Stück: Einzahlungen decken die ältesten Einträge zuerst, Stück für Stück; der Rest ist offen
+  const credit = new Map([...m].map(([id, a]) => [id, a.deposit_cents]));
+  for (const p of db.prepare(`SELECT p.receiver_id id, p.quantity q, p.amount_cents c ${OPEN_PEN} ORDER BY p.created_at, p.id`).all(cid)) {
+    const a = get(p.id); a.open_count = a.open_count || 0;
+    const q = Math.max(1, p.q), unit = p.c / q;
+    for (let i = 0; i < q; i++) {
+      const left = credit.get(p.id) || 0;
+      if (left >= unit - 1e-9) credit.set(p.id, left - unit); else { credit.set(p.id, 0); a.open_count++; }
+    }
+  }
+  for (const a of m.values()) a.open_count = a.open_count || 0;
   return m;
 }
 const accountOnly = (req, res, next) => req.club.account_mode ? next() : res.status(400).json({ error: M(req, 'e_account_off') });
@@ -1024,7 +1035,7 @@ club.get('/accounts/:uid', accountOnly, (req, res) => {
   if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
   const pens = db.prepare(`SELECT p.id, p.created_at, p.type_name, p.quantity, p.amount_cents ${OPEN_PEN} AND p.receiver_id = ? ORDER BY p.created_at DESC, p.id DESC`).all(cid, uid);
   const deps = db.prepare(`${DEP_SELECT} WHERE d.club_id = ? AND d.user_id = ? ORDER BY d.created_at DESC, d.id DESC`).all(cid, uid).map(depRow);
-  res.json({ ...(accounts(cid).get(uid) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 }), entries: pens, deposits: deps });
+  res.json({ ...(accounts(cid).get(uid) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0, open_count: 0 }), entries: pens, deposits: deps });
 });
 // Offene Einzahlungsmeldungen der Gruppe (für Admins)
 club.get('/deposits/pending', accountOnly, adminOnly, (req, res) => {
