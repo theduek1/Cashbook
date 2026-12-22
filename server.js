@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -275,6 +275,7 @@ addCol('clubs', 'default_type_id', 'INTEGER');
 addCol('sessions', 'created_at', 'INTEGER');
 addCol('sessions', 'last_seen', 'INTEGER');
 addCol('sessions', 'device', 'TEXT');
+addCol('sessions', 'mode', 'TEXT'); // 'app' (installiert geöffnet) oder 'browser', Stand der letzten Nutzung
 // E-Mail-Adresse ändern: Zeitpunkt der letzten Änderung (Sperrfrist) und offene Bestätigungen an die neue Adresse
 addCol('users', 'email_changed_at', 'INTEGER');
 // Selbst zuordnen: Wer über den allgemeinen Einladungslink neu beitritt, darf sich einmal einer vom Admin angelegten,
@@ -678,6 +679,8 @@ function auth(req, res, next) {
       req.user = row; req.sid = m[1];
       // letzte Nutzung höchstens alle 10 Minuten speichern
       db.prepare('UPDATE sessions SET last_seen = ? WHERE id_hash = ? AND (last_seen IS NULL OR last_seen < ?)').run(now(), sha(m[1]), now() - 10 * 60 * 1000);
+      const mode = req.headers['x-mode'];
+      if (mode === 'app' || mode === 'browser') db.prepare('UPDATE sessions SET mode = ? WHERE id_hash = ? AND mode IS NOT ?').run(mode, sha(m[1]), mode);
       return next();
     }
   }
@@ -809,10 +812,10 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
 const sessId = (h) => h.slice(0, 16);
 app.get('/api/sessions', auth, (req, res) => {
   const cur = sha(req.sid);
-  res.json(db.prepare('SELECT id_hash, created_at, last_seen, device FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY (id_hash = ?) DESC, COALESCE(last_seen, 0) DESC')
+  res.json(db.prepare('SELECT id_hash, created_at, last_seen, device, mode FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY (id_hash = ?) DESC, COALESCE(last_seen, 0) DESC')
     .all(req.user.id, now(), cur).map((s) => ({
       id: sessId(s.id_hash), current: s.id_hash === cur, device: s.device,
-      created_at: s.created_at ? new Date(s.created_at).toISOString() : null, last_seen: s.last_seen ? new Date(s.last_seen).toISOString() : null,
+      mode: s.mode || null, created_at: s.created_at ? new Date(s.created_at).toISOString() : null, last_seen: s.last_seen ? new Date(s.last_seen).toISOString() : null,
     })));
 });
 // Ein Gerät abmelden ({ id }) oder alle anderen ({ others: true })

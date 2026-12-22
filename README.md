@@ -88,6 +88,7 @@ Die Seite ist eine installierbare Web-App (Manifest, Icon, Service Worker) und b
 - iPhone/iPad (Safari): Teilen → „Zum Home-Bildschirm“.
 - Android (Chrome): Menü ⋮ → „App installieren“.
 - PC/Mac (Chrome/Edge): Installieren-Symbol in der Adressleiste.
+In Chrome und Edge erscheint in der Gruppe ein Knopf „Als App installieren“, auf iPhone und iPad eine kurze Anleitung. Wer die Seite schon als App öffnet, sieht nichts; „Nicht mehr anzeigen“ gilt für dieses Gerät. Im Browser lässt sich auf dem iPhone nicht erkennen, ob die App installiert ist. Unter „Angemeldete Geräte“ steht, ob ein Gerät zuletzt die App oder den Browser genutzt hat.
 Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfläche angezeigt, Daten gibt es nur online.
 
 ## Gruppe löschen
