@@ -70,12 +70,14 @@ function players(m) {
   screen = 'players'; after(60000, home);
   const full = () => m.a.length === m.size && m.b.length === m.size, chip = (k, v, on, l) => `<button type="button" data-${k}="${v}" aria-pressed="${on}">${esc(l)}</button>`;
   const top = $('.people') ? $('.people').scrollTop : 0;
-  app.innerHTML = `<header><h1>${esc(t('g_who'))}</h1><button type="button" id="back">${esc(t('cancel'))}</button></header>
+  app.innerHTML = `<header><h1>${esc(t('g_who'))}</h1><div class="hb">${data.manage ? `<button type="button" id="edit">${esc(t('p_edit'))}</button>` : ''}<button type="button" id="back">${esc(t('cancel'))}</button></div></header>
     <div class="opts"><div>${data.games.types.map((x) => chip('ty', x.id, x.id === m.type, x.name)).join('')}</div><div>${chip('sz', 1, m.size === 1, t('g_single'))}${chip('sz', 2, m.size === 2, t('g_team'))}</div></div>
-    <div class="grid people">${data.people.map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s ? `<small>${esc(t(s === 'a' ? 'g_s1' : 'g_s2'))}</small>` : ''}</button>`; }).join('')}</div>
+    <div class="grid people">${data.people.filter((p) => !p.hidden).map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s || p.guest ? `<small>${esc(t(s === 'a' ? 'g_s1' : s ? 'g_s2' : 'p_guest'))}</small>` : ''}</button>`; }).join('')}${data.manage ? `<button type="button" class="new" id="new" data-i="+">${esc(t('p_add'))}</button>` : ''}</div>
     <footer class="big"><div class="sub">${esc(full() ? t('g_vs', { a: pSide(m.a), b: pSide(m.b) }) : t(m.a.length < m.size ? 'g_h1' : 'g_h2'))}</div><button type="button" class="go" id="next" ${full() ? '' : 'disabled'}>${esc(t('g_next'))}</button></footer>`;
   $('.people').scrollTop = top;
   $('#back').onclick = home;
+  if ($('#new')) $('#new').onclick = () => newPlayer(m);
+  if ($('#edit')) $('#edit').onclick = () => { note = ''; noteErr = false; editPlayers(m); };
   $('#next').onclick = () => result({ la: 0, lb: 0, x: {}, ...m });
   app.querySelectorAll('[data-ty]').forEach((b) => { b.onclick = () => players({ ...m, type: Number(b.dataset.ty) }); });
   app.querySelectorAll('[data-sz]').forEach((b) => { b.onclick = () => { const z = Number(b.dataset.sz); players({ ...m, size: z, a: m.a.slice(0, z), b: m.b.slice(0, z) }); }; });
@@ -83,6 +85,45 @@ function players(m) {
     const id = Number(el.dataset.p), a = m.a.filter((x) => x !== id), b = m.b.filter((x) => x !== id);
     if (a.length === m.a.length && b.length === m.b.length) { if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id); else return; }
     players({ ...m, a, b });
+  }; });
+}
+// Gast anlegen: er ist danach gleich ausgewählt, wenn noch ein Platz frei ist
+function newPlayer(m) {
+  screen = 'new'; note = ''; noteErr = false;
+  const wait = () => after(90000, home); wait();
+  app.innerHTML = `<header><h1>${esc(t('p_new'))}</h1><button type="button" id="back">${esc(t('cancel'))}</button></header>
+    <form id="nf"><label for="nn" class="sub">${esc(t('p_name'))}</label><input id="nn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-describedby="note">
+      <div class="sub">${esc(t('p_hint'))}</div><div id="note" class="err" role="alert"></div><div class="fb"><button class="go" id="ns">${esc(t('p_save'))}</button></div></form>`;
+  $('#back').onclick = () => players(m); $('#nn').oninput = () => { wait(); message('', true); }; $('#nn').focus();
+  $('#nf').onsubmit = async (e) => {
+    e.preventDefault(); if (busy) return;
+    const name = $('#nn').value.trim(); if (!name) return $('#nn').focus();
+    busy = true; $('#ns').disabled = true;
+    try {
+      const { id } = await api('POST', '/people', { name }); await load().catch(() => {});
+      if (!data.people.some((p) => p.id === id)) data.people.push({ id, name, guest: true, removable: true });
+      const a = [...m.a], b = [...m.b]; if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id);
+      players({ ...m, a, b });
+    } catch (er) { if (er.status === 401) locked(); else { $('#ns').disabled = false; message(er.status ? er.message : t('offline'), true); } }
+    busy = false;
+  };
+}
+function editPlayers(m) {
+  screen = 'edit'; after(60000, home);
+  const top = $('.people') ? $('.people').scrollTop : 0;
+  app.innerHTML = `<header><h1>${esc(t('p_edit_t'))}</h1><button type="button" class="go" id="back">${esc(t('ok'))}</button></header>
+    <div class="grid people edit">${data.people.map((p) => { const k = p.hidden ? 'show' : p.removable ? 'del' : 'hide'; return `<button type="button" data-e="${p.id}" data-k="${k}" data-i="${esc([...p.name][0])}" class="${p.hidden ? 'off' : ''}">${esc(p.name)}<small class="${k}">${esc(t('p_' + k))}</small></button>`; }).join('')}</div>
+    <footer><div id="note" class="${noteErr ? 'err' : 'sub'}" role="status">${esc(note || t('p_info'))}</div></footer>`;
+  $('.people').scrollTop = top;
+  $('#back').onclick = () => { note = ''; noteErr = false; players(m); };
+  app.querySelectorAll('[data-e]').forEach((el) => { el.onclick = async () => {
+    if (busy) return; busy = true;
+    const id = Number(el.dataset.e), k = el.dataset.k; note = ''; noteErr = false;
+    try { await (k === 'del' ? api('DELETE', '/people/' + id) : api('PATCH', '/people/' + id, { hidden: k === 'hide' })); await load(); }
+    catch (e) { if (e.status === 401) { busy = false; return locked(); } note = e.status ? e.message : t('offline'); noteErr = true; }
+    busy = false;
+    const gone = (u) => { const p = data.people.find((x) => x.id === u); return !p || p.hidden; };
+    if (screen === 'edit') editPlayers({ ...m, a: m.a.filter((u) => !gone(u)), b: m.b.filter((u) => !gone(u)) });
   }; });
 }
 function result(m) {
@@ -128,7 +169,7 @@ function who() {
   if (data.games) after(30000, home);
   const top = $('.people') ? $('.people').scrollTop : 0;
   app.innerHTML = `<header><h1>${esc(t('who'))}</h1>${data.games ? `<button type="button" id="back">${esc(t('cancel'))}</button>` : `<div class="sub">${esc(data.club)}</div>`}</header>
-    <div class="grid people">${data.people.map((p) => `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}">${esc(p.name)}</button>`).join('')}</div>
+    <div class="grid people">${data.people.filter((p) => !p.hidden && !p.guest).map((p) => `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}">${esc(p.name)}</button>`).join('')}</div>
     ${footer(data.games ? '' : fullBtn())}`;
   $('.people').scrollTop = top;
   app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { note = ''; noteErr = false; drink(data.people.find((p) => p.id === Number(b.dataset.p))); }; });

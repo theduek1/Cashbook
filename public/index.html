@@ -111,6 +111,7 @@ dialog:has(.txform){width:min(680px,94vw)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 dialog .chips button{background:none;color:var(--ink);border-color:var(--line);border-radius:99px;padding:6px 14px}
 dialog .chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+dialog .chips .addg{border-style:dashed;color:var(--accent)}#ggf[hidden]{display:none}
 dialog .chips button:disabled{opacity:.35;cursor:default}
 .legs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
 .step{display:flex;align-items:center;justify-content:center;gap:4px}.step output{font-size:28px;font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}
@@ -236,6 +237,8 @@ de: {
     tb_g_wins: '{name} gewinnen', tb_g_save: 'Speichern', tb_g_saved: '{type} gespeichert', tb_g_table: 'Zur Tabelle', tb_g_again: 'Revanche', tb_g_auto: 'Ohne weiteren Tipp erscheint nach 15 Sekunden wieder die Tabelle.',
     tb_g_less: '{s}: weniger', tb_g_more: '{s}: mehr', tb_g_undone: 'Spiel zurückgenommen', tb_g_notypes: 'Im Katalog ist kein Spieltyp aktiv.', tb_today: 'heute {t}', tb_yesterday: 'gestern',
     tbl_drinks: 'Getränke am Tablet anbieten', tbl_hint_g: 'Ein Tablet neben der Scheibe zeigt die Tabelle, und ihr tragt dort Spiele ein. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', set_tablet_drinks: 'Getränke am Tablet',
+    guest_make: 'Zum Gast machen', guest_as: 'Als Gast: zahlt keinen Einsatz und keine Runde', guest_new: '+ Gast', guest_name: 'Name des Gasts', guest_free: 'Gäste zahlen weder Einsatz noch Runde.',
+    tbl_people: 'Spieler am Tablet verwalten', tbl_people_hint: 'Am Tablet lassen sich Gäste hinzufügen und Personen ausblenden. Gäste zahlen keinen Einsatz und keine Runde.', set_tablet_people: 'Spieler am Tablet verwalten', guest: 'Gast', guest_member: 'Zum Mitglied machen', tb_p_add: 'Spieler', tb_p_edit: 'Bearbeiten', tb_p_edit_t: 'Spieler bearbeiten', tb_p_new: 'Neuer Spieler', tb_p_name: 'Name', tb_p_save: 'Hinzufügen', tb_p_guest: 'Gast', tb_p_hint: 'Gäste spielen ohne Einsatz mit.', tb_p_hide: 'Ausblenden', tb_p_show: 'Einblenden', tb_p_del: 'Entfernen', tb_p_info: 'Ausgeblendete fehlen nur in der Auswahl, ihre Spiele bleiben.',
     tb_who: 'Wer bist du?', tb_what: '{name}, was nimmst du?', tb_usual: 'Wie immer', tb_back: 'Zurück', tb_tap: 'Ein Tipp trägt sofort ein.',
     tb_done: '{item} für {name}', tb_undo: 'Rückgängig', tb_undone: 'Eintrag zurückgenommen', tb_ok: 'Fertig', tb_auto: 'Nach 5 Sekunden geht es von selbst zurück zur Auswahl.',
     tb_balance: 'Guthaben {a}', tb_debt: 'Offen {a}', tb_offline: 'Keine Verbindung. Es wird weiter versucht.', tb_setup: 'Dieses Gerät als Tablet einrichten?', tb_setup_text: 'Danach kann hier jede Person der Gruppe ohne Anmeldung eintragen.',
@@ -350,6 +353,8 @@ en: {
     tb_g_wins: '{name} win', tb_g_save: 'Save', tb_g_saved: '{type} saved', tb_g_table: 'To the table', tb_g_again: 'Rematch', tb_g_auto: 'The table returns after 15 seconds.',
     tb_g_less: '{s}: less', tb_g_more: '{s}: more', tb_g_undone: 'Game undone', tb_g_notypes: 'No game type is active in the catalog.', tb_today: 'today {t}', tb_yesterday: 'yesterday',
     tbl_drinks: 'Offer drinks on the tablet', tbl_hint_g: 'A tablet next to the board shows the table, and you record games there. No sign-in and no access to settings, email addresses or the log.', set_tablet_drinks: 'Drinks on tablet',
+    guest_make: 'Make a guest', guest_as: 'As a guest: pays no stake and no round', guest_new: '+ Guest', guest_name: 'Guest’s name', guest_free: 'Guests pay neither stake nor round.',
+    tbl_people: 'Manage players on the tablet', tbl_people_hint: 'Guests can be added and people hidden on the tablet. Guests pay no stake and no round.', set_tablet_people: 'Manage players on the tablet', guest: 'Guest', guest_member: 'Make a member', tb_p_add: 'Player', tb_p_edit: 'Edit', tb_p_edit_t: 'Edit players', tb_p_new: 'New player', tb_p_name: 'Name', tb_p_save: 'Add', tb_p_guest: 'Guest', tb_p_hint: 'Guests play without a stake.', tb_p_hide: 'Hide', tb_p_show: 'Show', tb_p_del: 'Remove', tb_p_info: 'Hidden players are only missing from the selection; their games stay.',
     tb_who: 'Who are you?', tb_what: '{name}, what are you having?', tb_usual: 'The usual', tb_back: 'Back', tb_tap: 'One tap adds it right away.',
     tb_done: '{item} for {name}', tb_undo: 'Undo', tb_undone: 'Entry undone', tb_ok: 'Done', tb_auto: 'Returns to the selection after 5 seconds.',
     tb_balance: 'Credit {a}', tb_debt: 'Owed {a}', tb_offline: 'No connection. Still trying.', tb_setup: 'Set up this device as a tablet?', tb_setup_text: 'After that, anyone in the group can add entries here without signing in.',
@@ -464,6 +469,8 @@ it: {
     tb_g_wins: '{name} vincono', tb_g_save: 'Salva', tb_g_saved: '{type} salvata', tb_g_table: 'Alla classifica', tb_g_again: 'Rivincita', tb_g_auto: 'Dopo 15 secondi torna la classifica.',
     tb_g_less: '{s}: meno', tb_g_more: '{s}: più', tb_g_undone: 'Partita annullata', tb_g_notypes: 'Nel catalogo non c’è nessun tipo di partita attivo.', tb_today: 'oggi {t}', tb_yesterday: 'ieri',
     tbl_drinks: 'Offri bevande sul tablet', tbl_hint_g: 'Un tablet accanto al bersaglio mostra la classifica e lì inserite le partite. Senza accesso e senza vedere impostazioni, e-mail o registro.', set_tablet_drinks: 'Bevande sul tablet',
+    guest_make: 'Rendi ospite', guest_as: 'Come ospite: non paga né quota né giro', guest_new: '+ Ospite', guest_name: 'Nome dell’ospite', guest_free: 'Gli ospiti non pagano né quota né giro.',
+    tbl_people: 'Gestisci i giocatori sul tablet', tbl_people_hint: 'Sul tablet si possono aggiungere ospiti e nascondere persone. Gli ospiti non pagano né quota né giro.', set_tablet_people: 'Gestione giocatori sul tablet', guest: 'Ospite', guest_member: 'Rendi membro', tb_p_add: 'Giocatore', tb_p_edit: 'Modifica', tb_p_edit_t: 'Modifica giocatori', tb_p_new: 'Nuovo giocatore', tb_p_name: 'Nome', tb_p_save: 'Aggiungi', tb_p_guest: 'Ospite', tb_p_hint: 'Gli ospiti giocano senza quota.', tb_p_hide: 'Nascondi', tb_p_show: 'Mostra', tb_p_del: 'Rimuovi', tb_p_info: 'Chi è nascosto manca solo nella selezione; le sue partite restano.',
     tb_who: 'Chi sei?', tb_what: '{name}, cosa prendi?', tb_usual: 'Il solito', tb_back: 'Indietro', tb_tap: 'Basta un tocco per registrare.',
     tb_done: '{item} per {name}', tb_undo: 'Annulla', tb_undone: 'Voce annullata', tb_ok: 'Fatto', tb_auto: 'Dopo 5 secondi si torna alla selezione.',
     tb_balance: 'Credito {a}', tb_debt: 'Da pagare {a}', tb_offline: 'Nessuna connessione. Nuovo tentativo in corso.', tb_setup: 'Configurare questo dispositivo come tablet?', tb_setup_text: 'Dopo, chiunque nel gruppo potrà registrare qui senza accedere.',
@@ -973,12 +980,12 @@ function viewBoard() {
   const accSum = (u) => { const b = u.balance_cents || 0; return `<button class="who-link" data-acc="${u.id}"><div class="sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : modern() ? 'debt' : ''}">${eur(Math.abs(b))}</div>
     <div class="sub" style="text-align:right">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</div></button>`; };
   const draw = () => {
-    const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
+    const list = users.filter(u => matches(state.q, u.name) && !(u.hidden && !u.total_cents && !u.balance_cents)), sum = list.reduce((s, u) => s + u.total_cents, 0);
     const debt = list.reduce((s, u) => s + Math.min(0, u.balance_cents || 0), 0), credit = list.reduce((s, u) => s + Math.max(0, u.balance_cents || 0), 0);
     // Im modernen Design steht die eigene Person schon oben auf der Karte
     const rows = modern() && state.club.self_only ? list.filter(u => u.id !== me) : list;
     $('#list').innerHTML = (list.length ? rows.map(u => `
-    <div class="row">${avatar(u)}<div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
+    <div class="row">${avatar(u)}<div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t(u.guest ? 'guest' : 'pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
     ${acc ? (u.open_count ? `<div class="sub">${esc(t('acc_open_n', { items: nItems(u.open_count) }))}</div>` : '') : `<div class="sub">${esc(nItems(u.count))}</div>`}${acc ? '</button>' : ''}</div>
     ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
     ${(() => { const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
@@ -1162,7 +1169,7 @@ async function viewAudit() {
     if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : k === 'tablet_design' ? esc(t('ds_' + (x || 'std'))) : esc(x);
+      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' || k === 'tablet_people' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : k === 'tablet_design' ? esc(t('ds_' + (x || 'std'))) : esc(x);
       return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
@@ -1288,6 +1295,7 @@ function settleDialog() {
 // Tablets der Gruppe (nur Admins)
 async function tabletSection() {
   $('#tbg').onchange = (e) => act(() => capi('PATCH', '', { tablet_design: e.target.value }));
+  if ($('#tbp')) $('#tbp').onchange = (e) => act(() => capi('PATCH', '', { tablet_people: e.target.checked }));
   if ($('#tbk')) $('#tbk').onchange = (e) => act(() => capi('PATCH', '', { tablet_drinks: e.target.checked }));
   if ($('#tbb')) $('#tbb').onchange = (e) => act(() => capi('PATCH', '', { tablet_balance: e.target.checked }));
   $('#tbadd').onclick = async () => {
@@ -1333,17 +1341,18 @@ function viewClub() {
       <p class="sub">${tHtml('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
       <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
       ${c.tablet_ok ? `<h2>${esc(t('tbl_title'))}</h2><p class="sub">${esc(t(c.games ? 'tbl_hint_g' : 'tbl_hint'))}</p>
-        ${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbk" style="width:auto" ${c.tablet_drinks ? 'checked' : ''}> ${esc(t('tbl_drinks'))}</label>` : ''}
+        ${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbk" style="width:auto" ${c.tablet_drinks ? 'checked' : ''}> ${esc(t('tbl_drinks'))}</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbp" style="width:auto" ${c.tablet_people ? 'checked' : ''}> ${esc(t('tbl_people'))}</label><p class="sub">${esc(t('tbl_people_hint'))}</p>` : ''}
         ${c.account_mode && (!c.games || c.tablet_drinks) ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbb" style="width:auto" ${c.tablet_balance ? 'checked' : ''}> ${esc(t('tbl_balance'))}</label>` : ''}
         <label for="tbg">${esc(t('tbl_design'))}</label><select id="tbg">${designOptions(c.tablet_design)}</select>
         <div id="tbls" style="margin-top:10px"></div><p><button class="ghost small" id="tbadd">${esc(t('tbl_add'))}</button></p>` : ''}
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
-      <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>
+      <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="apg" style="width:auto"> ${esc(t('guest_as'))}</label>` : ''}
       <h2>${esc(t('members'))}</h2><p class="sub">${esc(countLine())}</p>
       <div class="filterrow"><select id="msort" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>` + sortUsers(state.users).map(u => u.pending ? `<div class="row"><div class="grow">
-        <div class="name">${esc(u.name)}<span class="badge">${esc(t('pending_badge'))}</span></div></div>
-        <div class="btns"><button class="ghost small" data-cc="${u.id}">${esc(t('claim_copy'))}</button>${navigator.share ? `<button class="ghost small" data-cs="${u.id}">${esc(t('share'))}</button>` : ''}
+        <div class="name">${esc(u.name)}<span class="badge">${esc(t(u.guest ? 'guest' : 'pending_badge'))}</span></div></div>
+        <div class="btns">${c.games ? `<button class="ghost small" data-gm="${u.id}" data-to="${u.guest ? 0 : 1}">${esc(t(u.guest ? 'guest_member' : 'guest_make'))}</button>` : ''}<button class="ghost small" data-cc="${u.id}">${esc(t('claim_copy'))}</button>${navigator.share ? `<button class="ghost small" data-cs="${u.id}">${esc(t('share'))}</button>` : ''}
         <button class="ghost small" data-cn="${u.id}">${esc(t('claim_regen'))}</button><button class="ghost small" data-pn="${u.id}">${esc(t('rename'))}</button>
         <button class="danger small" data-rm="${u.id}">${esc(t('remove'))}</button></div></div>`
       : `<div class="row"><div class="grow">
@@ -1377,11 +1386,14 @@ function viewClub() {
     const claimLink = (code) => `${location.origin}/?claim=${code}`;
     const codeOf = (id) => state.users.find(x => x.id === Number(id)).claim_code;
     $('#apf').onsubmit = (e) => { e.preventDefault();
-      act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value });
+      const guest = !!($('#apg') && $('#apg').checked);
+      act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value, ...(guest ? { guest } : {}) });
+        if (guest) return;
         try { await navigator.clipboard.writeText(claimLink(r.claim_code)); } catch {}
         toast(t('person_added')); }); };
     document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () =>
       (navigator.clipboard ? navigator.clipboard.writeText(claimLink(codeOf(b.dataset.cc))) : Promise.reject()).then(() => toast(t('copied')), () => toast(claimLink(codeOf(b.dataset.cc)))));
+    document.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => act(() => capi('PATCH', `/people/${b.dataset.gm}`, { guest: b.dataset.to === '1' })));
     document.querySelectorAll('[data-cs]').forEach(b => b.onclick = () =>
       navigator.share({ text: t('share_text', { group: c.name }), url: claimLink(codeOf(b.dataset.cs)) }).catch(() => {}));
     document.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
@@ -1523,14 +1535,15 @@ function gameDialog() {
   const last = G.list[0] && active.some(x => x.id === G.list[0].type_id) ? G.list[0].type_id : (active[0] || {}).id;
   openDialog(`<h2 style="margin-top:0">${esc(t('g_new'))}</h2>
     <label for="gty">${esc(t('g_type'))}</label><select id="gty">${active.map(x => `<option value="${x.id}" ${x.id === last ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    ${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${state.users.slice().sort((x, y) => x.name.localeCompare(y.name)).map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div>`).join('')}
+    ${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${state.users.filter(u => !u.hidden).sort((x, y) => x.name.localeCompare(y.name)).map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="${k}">${esc(t('guest_new'))}</button></div>`).join('')}
+    <div id="ggf" class="filterrow" style="margin:10px 0 0" hidden><input id="ggn" maxlength="40" autocomplete="off" placeholder="${esc(t('guest_name'))}" aria-label="${esc(t('guest_name'))}" aria-describedby="gge" style="flex:1;min-width:0;margin:0"><button type="button" class="btn" id="gga">${esc(t('add'))}</button></div><p class="err" id="gge" role="alert" style="margin:6px 0 0"></p>
     <p class="sub" style="margin:8px 0 0">${esc(t('g_side_hint'))}</p>
     <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><output id="go_${k}">0</output><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div>
     <p class="res" id="gres" aria-live="polite"></p>
     <details id="gmore"><summary>${esc(t('g_more'))}</summary><div id="gpl"></div></details>
     <h2 style="margin-top:12px">${esc(t('g_money'))}</h2>
     ${state.club.stake_cents ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="gst" style="width:auto"> ${esc(t('g_stake', { a: eur(state.club.stake_cents) }))}</label>` : ''}
-    <label for="grd">${esc(t('g_round'))}</label><select id="grd"><option value="">${esc(t('g_round_no'))}</option>${drinks.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select><p class="sub" id="grdi"></p>
+    <label for="grd">${esc(t('g_round'))}</label><select id="grd"><option value="">${esc(t('g_round_no'))}</option>${drinks.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select><p class="sub" id="grdi"></p><p class="sub" id="ggi" hidden>${esc(t('guest_free'))}</p>
     <p class="err" id="gerr" role="alert"></p>`, t('enter'), () => {});
   const x01 = () => (G.types.find(x => x.id === Number($('#gty').value)) || {}).x01;
   const upd = () => {
@@ -1539,13 +1552,36 @@ function gameDialog() {
     const full = d.a.length && d.b.length, done = full && d.la !== d.lb, w = d.la > d.lb ? d.a : d.b, l = d.la > d.lb ? d.b : d.a;
     $('#gres').textContent = done ? t(w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : '';
     const dr = drinks.find(x => x.id === Number($('#grd').value));
-    $('#grdi').textContent = dr && done ? t(l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(l), n: w.length, d: dr.name, a: eur(dr.amount_cents * w.length) }) : '';
+    const isG = (u) => !!(state.users.find(x => x.id === u) || {}).guest;
+    // Mit Gästen auf der Verliererseite: nur zeigen, was die übrigen tatsächlich zahlen (Anteil des Gasts entfällt)
+    if (dr && done && l.some(isG)) { const all = dr.amount_cents * w.length; $('#grdi').textContent = l.map((u, i) => (isG(u) ? '' : `${gName(u)}: ${eur(Math.floor(all / l.length) + (i < all % l.length ? 1 : 0))}`)).filter(Boolean).join(', '); }
+    else $('#grdi').textContent = dr && done ? t(l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(l), n: w.length, d: dr.name, a: eur(dr.amount_cents * w.length) }) : '';
+    $('#ggi').hidden = ![...d.a, ...d.b].some(isG);
     $('#gmore').hidden = !x01();
     $('#gpl').innerHTML = `<div class="pl sub"><span></span><span>${esc(t('g_180'))}</span><span>${esc(t('g_fin'))}</span></div>` + [...d.a, ...d.b].map(u => `<div class="pl"><span>${esc(gName(u))}</span><input type="number" inputmode="numeric" min="0" max="99" data-x="n180" data-u2="${u}" value="${(d.extra[u] || {}).n180 || ''}" aria-label="${esc(t('g_180') + ' ' + gName(u))}"><input type="number" inputmode="numeric" min="2" max="170" data-x="fin" data-u2="${u}" value="${(d.extra[u] || {}).fin || ''}" aria-label="${esc(t('g_fin') + ' ' + gName(u))}"></div>`).join('');
     document.querySelectorAll('[data-x]').forEach(i => i.oninput = () => { (d.extra[i.dataset.u2] = d.extra[i.dataset.u2] || {})[i.dataset.x] = Number(i.value) || 0; $('#gerr').textContent = ''; });
     $('#gerr').textContent = '';
   };
-  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const u = Number(b.dataset.u), k = b.dataset.s; d[k] = d[k].includes(u) ? d[k].filter(x => x !== u) : [...d[k], u]; upd(); });
+  const pick = (b) => { b.onclick = () => { const u = Number(b.dataset.u), k = b.dataset.s; d[k] = d[k].includes(u) ? d[k].filter(x => x !== u) : [...d[k], u]; upd(); }; };
+  document.querySelectorAll('[data-s]').forEach(pick);
+  // Gast direkt hier anlegen: er landet auf der Seite, bei der „+ Gast“ getippt wurde
+  let side = 'a', adding = false;
+  document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { side = b.dataset.ag; b.parentElement.after($('#ggf'), $('#gge')); $('#ggf').hidden = false; $('#gge').textContent = ''; $('#ggn').focus(); });
+  const addGuest = async () => {
+    const name = $('#ggn').value.trim(); if (adding || !name) return $('#ggn').focus();
+    adding = true;
+    try {
+      const r = await capi('POST', '/guests', { name });
+      const old = state.users.find(u => u.id === r.id);
+      if (old) delete old.hidden; else state.users.push({ id: r.id, name: r.name, guest: true, pending: true, total_cents: 0, count: 0 });
+      G.names[r.id] = r.name;
+      document.querySelectorAll('[data-ag]').forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = x.dataset.ag; b.dataset.u = r.id; b.textContent = r.name; x.before(b); pick(b); });
+      d[side].push(r.id); $('#ggn').value = ''; $('#ggf').hidden = true; $('#gge').textContent = ''; upd();
+    } catch (er) { $('#gge').textContent = er.message; }
+    adding = false;
+  };
+  $('#gga').onclick = addGuest;
+  $('#ggn').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addGuest(); } };
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
   $('#gty').onchange = upd; $('#grd').onchange = upd; upd();
   // Bei fehlenden Angaben bleibt der Dialog offen

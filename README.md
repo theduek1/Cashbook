@@ -191,3 +191,6 @@ Für ein Gerät neben der Maschine: Name antippen, Getränk antippen, fertig. Ve
 ## Design
 Jede Person wählt unter „Name & E-Mail“ zwischen „Standard“, „Modern Lila“ und „Modern Grün“; die Wahl gilt auf allen Geräten. Für die Tablets einer Gruppe wählt ein Admin unter „Gruppe“ → „Tablet“. Hell oder dunkel richtet sich immer nach dem Gerät.
 Technisch: `users.design` und `clubs.tablet_design`, in der Oberfläche `data-design` am `<html>`-Element. Alle Stile für „Modern“ beginnen mit `[data-design]`, der eigene Rahmen steht in `modernFrame()`.
+
+### Gäste und Spieler am Darten-Tablet
+In der App legt jedes Mitglied beim Eintragen eines Spiels mit „+ Gast“ einen Gast an, Admins auch unter „Gruppe“. Mit „Spieler am Tablet verwalten“ (anfangs aus) lassen sich am Tablet Gäste anlegen und Personen ausblenden. Gäste (`memberships.guest`) zahlen weder Einsatz noch Runde und erscheinen nicht bei den Getränken. Ein Gast ohne Spiele wird ganz gelöscht, sonst nur ausgeblendet (`memberships.tablet_hidden`). Meldet sich ein Gast über seinen persönlichen Link an, wird er normales Mitglied.
