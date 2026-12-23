@@ -123,10 +123,10 @@ summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
 .chg-item{padding:10px 0;border-top:1px solid var(--line)}.chg-item ul{margin:4px 0 0;padding-left:20px}.chg-item li{margin:3px 0}
 dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;border-radius:8px}
 /* ---- Design „Modern“ (data-design="violet|green"); Standard bleibt davon unberührt ---- */
-:root[data-design]{--bg:#f4f1ec;--card:#fff;--bar:#fff;--soft:#ece7df;--ink:#211e1b;--mute:#665f57;--line:#e2dcd3;--accent:#6a4bcf;--on-accent:#fff;--red:#b3261e;--warn:#9a4a05;--field:#f7f4f0;--shade:#0002}
+:root[data-design]{--bg:#f4f1ec;--card:#fff;--bar:#fff;--soft:#ece7df;--ink:#211e1b;--mute:#665f57;--line:#e2dcd3;--accent:#6a4bcf;--on-accent:#fff;--red:#b3261e;--warn:#9a4a05;--field:#f7f4f0;--shade:#0002;--plus:#1d6b49}
 :root[data-design=green]{--accent:#1d6b49}
-@media (prefers-color-scheme:dark){:root[data-design]:not([data-theme="light"]){--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006}:root[data-design=green]:not([data-theme="light"]){--accent:#5cc795;--on-accent:#0d1f16}}
-:root[data-design][data-theme="dark"]{--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006}
+@media (prefers-color-scheme:dark){:root[data-design]:not([data-theme="light"]){--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006;--plus:#5cc795}:root[data-design=green]:not([data-theme="light"]){--accent:#5cc795;--on-accent:#0d1f16}}
+:root[data-design][data-theme="dark"]{--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006;--plus:#5cc795}
 :root[data-design=green][data-theme="dark"]{--accent:#5cc795;--on-accent:#0d1f16}
 [data-design] main:has(.mtop){padding:18px 14px 132px}
 [data-design] button{border-radius:99px;padding:8px 16px}[data-design] button.small{padding:4px 12px}
@@ -144,7 +144,7 @@ dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;
 [data-design] .dayh{background:var(--card);border-radius:26px 26px 0 0;padding:17px 18px 13px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 [data-design] .dayh b{font-size:20px}[data-design] .dayh span{color:var(--mute);font-size:15px}
 [data-design] .row .name{font-size:17px}[data-design] .row .sum{font-size:17px}
-[data-design] .sum{color:var(--ink)}[data-design] .sum.debt{color:var(--red)}[data-design] .sum.credit{color:var(--ink)}[data-design] .sum.zero{color:var(--mute)}
+[data-design] .sum{color:var(--ink)}[data-design] .sum.debt{color:var(--red)}[data-design] .sum.credit,[data-design] .mbal b.credit{color:var(--plus)}[data-design] .sum.zero{color:var(--mute)}
 [data-design] .paid .sum{color:var(--mute)}
 .ava,.ico{width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700}
 .ava{background:var(--soft)}.ico{color:#1a1917}.ico.i0{background:#fb923c}.ico.i1{background:#4cb8f0}.ico.i2{background:#4ade80}.ico.i3{background:#fbbf24}.ico.i4{background:#c4b5fd}.ico.i5{background:#f87171}
@@ -661,7 +661,7 @@ function modernFrame(tabs) {
 }
 function mineCard() {
   const u = mineUser(), acc = !!state.club.account_mode, b = u.balance_cents || 0, q = state.club.self_only && quickType(), it = T();
-  const val = acc ? `<button class="who-link mbal" data-acc="${u.id}"><b class="${b < 0 ? 'debt' : ''}">${eur(Math.abs(b))}</b><span>${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}${u.open_count ? ', ' + esc(nItems(u.open_count)) : ''}</span></button>`
+  const val = acc ? `<button class="who-link mbal" data-acc="${u.id}"><b class="${b < 0 ? 'debt' : b > 0 ? 'credit' : ''}">${eur(Math.abs(b))}</b><span>${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}${u.open_count ? ', ' + esc(nItems(u.open_count)) : ''}</span></button>`
     : `<div class="mbal"><b>${eur(u.total_cents || 0)}</b><span>${esc(nItems(u.count || 0))}</span></div>`;
   return `<div class="mcard"><div class="mct"><span class="ico me">${icon('wallet')}</span>${esc(t(acc ? 'md_mine' : 'md_mine_n'))}</div>${val}
     ${u.waiting_cents ? `<p style="margin:10px 0 0"><span class="badge warn" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span></p>` : ''}

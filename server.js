@@ -657,15 +657,15 @@ const AUTH_COLORS = { // [Hintergrund, Karte, Text, Nebentext, Linie, Akzent, Sc
   violet: [['#f4f1ec', '#fff', '#211e1b', '#665f57', '#e2dcd3', '#6a4bcf', '#fff'], ['#1a1917', '#2b2826', '#f5f1ea', '#b8b0a6', '#45403c', '#a78bfa', '#17131f']],
   green: [['#f4f1ec', '#fff', '#211e1b', '#665f57', '#e2dcd3', '#1d6b49', '#fff'], ['#1a1917', '#2b2826', '#f5f1ea', '#b8b0a6', '#45403c', '#5cc795', '#0d1f16']],
 };
-const authPage = (req, email, body) => {
+const authPage = (req, email, body, title = 'page_title') => {
   const u = email && db.prepare('SELECT design FROM users WHERE email = ?').get(email);
   const d = u && AUTH_COLORS[u.design] ? u.design : '';
   const vars = (c) => ['bg', 'card', 'ink', 'mute', 'line', 'accent', 'on'].map((k, i) => `--${k}:${c[i]}`).join(';');
   return `<!doctype html><html lang="${langOf(req)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>${esc(M(req, 'page_title'))}</title><style>:root{${vars(AUTH_COLORS[d][0])}}@media (prefers-color-scheme:dark){:root{${vars(AUTH_COLORS[d][1])}}}
+<title>${esc(M(req, title))}</title><link rel="icon" href="/favicon.png"><style>:root{${vars(AUTH_COLORS[d][0])}}@media (prefers-color-scheme:dark){:root{${vars(AUTH_COLORS[d][1])}}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
 main{width:100%;max-width:380px;background:var(--card);text-align:center;${d ? 'border-radius:28px;padding:32px 22px 22px' : 'border:1px solid var(--line);border-radius:12px;padding:28px 20px 20px'}}
-h1{font-size:${d ? 30 : 26}px;line-height:1.2;letter-spacing:-.02em;margin:0 0 22px;overflow-wrap:anywhere}p{margin:0 0 20px;color:var(--mute)}
+h1{font-size:${d ? 30 : 26}px;line-height:1.2;letter-spacing:-.02em;margin:0 0 22px;overflow-wrap:anywhere}p{margin:0 0 20px;color:var(--mute);overflow-wrap:anywhere}
 .b{display:block;width:100%;border:0;cursor:pointer;font:600 18px/1.3 system-ui,sans-serif;padding:15px 20px;text-decoration:none;background:var(--accent);color:var(--on);border-radius:${d ? 99 : 6}px}.b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}</style></head>
 <body><main><h1>${esc(APP_NAME)}</h1>${body}</main></body></html>`;
 };
@@ -845,17 +845,17 @@ app.post('/api/me/email', auth, jsonOnly, async (req, res) => {
   }
   res.json({ ok: true });
 });
-const emailPage = (req, body) => `<!doctype html><html lang="${langOf(req)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(M(req, 'email_page_title'))}</title><link rel="icon" href="/favicon.png"><body style="font-family:system-ui;max-width:380px;margin:20vh auto;padding:0 16px;text-align:center">
-<h2>${esc(APP_NAME)}</h2>${body}`;
+const emailPage = (req, email, body) => authPage(req, email, body, 'email_page_title');
+const emailNote = (req, email, text) => emailPage(req, email, `<p>${esc(text)}</p><a class="b" href="/">${esc(M(req, 'email_page_open'))}</a>`);
 // Bestätigungsseite (GET verändert nichts, damit Mail-Scanner den Link nicht verbrauchen)
 app.get('/auth/email', (req, res) => {
-  res.type('html').send(emailPage(req, `<form method="post" action="/auth/email">
+  const row = db.prepare('SELECT u.email FROM email_changes e JOIN users u ON u.id = e.user_id WHERE e.token_hash = ?').get(sha(String(req.query.token || '')));
+  res.type('html').send(emailPage(req, row && row.email, `<form method="post" action="/auth/email">
 <input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
-<button style="font-size:18px;padding:12px 24px">${esc(M(req, 'email_page_btn'))}</button></form>`));
+<button class="b">${esc(M(req, 'email_page_btn'))}</button></form>`));
 });
 app.post('/auth/email', async (req, res) => {
-  const bad = () => res.status(400).type('html').send(emailPage(req, `<p>${esc(M(req, 'email_page_bad'))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
+  const bad = () => res.status(400).type('html').send(emailNote(req, null, M(req, 'email_page_bad')));
   if (crossSite(req)) return bad();
   const row = db.prepare('SELECT * FROM email_changes WHERE token_hash = ?').get(sha(String(req.body.token || '')));
   if (!row || row.expires_at < now()) return bad();
@@ -863,7 +863,7 @@ app.post('/auth/email', async (req, res) => {
   const err = user && emailCheck(req, user, row.new_email);
   if (!user || err) {
     db.prepare('DELETE FROM email_changes WHERE token_hash = ?').run(row.token_hash);
-    return res.status(400).type('html').send(emailPage(req, `<p>${esc(err || M(req, 'email_page_bad'))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
+    return res.status(400).type('html').send(emailNote(req, user && user.email, err || M(req, 'email_page_bad')));
   }
   const old = user.email;
   db.transaction(() => {
@@ -877,7 +877,7 @@ app.post('/auth/email', async (req, res) => {
   if (mailer) mailer.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to: old,
     subject: M(req, 'email_old_subject', { app: APP_NAME }), text: M(req, 'email_old_text', { app: APP_NAME, masked: maskMail(row.new_email) }) })
     .catch((e) => console.error('Benachrichtigung an alte Adresse fehlgeschlagen:', e.message));
-  res.type('html').send(emailPage(req, `<p>${esc(M(req, 'email_page_done', { email: row.new_email }))}</p><p><a href="/">${esc(M(req, 'email_page_open'))}</a></p>`));
+  res.type('html').send(emailNote(req, row.new_email, M(req, 'email_page_done', { email: row.new_email })));
 });
 
 // Eigenes Konto löschen (Datenschutz): Mailadresse und Name werden entfernt, Mitgliedschaften und Sitzungen gelöscht.
