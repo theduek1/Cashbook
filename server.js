@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -43,6 +43,7 @@ db.pragma('foreign_keys = ON');
 const LANGS = ['de', 'en', 'it'];
 const MSG = {
   de: {
+    e_tablet: 'Dieses Tablet ist nicht eingerichtet oder wurde gesperrt.', e_tablet_code: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte in der Gruppe einen neuen erzeugen.', e_tablet_limit: 'Es sind schon 10 Tablets eingerichtet. Bitte zuerst eines sperren.', e_tablet_group: 'Der Tablet-Modus geht nur in Gruppen, in denen Getränke eingetragen werden.', e_tablet_undo: 'Rückgängig geht nur kurz nach dem Eintragen.', e_tablet_fast: 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.',
     e_game_type: 'Bitte einen Spieltyp wählen.', e_game_sides: 'Auf beiden Seiten muss mindestens eine Person aus der Gruppe stehen, niemand auf beiden.', e_game_score: 'Es braucht einen Sieger, mit 0 bis 99 Runden pro Seite.', e_game_extra: '180er oder Finish sind nicht möglich.', e_game_perm: 'Nur wer das Spiel eingetragen hat oder ein Administrator darf es löschen.', e_game_archived: 'Das Spiel gehört zu einem abgerechneten Zeitraum und kann nicht gelöscht werden.', e_game_entry: 'Dieser Eintrag gehört zu einem Spiel. Lösche dafür das Spiel.', e_game_settings: 'Punkte pro Sieg (1 bis 10) und Startgeld prüfen.', game_stake: 'Startgeld {type}', game_round: 'Verloren: {drink}',
     e_operator_only: 'Nur für Betreiber.', e_text_nf: 'Dieser Text ist nicht bekannt.', e_text_ph: '{lang}: Diese Platzhalter müssen genau so vorkommen: {ph}', e_text_noph: '{lang}: In diesem Text sind keine Platzhalter in geschweiften Klammern erlaubt.', e_text_long: '{lang}: Der Text ist zu lang (höchstens {n} Zeichen).', e_text_import: 'Die Datei enthält keine passenden Texte.',
     e_email: 'Bitte eine gültige E-Mail-Adresse eingeben.', e_domain: 'Nur Adressen @{d} sind erlaubt.',
@@ -73,6 +74,7 @@ const MSG = {
     page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
   },
   en: {
+    e_tablet: 'This tablet is not set up or has been blocked.', e_tablet_code: 'The link has expired or was already used. Please create a new one in the group.', e_tablet_limit: '10 tablets are already set up. Please block one first.', e_tablet_group: 'Tablet mode only works in groups that record drinks.', e_tablet_undo: 'Undo only works shortly after adding.', e_tablet_fast: 'Too many entries in a short time. Please wait a moment.',
     e_game_type: 'Please choose a game type.', e_game_sides: 'Each side needs at least one person from the group, and nobody can be on both.', e_game_score: 'There must be a winner, with 0 to 99 rounds per side.', e_game_extra: 'These 180s or this finish are not possible.', e_game_perm: 'Only the person who recorded the game or an administrator can delete it.', e_game_archived: 'The game belongs to a settled period and cannot be deleted.', e_game_entry: 'This entry belongs to a game. Delete the game instead.', e_game_settings: 'Check points per win (1 to 10) and stake.', game_stake: 'Stake {type}', game_round: 'Lost: {drink}',
     e_operator_only: 'Operators only.', e_text_nf: 'This text is not known.', e_text_ph: '{lang}: These placeholders must appear exactly like this: {ph}', e_text_noph: '{lang}: Placeholders in curly brackets are not allowed in this text.', e_text_long: '{lang}: The text is too long ({n} characters at most).', e_text_import: 'The file contains no matching texts.',
     e_email: 'Please enter a valid email address.', e_domain: 'Only @{d} addresses are allowed.',
@@ -103,6 +105,7 @@ const MSG = {
     page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
   },
   it: {
+    e_tablet: 'Questo tablet non è configurato o è stato bloccato.', e_tablet_code: 'Il link è scaduto o è già stato usato. Creane uno nuovo nel gruppo.', e_tablet_limit: 'Ci sono già 10 tablet. Bloccane prima uno.', e_tablet_group: 'La modalità tablet funziona solo nei gruppi che registrano bevande.', e_tablet_undo: 'Si può annullare solo subito dopo l’inserimento.', e_tablet_fast: 'Troppe voci in poco tempo. Attendi un momento.',
     e_game_type: 'Scegli un tipo di partita.', e_game_sides: 'Ogni lato deve avere almeno una persona del gruppo e nessuno può stare su entrambi.', e_game_score: 'Serve un vincitore, con 0–99 round per lato.', e_game_extra: 'Questi 180 o questa chiusura non sono possibili.', e_game_perm: 'Solo chi ha inserito la partita o un amministratore può eliminarla.', e_game_archived: 'La partita appartiene a un periodo già chiuso e non può essere eliminata.', e_game_entry: 'Questa voce appartiene a una partita. Elimina la partita.', e_game_settings: 'Controlla i punti per vittoria (da 1 a 10) e la quota.', game_stake: 'Quota {type}', game_round: 'Persa: {drink}',
     e_operator_only: 'Solo per i gestori.', e_text_nf: 'Questo testo non è conosciuto.', e_text_ph: '{lang}: Questi segnaposto devono comparire esattamente così: {ph}', e_text_noph: '{lang}: In questo testo non sono ammessi segnaposto tra parentesi graffe.', e_text_long: '{lang}: Il testo è troppo lungo (al massimo {n} caratteri).', e_text_import: 'Il file non contiene testi corrispondenti.',
     e_email: 'Inserisci un indirizzo e-mail valido.', e_domain: 'Sono consentiti solo indirizzi @{d}.',
@@ -373,6 +376,18 @@ CREATE TABLE IF NOT EXISTS game_players (
 CREATE INDEX IF NOT EXISTS games_club ON games (club_id, id);
 CREATE INDEX IF NOT EXISTS game_players_club ON game_players (club_id);
 CREATE INDEX IF NOT EXISTS penalties_game ON penalties (game_id) WHERE game_id IS NOT NULL;
+`);
+// Tablets: ein Gerät neben der Maschine, das nur eintragen darf. Link und Gerätekennung liegen nur als Prüfsumme in der Datenbank.
+addCol('clubs', 'tablet_balance', 'INTEGER NOT NULL DEFAULT 0');
+addCol('penalties', 'tablet_id', 'INTEGER');
+db.exec(`
+CREATE TABLE IF NOT EXISTS tablets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  code_hash TEXT, code_expires INTEGER,
+  token_hash TEXT, device TEXT,
+  created_at TEXT NOT NULL, last_seen INTEGER);
+CREATE UNIQUE INDEX IF NOT EXISTS tablets_token ON tablets (token_hash) WHERE token_hash IS NOT NULL;
 `);
 const defaultGameTypes = (cid) => {
   if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
@@ -909,7 +924,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.games, c.win_points, c.stake_cents, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.games, c.win_points, c.stake_cents, c.tablet_balance, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -997,6 +1012,7 @@ club.get('/', (req, res) => res.json({
   account_mode: !!req.club.account_mode,
   cashbook: !!req.club.cashbook,
   games: !!req.club.games, win_points: req.club.win_points, stake_cents: req.club.stake_cents,
+  tablet_ok: tabletOk(req.club), tablet_balance: !!req.club.tablet_balance,
   is_treasurer: !!req.club.is_treasurer,
   ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
   claimable: claimable(req),
@@ -1039,6 +1055,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
     if (up.cashbook && !db.prepare('SELECT cashbook_since FROM clubs WHERE id = ?').get(req.club.id).cashbook_since) up.cashbook_since = iso();
   }
   if ('games' in b) up.games = b.games ? 1 : 0;
+  if ('tablet_balance' in b) up.tablet_balance = b.tablet_balance ? 1 : 0;
   for (const [k, min, max] of [['win_points', 1, 10], ['stake_cents', 0, 100000]]) {
     if (!(k in b)) continue;
     if (!Number.isInteger(b[k]) || b[k] < min || b[k] > max) return res.status(400).json({ error: M(req, 'e_game_settings') });
@@ -1046,7 +1063,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents, tablet_balance FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   if (up.games && !before.games) {
     defaultGameTypes(req.club.id);
@@ -1338,6 +1355,13 @@ club.get('/penalties', (req, res) => {
     .all(req.club.id, currentSeason(req.club.id).id));
 });
 
+function learnQuick(cid, uid, typeId) {
+  const m = db.prepare('SELECT m.quick_type_id q, c.default_type_id d FROM memberships m JOIN clubs c ON c.id = m.club_id WHERE m.club_id = ? AND m.user_id = ?').get(cid, uid) || {};
+  const cur = m.q || m.d || (db.prepare('SELECT id FROM penalty_types WHERE club_id = ? AND active = 1 ORDER BY name COLLATE NOCASE LIMIT 1').get(cid) || {}).id;
+  const last = db.prepare('SELECT type_id FROM penalties WHERE club_id = ? AND receiver_id = ? AND type_id IS NOT NULL ORDER BY id DESC LIMIT 4').all(cid, uid);
+  if (last.length === 4 && last.every((x) => x.type_id === typeId) && typeId !== cur)
+    db.prepare('UPDATE memberships SET quick_type_id = ? WHERE club_id = ? AND user_id = ?').run(typeId, cid, uid);
+}
 club.post('/penalties', jsonOnly, (req, res) => {
   const receiver = db.prepare('SELECT user_id FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, Number(req.body.receiver_id));
   const type = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
@@ -1355,12 +1379,7 @@ club.post('/penalties', jsonOnly, (req, res) => {
   logEvent(req.club.id, 'add', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, receiver.user_id), giver_name: mName(req.club.id, req.user.id), type_name: type.name, quantity: qty, amount_cents: type.amount_cents * qty, location });
 
   // Ein-Tipp-Art lernen: wählt die Person mehr als 3× hintereinander eine andere Art als die bisherige, wird diese ihre neue Ein-Tipp-Art
-  if (req.club.self_only && receiver.user_id === req.user.id) {
-    const cur = req.club.quick_type_id || req.club.default_type_id || (db.prepare('SELECT id FROM penalty_types WHERE club_id = ? AND active = 1 ORDER BY name COLLATE NOCASE LIMIT 1').get(req.club.id) || {}).id;
-    const last = db.prepare('SELECT type_id FROM penalties WHERE club_id = ? AND receiver_id = ? AND type_id IS NOT NULL ORDER BY id DESC LIMIT 4').all(req.club.id, req.user.id);
-    if (last.length === 4 && last.every(x => x.type_id === type.id) && type.id !== cur)
-      db.prepare('UPDATE memberships SET quick_type_id = ? WHERE club_id = ? AND user_id = ?').run(type.id, req.club.id, req.user.id);
-  }
+  if (req.club.self_only && receiver.user_id === req.user.id) learnQuick(req.club.id, req.user.id, type.id);
   res.json({ ok: true, id: ins.lastInsertRowid });
 });
 
@@ -1401,6 +1420,29 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
 });
 
 // Protokoll: wer hat wann was eingetragen, gelöscht oder abgerechnet (für alle Mitglieder sichtbar)
+// ---------- Tablets verwalten (Admins) ----------
+// Nur für Gruppen mit Getränken: jede Person trägt selbst ein, oder Spiele sind an (dann nur die Getränke im Katalog)
+const tabletOk = (c) => !!(c.self_only || c.games);
+club.get('/tablets', adminOnly, (req, res) => res.json(db.prepare('SELECT id, device, created_at, last_seen, code_expires, token_hash FROM tablets WHERE club_id = ? AND (token_hash IS NOT NULL OR code_expires > ?) ORDER BY id').all(req.club.id, now())
+  .map((x) => ({ id: x.id, device: x.device, created_at: x.created_at, last_seen: x.last_seen ? new Date(x.last_seen).toISOString() : null, active: !!x.token_hash, expires_at: x.token_hash ? null : new Date(x.code_expires).toISOString() }))));
+club.post('/tablets', adminOnly, jsonOnly, async (req, res) => {
+  if (!tabletOk(req.club)) return res.status(400).json({ error: M(req, 'e_tablet_group') });
+  db.prepare('DELETE FROM tablets WHERE token_hash IS NULL AND code_expires <= ?').run(now());
+  if (db.prepare('SELECT COUNT(*) n FROM tablets WHERE club_id = ?').get(req.club.id).n >= 10) return res.status(400).json({ error: M(req, 'e_tablet_limit') });
+  const code = crypto.randomBytes(24).toString('base64url');
+  // Der Code steht hinter dem #: so gelangt er weder in Server- noch in Proxy-Logs
+  const link = `${BASE_URL}/tablet#${langOf(req)}.${code}`;
+  const qr = await QRCode.toString(link, { type: 'svg', errorCorrectionLevel: 'M', margin: 2, color: { dark: '#000000', light: '#ffffff' } });
+  db.prepare('INSERT INTO tablets (club_id, code_hash, code_expires, created_at) VALUES (?, ?, ?, ?)').run(req.club.id, sha(code), now() + 24 * 3600 * 1000, iso());
+  logEvent(req.club.id, 'tablet_add', mName(req.club.id, req.user.id));
+  res.json({ link, qr });
+});
+club.delete('/tablets/:id', adminOnly, jsonOnly, (req, res) => {
+  if (!db.prepare('DELETE FROM tablets WHERE id = ? AND club_id = ?').run(Number(req.params.id), req.club.id).changes) return res.status(404).json({ error: M(req, 'e_nf') });
+  logEvent(req.club.id, 'tablet_remove', mName(req.club.id, req.user.id));
+  res.json({ ok: true });
+});
+
 // ---------- Spiele (Darten) ----------
 const gamesOnly = (req, res, next) => (req.club.games ? next() : res.status(404).json({ error: M(req, 'e_nf') }));
 // Mit drei Darts und Doppel-Aus nicht erreichbar
@@ -1658,6 +1700,69 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
   logEvent(req.club.id, 'reopen', mName(req.club.id, req.user.id), { detail: last.name });
   res.json({ ok: true });
 });
+
+// ---------- Tablet-Modus: eigenes Cookie, kein Benutzerkonto; sieht nur Namen und Getränke der eigenen Gruppe ----------
+const tabletTexts = (req) => { const l = langOf(req); return Object.fromEntries([...TEXT_DEF.keys()].filter((n) => n.startsWith('ui.tb_')).map((n) => [n.slice(3), TEXT_OVR[l][n] ?? TEXT_DEF.get(n)[l]])); };
+const setTabletCookie = (res, token) => res.set('Set-Cookie', `tablet=${token}; HttpOnly; SameSite=Strict; Path=/api/tablet; Max-Age=${365 * 24 * 3600}${SECURE ? '; Secure' : ''}`);
+const tablet = express.Router();
+app.use('/api/tablet', tablet);
+tablet.post('/activate', jsonOnly, (req, res) => {
+  const row = db.prepare('SELECT * FROM tablets WHERE code_hash = ? AND token_hash IS NULL AND code_expires > ?').get(sha(String(req.body.code || '')), now());
+  if (!row) return res.status(400).json({ error: M(req, 'e_tablet_code') });
+  const token = crypto.randomBytes(32).toString('base64url');
+  db.prepare('UPDATE tablets SET token_hash = ?, code_hash = NULL, code_expires = NULL, device = ?, last_seen = ? WHERE id = ?').run(sha(token), deviceOf(req), now(), row.id);
+  setTabletCookie(res, token);
+  res.json({ ok: true });
+});
+tablet.use((req, res, next) => {
+  const m = /(?:^|;\s*)tablet=([^;]+)/.exec(req.headers.cookie || '');
+  const row = m && db.prepare('SELECT * FROM tablets WHERE token_hash = ?').get(sha(m[1]));
+  const c = row && db.prepare('SELECT * FROM clubs WHERE id = ?').get(row.club_id);
+  if (!c || !tabletOk(c)) return res.status(401).json({ error: M(req, 'e_tablet'), texts: tabletTexts(req) });
+  req.tablet = row; req.club = c; req.tabletToken = m[1];
+  if ((row.last_seen || 0) < now() - 10 * 60 * 1000) db.prepare('UPDATE tablets SET last_seen = ? WHERE id = ?').run(now(), row.id);
+  next();
+});
+const tabletTypes = (c) => db.prepare(`SELECT id, name, amount_cents FROM penalty_types WHERE club_id = ? AND active = 1 ${c.games ? "AND kind = 'drink'" : ''} ORDER BY name COLLATE NOCASE`).all(c.id);
+const tabletBalance = (c, uid) => (c.tablet_balance && c.account_mode ? (accounts(c.id).get(uid) || { balance_cents: 0 }).balance_cents : undefined);
+tablet.get('/', (req, res) => {
+  const c = req.club, types = tabletTypes(c), ids = new Set(types.map((x) => x.id)), acc = c.tablet_balance && c.account_mode ? accounts(c.id) : null;
+  const last = db.prepare('SELECT type_id FROM penalties WHERE club_id = ? AND receiver_id = ? AND type_id IS NOT NULL ORDER BY id DESC LIMIT 30');
+  setTabletCookie(res, req.tabletToken);
+  res.json({
+    club: c.name, version: APP_VERSION, texts: tabletTexts(req), types,
+    people: db.prepare('SELECT user_id FROM memberships WHERE club_id = ?').all(c.id).map(({ user_id: id }) => {
+      // Übliches Getränk: das häufigste der letzten 30
+      const n = new Map(); for (const x of last.all(c.id, id)) if (ids.has(x.type_id)) n.set(x.type_id, (n.get(x.type_id) || 0) + 1);
+      const usual = [...n].sort((a, b) => b[1] - a[1])[0];
+      return { id, name: mName(c.id, id), usual: usual ? usual[0] : null, ...(acc ? { balance_cents: (acc.get(id) || { balance_cents: 0 }).balance_cents } : {}) };
+    }).sort((a, b) => a.name.localeCompare(b.name)),
+  });
+});
+const tabletRate = new Map(); // Tablet -> Zeitpunkte der letzten Minute
+tablet.post('/entries', jsonOnly, (req, res) => {
+  const c = req.club, uid = Number(req.body.person_id), type = tabletTypes(c).find((x) => x.id === Number(req.body.type_id));
+  if (!type || !db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(c.id, uid)) return res.status(400).json({ error: M(req, 'e_person_type') });
+  const t = (tabletRate.get(req.tablet.id) || []).filter((x) => x > now() - 60000);
+  if (t.length >= 40) return res.status(429).json({ error: M(req, 'e_tablet_fast') });
+  tabletRate.set(req.tablet.id, [...t, now()]);
+  // Zählt als eigener Eintrag der Person, damit sie ihn in ihrer App selbst löschen kann
+  const id = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, created_at, tablet_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`)
+    .run(c.id, currentSeason(c.id).id, uid, uid, type.id, type.name, type.amount_cents, iso(), req.tablet.id).lastInsertRowid;
+  const n = mName(c.id, uid);
+  logEvent(c.id, 'add', n, { receiver_name: n, giver_name: n, type_name: type.name, quantity: 1, amount_cents: type.amount_cents, detail: 'tablet' });
+  if (c.self_only) learnQuick(c.id, uid, type.id);
+  res.json({ ok: true, id: Number(id), balance_cents: tabletBalance(c, uid) });
+});
+tablet.delete('/entries/:id', jsonOnly, (req, res) => {
+  const p = db.prepare('SELECT * FROM penalties WHERE id = ? AND club_id = ? AND tablet_id = ?').get(Number(req.params.id), req.club.id, req.tablet.id);
+  if (!p || Date.parse(p.created_at) < now() - 2 * 60 * 1000 || p.season_id !== currentSeason(req.club.id).id) return res.status(400).json({ error: M(req, 'e_tablet_undo') });
+  db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
+  const n = mName(req.club.id, p.receiver_id);
+  logEvent(req.club.id, 'delete', n, { receiver_name: n, giver_name: n, type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, detail: 'tablet' });
+  res.json({ ok: true });
+});
+app.get('/tablet', (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(__dirname, 'public', 'tablet.html')));
 
 // ---------- Texte pflegen (nur Betreiber) ----------
 // Alle Texte mit eindeutigem Namen: ui.* (Oberfläche, aus index.html), srv.* (Servermeldungen), mail.* (E-Mails)

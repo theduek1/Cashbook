@@ -179,3 +179,10 @@ Die Vorlage „Darten“ legt eine Gruppe mit Spielen, Getränken, Strafen, Kont
 ## Änderungsverlauf
 Ein Tipp auf die Version unten auf der Seite zeigt, was sich je Build geändert hat. Die Einträge stehen in `public/changelog.json`, neueste zuerst, auf Deutsch, Englisch und Italienisch.
 Bei jeder Änderung: dem bisher obersten Eintrag seine Version geben (z. B. `2026.12.22-2cde86d`, steht in der App oder bei den Images) und darüber einen neuen Eintrag mit leerem `"v": ""` anlegen. Der Eintrag ohne Version zeigt automatisch die laufende Version.
+
+## Tablet-Modus
+Für ein Gerät neben der Maschine: Name antippen, Getränk antippen, fertig. Verfügbar in Gruppen, in denen jede Person selbst einträgt, und in Gruppen mit Spielen (dort nur die Getränke im Katalog).
+- Einrichten: Admin öffnet „Gruppe“ → „Tablet hinzufügen“ und scannt den Code mit dem Tablet. Der Link gilt 24 Stunden und für ein Gerät, höchstens 10 Tablets pro Gruppe.
+- Das Tablet hat kein Benutzerkonto. Es sieht nur Namen, Getränke und Preise der Gruppe, darf eintragen und den eigenen Eintrag bis zu 2 Minuten lang zurücknehmen. Einträge zählen als eigene Einträge der Person und stehen im Protokoll mit „über Tablet“.
+- Guthaben und Schulden sind am Tablet aus und lassen sich pro Gruppe einschalten (nur mit Konto pro Person).
+- „Sperren“ beendet den Zugang sofort. Eine PIN gibt es nicht: Wer am Tablet steht, kann für jede Person eintragen.

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tablet</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#55665c;--line:#d0d9d2;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80}}
+*{box-sizing:border-box}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:clamp(12px,2.4vw,26px);padding:clamp(14px,3vw,36px);padding-bottom:max(clamp(12px,2vw,24px),env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin:0;font-size:clamp(26px,4vw,44px);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:clamp(16px,1.8vw,20px)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;min-height:56px;padding:10px 24px}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+button.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;gap:clamp(8px,1.4vw,16px);grid-auto-rows:minmax(84px,clamp(84px,22vh,190px));align-content:start}
+.people{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(140px,22vw,250px)),1fr))}
+.people button{font-size:clamp(19px,2.4vw,28px);font-weight:600;padding:8px 12px;overflow-wrap:anywhere}
+.drinks{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(210px,29vw,340px)),1fr));grid-auto-rows:minmax(112px,clamp(112px,30vh,250px))}
+.drinks button{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;padding:clamp(14px,2vw,26px)}
+.drinks .n{font-size:clamp(21px,2.8vw,32px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}.drinks .p{font-size:clamp(17px,2vw,24px)}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.mid h1{font-size:clamp(28px,4.6vw,52px)}.mid svg{width:clamp(80px,10vw,112px);height:auto}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:16px}.btns button{min-height:72px;padding:0 40px;font-size:22px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}footer button{min-height:44px;padding:4px 16px;border-radius:10px;font-size:16px}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/tablet.js"></script>
+</body>
+</html>

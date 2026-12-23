@@ -121,6 +121,7 @@ dialog .step button{background:none;color:var(--ink);border-color:var(--line);wi
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
 .chg-item{padding:10px 0;border-top:1px solid var(--line)}.chg-item ul{margin:4px 0 0;padding-left:20px}.chg-item li{margin:3px 0}
+dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;border-radius:8px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
   .row .acts{width:100%;justify-content:flex-end}
@@ -152,6 +153,13 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    tb_who: 'Wer bist du?', tb_what: '{name}, was nimmst du?', tb_usual: 'Wie immer', tb_back: 'Zurück', tb_tap: 'Ein Tipp trägt sofort ein.',
+    tb_done: '{item} für {name}', tb_undo: 'Rückgängig', tb_undone: 'Eintrag zurückgenommen', tb_ok: 'Fertig', tb_auto: 'Nach 5 Sekunden geht es von selbst zurück zur Auswahl.',
+    tb_balance: 'Guthaben {a}', tb_debt: 'Offen {a}', tb_offline: 'Keine Verbindung. Es wird weiter versucht.', tb_setup: 'Dieses Gerät als Tablet einrichten?', tb_setup_text: 'Danach kann hier jede Person der Gruppe ohne Anmeldung Getränke eintragen.',
+    tb_setup_btn: 'Einrichten', tb_locked: 'Dieses Tablet ist nicht eingerichtet oder wurde gesperrt. Ein Admin kann in der Gruppe einen neuen Link erzeugen.', tb_full: 'Vollbild', tb_empty: 'Im Katalog gibt es noch keine Getränke.', tbl_title: 'Tablet',
+    tbl_hint: 'Ein Tablet neben der Maschine: Namen antippen, Getränk antippen, fertig. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', tbl_balance: 'Guthaben und Schulden am Tablet anzeigen', tbl_add: 'Tablet hinzufügen', tbl_new_text: 'Scanne den Code mit dem Tablet oder öffne dort den Link. Er gilt 24 Stunden und nur für ein Gerät.', tbl_link: 'Link für das Tablet',
+    tbl_lock: 'Sperren', tbl_lock_t: 'Tablet sperren?', tbl_lock_x: 'Auf diesem Gerät kann danach niemand mehr eintragen. Bisherige Einträge bleiben.', tbl_wait: 'Noch nicht eingerichtet, Link gültig bis {d}', set_tablet_balance: 'Guthaben am Tablet',
+    audit_via: 'über Tablet', audit_tablet_add: '{a} hat ein Tablet hinzugefügt', audit_tablet_remove: '{a} hat ein Tablet gesperrt',
     ch_title: 'Änderungsverlauf', ch_this: 'diese Version', ch_older: 'Ältere Versionen ({n})',
     tab_games: 'Spiele', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
     g_all_types: 'Alle Spieltypen', g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
@@ -246,6 +254,13 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    tb_who: 'Who are you?', tb_what: '{name}, what are you having?', tb_usual: 'The usual', tb_back: 'Back', tb_tap: 'One tap adds it right away.',
+    tb_done: '{item} for {name}', tb_undo: 'Undo', tb_undone: 'Entry undone', tb_ok: 'Done', tb_auto: 'Returns to the selection after 5 seconds.',
+    tb_balance: 'Credit {a}', tb_debt: 'Owed {a}', tb_offline: 'No connection. Still trying.', tb_setup: 'Set up this device as a tablet?', tb_setup_text: 'After that, anyone in the group can add drinks here without signing in.',
+    tb_setup_btn: 'Set up', tb_locked: 'This tablet is not set up or has been blocked. An administrator can create a new link in the group.', tb_full: 'Full screen', tb_empty: 'There are no drinks in the catalog yet.', tbl_title: 'Tablet',
+    tbl_hint: 'A tablet next to the machine: tap your name, tap your drink, done. No sign-in and no access to settings, email addresses or the log.', tbl_balance: 'Show credit and debt on the tablet', tbl_add: 'Add tablet', tbl_new_text: 'Scan the code with the tablet or open the link there. It is valid for 24 hours and for one device only.', tbl_link: 'Link for the tablet',
+    tbl_lock: 'Block', tbl_lock_t: 'Block tablet?', tbl_lock_x: 'Nobody can add entries on this device any more. Existing entries stay.', tbl_wait: 'Not set up yet, link valid until {d}', set_tablet_balance: 'Credit on tablet',
+    audit_via: 'via tablet', audit_tablet_add: '{a} added a tablet', audit_tablet_remove: '{a} blocked a tablet',
     ch_title: 'Change history', ch_this: 'this version', ch_older: 'Older versions ({n})',
     tab_games: 'Games', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
     g_all_types: 'All game types', g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
@@ -340,6 +355,13 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    tb_who: 'Chi sei?', tb_what: '{name}, cosa prendi?', tb_usual: 'Il solito', tb_back: 'Indietro', tb_tap: 'Basta un tocco per registrare.',
+    tb_done: '{item} per {name}', tb_undo: 'Annulla', tb_undone: 'Voce annullata', tb_ok: 'Fatto', tb_auto: 'Dopo 5 secondi si torna alla selezione.',
+    tb_balance: 'Credito {a}', tb_debt: 'Da pagare {a}', tb_offline: 'Nessuna connessione. Nuovo tentativo in corso.', tb_setup: 'Configurare questo dispositivo come tablet?', tb_setup_text: 'Dopo, chiunque nel gruppo potrà registrare bevande qui senza accedere.',
+    tb_setup_btn: 'Configura', tb_locked: 'Questo tablet non è configurato o è stato bloccato. Un amministratore può creare un nuovo link nel gruppo.', tb_full: 'Schermo intero', tb_empty: 'Nel catalogo non ci sono ancora bevande.', tbl_title: 'Tablet',
+    tbl_hint: 'Un tablet accanto alla macchina: tocca il nome, tocca la bevanda, fatto. Senza accesso e senza vedere impostazioni, e-mail o registro.', tbl_balance: 'Mostra crediti e debiti sul tablet', tbl_add: 'Aggiungi tablet', tbl_new_text: 'Scansiona il codice con il tablet o apri lì il link. Vale 24 ore e per un solo dispositivo.', tbl_link: 'Link per il tablet',
+    tbl_lock: 'Blocca', tbl_lock_t: 'Bloccare il tablet?', tbl_lock_x: 'Su questo dispositivo nessuno potrà più registrare. Le voci esistenti restano.', tbl_wait: 'Non ancora configurato, link valido fino al {d}', set_tablet_balance: 'Credito sul tablet',
+    audit_via: 'tramite tablet', audit_tablet_add: '{a} ha aggiunto un tablet', audit_tablet_remove: '{a} ha bloccato un tablet',
     ch_title: 'Cronologia delle modifiche', ch_this: 'questa versione', ch_older: 'Versioni precedenti ({n})',
     tab_games: 'Partite', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
     g_all_types: 'Tutti i tipi', g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
@@ -924,7 +946,7 @@ async function viewAudit() {
     if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' || k === 'games' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
+      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
       return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
@@ -933,6 +955,7 @@ async function viewAudit() {
     if (r.action === 'cash_count') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return tHtml('audit_cash_count', { a, amount: eur(r.amount_cents || 0), expected: eur(o.expected || 0) }); }
     if (r.action === 'cash_delete') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {} return tHtml('audit_cash_delete', { a, amount: eur(r.amount_cents || 0), note: esc(o.note || t('cash_k_' + (o.kind || 'expense'))) }); }
     if (r.action === 'cash_expense' || r.action === 'cash_opening') return tHtml('audit_' + r.action, { a, amount: eur(r.amount_cents || 0), note: esc(r.detail || '') });
+    if (r.action.startsWith('tablet_')) return tHtml('audit_' + r.action, { a });
     if (r.action.startsWith('game_')) return tHtml('audit_' + r.action, { a, what: `<b>${esc(r.type_name || r.detail || '')}</b>` });
     if (r.action === 'treasurer_on' || r.action === 'treasurer_off') return tHtml('audit_' + r.action, { a, r: rn });
     if (r.action.startsWith('deposit_')) return tHtml('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
@@ -943,7 +966,7 @@ async function viewAudit() {
       return tHtml('audit_' + r.action, { a, r: rn, item });
     return `${a}: ${esc(r.action)}`;
   };
-  v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}</div></div></div>`).join('')
+  v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}${(r.action === 'add' || r.action === 'delete') && r.detail === 'tablet' ? ' · ' + esc(t('audit_via')) : ''}</div></div></div>`).join('')
     + `<p class="sub">${esc(t('audit_note'))}</p>`;
 }
 
@@ -1046,6 +1069,24 @@ function settleDialog() {
     () => act(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
 }
 
+// Tablets der Gruppe (nur Admins)
+async function tabletSection() {
+  if ($('#tbb')) $('#tbb').onchange = (e) => act(() => capi('PATCH', '', { tablet_balance: e.target.checked }));
+  $('#tbadd').onclick = async () => {
+    let r; try { r = await capi('POST', '/tablets', {}); } catch (e) { return toast(e.message); }
+    openDialog(`<h2 style="margin-top:0">${esc(t('tbl_add'))}</h2><p>${esc(t('tbl_new_text'))}</p><div class="qr">${r.qr}</div>
+      <label for="tbl">${esc(t('tbl_link'))}</label><div class="inline"><input id="tbl" readonly value="${esc(r.link)}"><button type="button" class="ghost" id="tblc">${esc(t('copy'))}</button></div>`, t('close'), () => {});
+    $('#dc').remove(); list();
+    $('#tblc').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(r.link) : Promise.reject()).then(() => toast(t('copied')), () => { $('#tbl').select(); toast(t('copy_manual')); });
+  };
+  const list = async () => {
+    let l; try { l = await capi('GET', '/tablets'); } catch (e) { return toast(e.message); }
+    const el = $('#tbls'); if (!el) return;
+    el.innerHTML = l.map(x => `<div class="row"><div class="grow"><div class="name">${esc(x.device || t('tbl_title'))}</div><div class="sub">${esc(x.active ? (x.last_seen ? t('last_used', { d: when(x.last_seen) }) : '') : t('tbl_wait', { d: when(x.expires_at) }))}</div></div><button class="danger small" data-tbd="${x.id}">${esc(t('tbl_lock'))}</button></div>`).join('');
+    el.querySelectorAll('[data-tbd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('tbl_lock_t'))}</h2><p>${esc(t('tbl_lock_x'))}</p>`, t('tbl_lock'), async () => { try { await capi('DELETE', '/tablets/' + b.dataset.tbd); } catch (e) { toast(e.message); } list(); }));
+  };
+  list();
+}
 function viewClub() {
   const admin = isAdmin(), c = state.club, me = state.me;
   let h = `<h2 style="margin-top:0">${esc(c.name)}</h2>`;
@@ -1073,6 +1114,9 @@ function viewClub() {
       <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
       <p class="sub">${tHtml('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
       <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
+      ${c.tablet_ok ? `<h2>${esc(t('tbl_title'))}</h2><p class="sub">${esc(t('tbl_hint'))}</p>
+        ${c.account_mode ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbb" style="width:auto" ${c.tablet_balance ? 'checked' : ''}> ${esc(t('tbl_balance'))}</label>` : ''}
+        <div id="tbls" style="margin-top:10px"></div><p><button class="ghost small" id="tbadd">${esc(t('tbl_add'))}</button></p>` : ''}
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
       <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>
@@ -1097,6 +1141,7 @@ function viewClub() {
     $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
     $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
     $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked, games: $('#gms').checked, ...($('#gmp') ? { win_points: Number($('#gmp').value), stake_cents: toCents($('#gmk').value) ?? c.stake_cents } : {}) }));
+    if (c.tablet_ok) tabletSection();
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
       const l = $('#il').value;
