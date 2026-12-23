@@ -122,6 +122,76 @@ dialog .step button{background:none;color:var(--ink);border-color:var(--line);wi
 summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
 .chg-item{padding:10px 0;border-top:1px solid var(--line)}.chg-item ul{margin:4px 0 0;padding-left:20px}.chg-item li{margin:3px 0}
 dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;border-radius:8px}
+/* ---- Design „Modern“ (data-design="violet|green"); Standard bleibt davon unberührt ---- */
+:root[data-design]{--bg:#f4f1ec;--card:#fff;--bar:#fff;--soft:#ece7df;--ink:#211e1b;--mute:#665f57;--line:#e2dcd3;--accent:#6a4bcf;--on-accent:#fff;--red:#b3261e;--warn:#9a4a05;--field:#f7f4f0;--shade:#0002}
+:root[data-design=green]{--accent:#1d6b49}
+@media (prefers-color-scheme:dark){:root[data-design]:not([data-theme="light"]){--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006}:root[data-design=green]:not([data-theme="light"]){--accent:#5cc795;--on-accent:#0d1f16}}
+:root[data-design][data-theme="dark"]{--bg:#1a1917;--card:#2b2826;--bar:#312e2c;--soft:#3d3935;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--warn:#f5a524;--field:#1f1d1b;--shade:#0006}
+:root[data-design=green][data-theme="dark"]{--accent:#5cc795;--on-accent:#0d1f16}
+[data-design] main:has(.mtop){padding:18px 14px 132px}
+[data-design] button{border-radius:99px;padding:8px 16px}[data-design] button.small{padding:4px 12px}
+[data-design] button.btn,[data-design] dialog .actions button{font-weight:600;min-height:44px}[data-design] button.btn.small{min-height:32px}
+[data-design] input,[data-design] select,[data-design] textarea{border-radius:16px;padding:11px 14px}[data-design] input[type=checkbox]{accent-color:var(--accent);flex:none;width:20px;height:20px}
+[data-design] .langsel{padding:6px 12px}
+[data-design] h2{font-size:20px;margin:26px 6px 10px}[data-design] .login h1{font-size:32px;letter-spacing:-.02em}
+[data-design] #view>.sub,[data-design] #list>.sub{margin-left:6px;margin-right:6px}[data-design] .sub{font-size:14px}
+/* Zeilen, die aufeinander folgen, bilden zusammen eine Karte */
+[data-design] .row{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:13px 16px;gap:8px 14px}
+[data-design] .row:first-child,[data-design] :not(.row,.dayh)+.row{border-top:0;border-radius:26px 26px 0 0}
+[data-design] .row:not(:has(+ .row)){border-radius:0 0 26px 26px;margin-bottom:14px}
+[data-design] .row:first-child:not(:has(+ .row)),[data-design] :not(.row,.dayh)+.row:not(:has(+ .row)){border-radius:26px}
+[data-design] dialog .row{background:none;padding:12px 2px}
+[data-design] .dayh{background:var(--card);border-radius:26px 26px 0 0;padding:17px 18px 13px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+[data-design] .dayh b{font-size:20px}[data-design] .dayh span{color:var(--mute);font-size:15px}
+[data-design] .row .name{font-size:17px}[data-design] .row .sum{font-size:17px}
+[data-design] .sum{color:var(--ink)}[data-design] .sum.debt{color:var(--red)}[data-design] .sum.credit{color:var(--ink)}[data-design] .sum.zero{color:var(--mute)}
+[data-design] .paid .sum{color:var(--mute)}
+.ava,.ico{width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700}
+.ava{background:var(--soft)}.ico{color:#1a1917}.ico.i0{background:#fb923c}.ico.i1{background:#4cb8f0}.ico.i2{background:#4ade80}.ico.i3{background:#fbbf24}.ico.i4{background:#c4b5fd}.ico.i5{background:#f87171}
+.mi{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 2px 0 6px}
+.mtop>div{min-width:0}.mdate{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+[data-design] .mgroup{display:flex;align-items:center;gap:8px;margin:2px 0 0;color:var(--accent);max-width:100%}
+[data-design] .mgroup select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--ink);font-weight:600;font-size:16px;margin:0;padding:8px 22px 8px 0;min-width:0;width:auto;text-overflow:ellipsis;border-radius:8px}
+[data-design] .mgroup select option{background:var(--card);color:var(--ink)}
+.mgroup .chev{margin-left:-24px;width:16px;height:16px;pointer-events:none;color:var(--mute)}
+[data-design] .mava{width:50px;height:50px;border-radius:25px;padding:0;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px;flex:none}
+[data-design] .mh{display:flex;align-items:center;gap:10px;margin:14px 6px 18px}[data-design] .mh h1{font-size:clamp(26px,8.4vw,34px);line-height:1.12;letter-spacing:-.02em;overflow-wrap:anywhere;min-width:0}
+[data-design] .mback{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+[data-design] .mh+.sub{margin:-12px 6px 14px}
+.mcard{background:var(--card);border-radius:26px;padding:18px;margin-bottom:14px}
+.mct{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}.mct .ico{width:36px;height:36px}.mct .ico.me{background:var(--accent);color:var(--on-accent)}
+.mbal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;width:100%;margin-top:14px;min-height:0}[data-design] button.mbal{padding:0;border-radius:12px}
+[data-design] .mbal b{font-size:clamp(34px,11vw,42px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}[data-design] .mbal b.debt{color:var(--red)}[data-design] .mbal span{color:var(--mute)}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}[data-design] .mact button{min-height:54px;font-size:17px}[data-design] .mact .btn{flex:1 1 160px}
+.mbar{height:12px;border-radius:6px;overflow:hidden;display:flex;gap:3px;margin-top:18px}.mbar i{display:block;min-width:4px}
+.mleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:12px;font-size:15px}.mleg span{display:flex;align-items:center;gap:8px}.mleg i{width:10px;height:10px;border-radius:5px;flex:none}
+[data-design] button.row{width:100%;text-align:left;color:var(--ink);min-height:0;background:var(--card);flex-wrap:nowrap}
+[data-design] .row .chev{color:var(--mute);width:18px;height:18px}
+/* Leiste: am Handy unten, ab 900 px links */
+.mnav{position:fixed;left:max(10px,calc(50% - 250px));right:max(10px,calc(50% - 250px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:82px;border-radius:41px;background:var(--bar);border:1.5px solid var(--line);box-shadow:0 10px 30px var(--shade);display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 6px;z-index:20}
+[data-design] .mnav button{border:0;background:none;color:var(--ink);font-size:13px;font-weight:600;flex:1 1 0;min-width:0;height:68px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:22px}
+.mnav button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnav .pill{width:54px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+[data-design] .mnav [aria-current=page]{color:var(--accent)}.mnav [aria-current=page] .pill{background:var(--soft)}
+[data-design] .mnav #madd{flex:none;width:60px;height:60px;border-radius:30px;background:var(--accent);color:var(--on-accent);margin-left:4px}#madd .mi{width:26px;height:26px;stroke-width:2.5}
+@media (max-width:359px){[data-design] .mnav button{font-size:11px;padding:0}[data-design] .mnav #madd{width:52px;height:52px}.mnav{padding:0 9px 0 4px}}
+@media (min-width:900px){[data-design] main:has(.mtop){padding-bottom:40px}
+  .mnav{left:18px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:104px;height:auto;flex-direction:column;padding:12px 0;gap:6px;border-radius:40px}
+  [data-design] .mnav button{flex:none;width:92px}[data-design] .mnav #madd{margin:4px 0 0}}
+.mtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+[data-design] dialog .mtiles button{border:0;border-radius:22px;background:var(--soft);color:var(--ink);text-align:left;padding:14px 16px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+[data-design] dialog .mtiles button.go{background:var(--accent);color:var(--on-accent)}.mtiles b{display:block;font-size:18px;overflow-wrap:anywhere}.mtiles small{font-size:14px;min-height:19px}
+[data-design] dialog{border:0;border-radius:28px;padding:24px 18px 18px}[data-design] dialog h2{font-size:24px;letter-spacing:-.01em;margin-left:0;margin-right:0}
+[data-design] dialog .actions button:not(.ghost):not(.danger){flex:1}[data-design] dialog .actions{margin-top:20px}
+@media (max-width:600px){[data-design] dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:30px 30px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+[data-design] .notice{border:0;background:var(--card);border-radius:26px;padding:12px 16px;margin:0 0 14px}
+[data-design] .total{padding:8px 16px}[data-design] .acts button.btn{border-radius:99px;min-height:40px;padding:6px 14px}
+[data-design] .seg{border:0;background:var(--card);border-radius:99px;padding:4px}[data-design] .seg button{border:0;border-radius:99px}[data-design] .seg button[aria-pressed=true]{background:var(--soft);box-shadow:none}
+[data-design] .gt{border:0;border-radius:26px;border-collapse:separate;border-spacing:0;overflow:hidden}[data-design] .gt td{padding-top:12px;padding-bottom:12px}[data-design] .gt td:first-child,[data-design] .gt th:first-child{padding-left:18px}[data-design] .gt td:last-child,[data-design] .gt th:last-child{padding-right:18px}[data-design] .gt td:last-child{font-size:19px}
+[data-design] .gt .who-link,[data-design] .row .who-link{border-radius:8px;padding:0}[data-design] .txname{padding:0;border-radius:4px}
+[data-design] .txt{border:0;border-radius:20px;overflow:clip}
+[data-design] #toast{border-radius:26px;padding:12px 20px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:max-content}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
   .row .acts{width:100%;justify-content:flex-end}
@@ -153,6 +223,12 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    ds_label: 'Design', ds_std: 'Standard', ds_violet: 'Modern Lila', ds_green: 'Modern Grün', ds_hint: 'Gilt für dich auf allen Geräten. Hell oder dunkel richtet sich nach dem Gerät.', tbl_design: 'Design am Tablet',
+    set_tablet_design: 'Design am Tablet', md_morning: 'Guten Morgen, {name}', md_day: 'Guten Tag, {name}', md_evening: 'Guten Abend, {name}', md_home: 'Übersicht', md_more: 'Mehr',
+    md_mine: 'Mein Konto', md_mine_n: 'Mein Stand', md_all_acc: 'Alle Konten', md_all: 'Alle Personen', md_dep: 'Einzahlen', md_add: 'Eintragen',
+    md_what: 'Was nimmst du?', md_usual: 'Wie immer', md_other: 'Andere Menge oder Ort', md_today: 'Heute', md_yest: 'Gestern', md_app: 'App',
+    md_lang: 'Sprache', md_changes: 'Änderungsverlauf', md_s_stats: 'Wer hat wie viel erfasst', md_s_audit: 'Alle Änderungen', md_s_archive: 'Abgeschlossene Zeiträume', md_s_catalog: 'Arten und Preise',
+    md_s_club: 'Personen, Einladung, Einstellungen', md_s_cash: 'Kassenstand und Ausgaben', md_s_acc: 'Name, E-Mail, Design', md_s_dev: 'Ansehen und abmelden',
     tb_cancel: 'Abbrechen', tb_g_add: 'Spiel eintragen', tb_g_drink: 'Getränk', tb_g_sub: 'Tabelle dieses Jahr, alle Spieltypen', tb_g_person: 'Person', tb_g_n: 'Spiele',
     tb_g_w: 'Siege', tb_g_r: 'Runden', tb_g_p: 'Punkte', tb_g_recent: 'Letzte Spiele', tb_g_none: 'Noch keine Spiele in diesem Jahr.', tb_g_who: 'Wer spielt?',
     tb_g_single: 'Einzel', tb_g_team: 'Team', tb_g_s1: 'Seite 1', tb_g_s2: 'Seite 2', tb_g_h1: 'Tippe auf die Namen für Seite 1', tb_g_h2: 'Jetzt Seite 2',
@@ -261,6 +337,12 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    ds_label: 'Design', ds_std: 'Standard', ds_violet: 'Modern purple', ds_green: 'Modern green', ds_hint: 'Applies to you on all devices. Light or dark follows the device.', tbl_design: 'Design on the tablet',
+    set_tablet_design: 'Design on the tablet', md_morning: 'Good morning, {name}', md_day: 'Hello, {name}', md_evening: 'Good evening, {name}', md_home: 'Home', md_more: 'More',
+    md_mine: 'My account', md_mine_n: 'My total', md_all_acc: 'All accounts', md_all: 'Everyone', md_dep: 'Pay in', md_add: 'Add entry',
+    md_what: 'What are you having?', md_usual: 'The usual', md_other: 'Other quantity or place', md_today: 'Today', md_yest: 'Yesterday', md_app: 'App',
+    md_lang: 'Language', md_changes: 'Change history', md_s_stats: 'Who recorded how much', md_s_audit: 'All changes', md_s_archive: 'Closed periods', md_s_catalog: 'Types and prices',
+    md_s_club: 'People, invitation, settings', md_s_cash: 'Balance and expenses', md_s_acc: 'Name, email, design', md_s_dev: 'View and sign out',
     tb_cancel: 'Cancel', tb_g_add: 'Record game', tb_g_drink: 'Drink', tb_g_sub: 'Table for this year, all game types', tb_g_person: 'Person', tb_g_n: 'Games',
     tb_g_w: 'Wins', tb_g_r: 'Rounds', tb_g_p: 'Points', tb_g_recent: 'Recent games', tb_g_none: 'No games this year yet.', tb_g_who: 'Who is playing?',
     tb_g_single: 'Singles', tb_g_team: 'Team', tb_g_s1: 'Side 1', tb_g_s2: 'Side 2', tb_g_h1: 'Tap the names for side 1', tb_g_h2: 'Now side 2',
@@ -369,6 +451,12 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    ds_label: 'Design', ds_std: 'Standard', ds_violet: 'Moderno viola', ds_green: 'Moderno verde', ds_hint: 'Vale per te su tutti i dispositivi. Chiaro o scuro segue il dispositivo.', tbl_design: 'Design sul tablet',
+    set_tablet_design: 'Design sul tablet', md_morning: 'Buongiorno, {name}', md_day: 'Buon pomeriggio, {name}', md_evening: 'Buonasera, {name}', md_home: 'Home', md_more: 'Altro',
+    md_mine: 'Il mio conto', md_mine_n: 'Il mio totale', md_all_acc: 'Tutti i conti', md_all: 'Tutte le persone', md_dep: 'Versa', md_add: 'Aggiungi',
+    md_what: 'Cosa prendi?', md_usual: 'Il solito', md_other: 'Altra quantità o luogo', md_today: 'Oggi', md_yest: 'Ieri', md_app: 'App',
+    md_lang: 'Lingua', md_changes: 'Cronologia delle modifiche', md_s_stats: 'Chi ha registrato quanto', md_s_audit: 'Tutte le modifiche', md_s_archive: 'Periodi chiusi', md_s_catalog: 'Tipi e prezzi',
+    md_s_club: 'Persone, invito, impostazioni', md_s_cash: 'Saldo e spese', md_s_acc: 'Nome, e-mail, design', md_s_dev: 'Vedi e scollega',
     tb_cancel: 'Annulla', tb_g_add: 'Inserisci partita', tb_g_drink: 'Bevanda', tb_g_sub: 'Classifica di quest’anno, tutti i tipi', tb_g_person: 'Persona', tb_g_n: 'Partite',
     tb_g_w: 'Vittorie', tb_g_r: 'Round', tb_g_p: 'Punti', tb_g_recent: 'Ultime partite', tb_g_none: 'Ancora nessuna partita quest’anno.', tb_g_who: 'Chi gioca?',
     tb_g_single: 'Singolo', tb_g_team: 'Squadra', tb_g_s1: 'Lato 1', tb_g_s2: 'Lato 2', tb_g_h1: 'Tocca i nomi per il lato 1', tb_g_h2: 'Ora il lato 2',
@@ -518,6 +606,105 @@ function bindLang() {
   };
 }
 
+// ---------- Design ----------
+// '' = Standard; 'violet' und 'green' = Modern. Jede Person wählt im eigenen Konto; hier gemerkt, damit beim Laden nichts umspringt.
+const modern = () => !!document.documentElement.dataset.design;
+function applyDesign(d) {
+  const el = document.documentElement, v = ['violet', 'green'].includes(d) ? d : '';
+  if (v) el.dataset.design = v; else delete el.dataset.design;
+  if (LS.get('design') !== v) LS.set('design', v);
+  const m = document.querySelector('meta[name="theme-color"]'); // Farbe der Statusleiste am Handy
+  if (m) m.content = v ? getComputedStyle(el).getPropertyValue('--bg').trim() || '#1d6b49' : '#1d6b49';
+}
+applyDesign(LS.get('design'));
+if (window.matchMedia) { const q = matchMedia('(prefers-color-scheme: dark)'); if (q.addEventListener) q.addEventListener('change', () => applyDesign(LS.get('design'))); }
+const designOptions = (cur) => ['', 'violet', 'green'].map(k => `<option value="${k}" ${k === (cur || '') ? 'selected' : ''}>${esc(t('ds_' + (k || 'std')))}</option>`).join('');
+const ICONS = {
+  board: 'M4 4h6v8H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 16h6v4H4z', games: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3', log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  cash: 'M3 7h18v11H3zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6 10v.01M18 15v.01', stats: 'M4 20V10M10 20V4M16 20v-7M21 20H3', audit: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18', archive: 'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
+  catalog: 'M4 4h8l8 8-8 8-8-8zM8 8h.01', club: 'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', more: 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5', fine: 'M12 8v5M12 16.5v.01M12 3l9.5 17h-19z', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01',
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M16.5 13.5h.01', plus: 'M12 5v14M5 12h14', bag: 'M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2', check: 'M5 12.5l4.5 4.5L19 7.5', right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', down: 'M6 9l6 6 6-6',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1', phone: 'M7 3h10v18H7zM11 18h2', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', out: 'M10 4H4v16h6M9 12h12M17 8l4 4-4 4', text: 'M4 6h16M12 6v13'
+};
+const icon = (k, cls = '') => `<svg class="mi ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+const ico = (k, col) => `<span class="ico i${col}">${icon(k)}</span>`;
+const clock = (iso) => new Date(iso).toLocaleTimeString(LOCALES[LANG], { hour: '2-digit', minute: '2-digit' });
+const mineUser = () => state.users.find(u => u.id === state.me.id) || { id: state.me.id, name: state.me.name, total_cents: 0, count: 0 };
+// Die folgenden Bausteine liefern im Standard-Design nichts, dort bleibt die Ausgabe unverändert
+const avatar = (u) => (modern() ? `<span class="ava" aria-hidden="true">${esc([...u.name][0] || '?')}</span>` : '');
+function penIcon(p) {
+  if (!modern()) return '';
+  if (p.game_id) return ico('games', 3);
+  const ty = state.types.find(x => x.id === p.type_id), drink = state.club.self_only || (ty && ty.kind === 'drink');
+  return ico(drink ? 'cup' : 'fine', drink ? [0, 4, 2, 1][(p.type_id || 0) % 4] : 5);
+}
+const cashIcon = (e) => (modern() ? (e.kind === 'expense' ? ico('bag', 0) : e.kind === 'count' ? ico('check', 1) : ico('plus', 2)) : '');
+function dayHead(p, prev) {
+  if (!modern()) return '';
+  const k = (x) => new Date(x.created_at).toDateString(); if (prev && k(prev) === k(p)) return '';
+  const d = new Date(), y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1), s = k(p);
+  return `<div class="dayh"><b>${esc(s === d.toDateString() ? t('md_today') : s === y.toDateString() ? t('md_yest') : new Date(p.created_at).toLocaleDateString(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }))}</b></div>`;
+}
+function modernFrame(tabs) {
+  const main = tabs.filter(x => ['board', 'games', 'log', 'cash', 'stats'].includes(x[0])).slice(0, 3), inMain = main.some(x => x[0] === state.tab), c = state.club;
+  const label = (tabs.find(x => x[0] === state.tab) || [])[1], h = new Date().getHours(), first = mineUser().name.trim().split(/\s+/)[0];
+  const title = state.tab === 'board' ? t(h < 11 ? 'md_morning' : h < 18 ? 'md_day' : 'md_evening', { name: first }) : state.tab === 'more' ? t('md_more') : label;
+  const nav = (k, l) => `<button data-tab="${k}" ${k === state.tab || (k === 'more' && !inMain) ? 'aria-current="page"' : ''}><span class="pill">${icon(k)}</span><span>${esc(l)}</span></button>`;
+  return `<div class="mtop"><div><div class="mdate">${esc(new Date().toLocaleDateString(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
+      <label class="mgroup">${icon(c.games ? 'target' : c.self_only ? 'cup' : 'wallet')}<select id="clubsel" aria-label="${esc(t('group_aria'))}">${state.me.clubs.map(x => `<option value="${x.id}" ${x.id === state.clubId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="new">${esc(state.me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>${icon('down', 'chev')}</label></div>
+      <button class="mava" id="rename" aria-label="${esc(t('account_btn'))}">${esc([...state.me.name][0] || '?')}</button></div>
+    <div class="mh">${inMain || state.tab === 'more' ? '' : `<button class="mback" data-tab="more" aria-label="${esc(t('back'))}">${icon('left')}</button>`}<h1>${esc(title)}</h1></div>
+    ${state.tab === 'board' && !c.account_mode ? `<div class="sub">${esc(t('since', { name: curSeason().name, date: day(curSeason().started_at) }))}</div>` : ''}
+    <div id="inst"></div><section id="view"></section>
+    <div class="mnav" role="navigation">${main.map(([k, l]) => nav(k, k === 'board' ? t('md_home') : l)).join('')}${nav('more', t('md_more'))}<button id="madd" aria-label="${esc(t(state.tab === 'games' ? 'g_add' : 'md_add'))}">${icon('plus')}</button></div>`;
+}
+function mineCard() {
+  const u = mineUser(), acc = !!state.club.account_mode, b = u.balance_cents || 0, q = state.club.self_only && quickType(), it = T();
+  const val = acc ? `<button class="who-link mbal" data-acc="${u.id}"><b class="${b < 0 ? 'debt' : ''}">${eur(Math.abs(b))}</b><span>${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}${u.open_count ? ', ' + esc(nItems(u.open_count)) : ''}</span></button>`
+    : `<div class="mbal"><b>${eur(u.total_cents || 0)}</b><span>${esc(nItems(u.count || 0))}</span></div>`;
+  return `<div class="mcard"><div class="mct"><span class="ico me">${icon('wallet')}</span>${esc(t(acc ? 'md_mine' : 'md_mine_n'))}</div>${val}
+    ${u.waiting_cents ? `<p style="margin:10px 0 0"><span class="badge warn" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span></p>` : ''}
+    <div class="mact">${q ? `<button class="btn" data-quick="${u.id}">+1 ${esc(q.name)}, ${eur(q.amount_cents)}</button>` : `<button class="btn" id="mgive">+ ${esc(it.term_item)}</button>`}${acc ? `<button class="ghost" id="mdep">${esc(t('md_dep'))}</button>` : ''}</div></div>
+    <h2>${esc(t(acc ? 'md_all_acc' : 'md_all'))}</h2>`;
+}
+function cashCard(c) {
+  const sum = c.income_cents + c.expense_cents, part = (v, col) => (v ? `<i style="flex:${v};background:${col}"></i>` : '');
+  return `<div class="mcard"><div class="sub">${esc(t('cash_balance'))}</div><div class="mbal" style="margin-top:4px"><b class="${c.balance_cents < 0 ? 'debt' : ''}">${c.balance_cents < 0 ? '−' : ''}${eur(Math.abs(c.balance_cents))}</b></div>
+    ${sum ? `<div class="mbar" aria-hidden="true">${part(c.income_cents, '#4ade80')}${part(c.expense_cents, '#fb923c')}</div>` : ''}
+    <div class="mleg"><span><i style="background:#4ade80"></i>${esc(t('cash_income'))} ${eur(c.income_cents)}</span><span><i style="background:#fb923c"></i>${esc(t('cash_expenses'))} ${eur(c.expense_cents)}</span></div></div>`;
+}
+// „Mehr“: alles, was unten keinen Platz hat
+function viewMore(tabs) {
+  const main = tabs.filter(x => ['board', 'games', 'log', 'cash', 'stats'].includes(x[0])).slice(0, 3).map(x => x[0]), col = { stats: 4, audit: 1, archive: 3, catalog: 0, club: 2, cash: 2, log: 0 };
+  const row = (attr, i, c, name, sub) => `<button class="row" ${attr}>${ico(i, c)}<span class="grow"><span class="name">${esc(name)}</span>${sub ? `<br><span class="sub">${esc(sub)}</span>` : ''}</span>${icon('right', 'chev')}</button>`;
+  $('#view').innerHTML = `<div>${tabs.filter(x => !main.includes(x[0])).map(([k, l]) => row(`data-tab="${k}"`, k, col[k] ?? 4, l, I18N.de['md_s_' + k] ? t('md_s_' + k) : '')).join('')}</div>
+    <h2>${esc(t('md_app'))}</h2><div>${row('id="macc"', 'user', 4, t('account_btn'), t('md_s_acc'))}${row('data-devices', 'phone', 1, t('devices'), t('md_s_dev'))}
+      <div class="row">${ico('globe', 2)}<div class="grow name">${esc(t('md_lang'))}</div>${langSelect()}</div>
+      ${state.me.is_operator ? row('data-texts', 'text', 0, t('tx_title')) : ''}${row('data-changes', 'audit', 3, t('md_changes'), t('version', { v: state.cfg.version || '' }))}${row('data-privacy', 'shield', 2, t('privacy'))}${row('id="logout"', 'out', 5, t('logout'))}</div>`;
+  document.querySelectorAll('#view [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); scrollTo(0, 0); });
+  $('#macc').onclick = accountDialog; $('#logout').onclick = doLogout; bindLang();
+}
+// „+“ in der Leiste: Spiel im Reiter Spiele, sonst Getränk als Kacheln oder Eintrag mit Personenauswahl
+function addSheet() {
+  if (state.tab === 'games' && state.games) return gameDialog();
+  if (!state.types.length) return toast(t('catalog_empty'));
+  const me = state.me.id, q = quickType(), it = T();
+  if (state.club.self_only) {
+    openDialog(`<h2 style="margin-top:0">${esc(t('md_what'))}</h2><div class="mtiles">${[...state.types].sort((a, b) => (b === q) - (a === q)).map(x => `<button type="button" data-ty="${x.id}" class="${x === q ? 'go' : ''}"><small>${x === q ? esc(t('md_usual')) : ''}</small><span><b>${esc(x.name)}</b>${eur(x.amount_cents)}</span></button>`).join('')}</div>
+      <p style="margin-bottom:0"><button type="button" class="ghost" id="mother">${esc(t('md_other'))}</button></p>`, t('close'), () => {});
+    $('#dc').remove();
+    document.querySelectorAll('#dlg [data-ty]').forEach(b => b.onclick = () => { $('#dlg').close(); quickAdd(me, state.types.find(x => x.id === Number(b.dataset.ty))); });
+    $('#mother').onclick = () => { $('#dlg').close(); giveDialog(me); };
+    return;
+  }
+  openDialog(`<h2 style="margin-top:0">+ ${esc(it.term_item)}</h2><label for="gp">${esc(t('g_player'))}</label><select id="gp">${[...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(u => `<option value="${u.id}" ${u.id === me ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
+    <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(q)}</select>
+    <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
+    <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
+    () => { act(() => capi('POST', '/penalties', { receiver_id: Number($('#gp').value), type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
+}
+
 // Als App geöffnet? (vom Startbildschirm bzw. als eigenes Fenster)
 const isApp = () => navigator.standalone === true || !!(window.matchMedia && ['standalone', 'minimal-ui', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches));
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -576,6 +763,7 @@ async function boot() {
   // Nur „nicht angemeldet“ (401) führt zur Anmeldeseite. Ist der Server kurz weg (z. B. Neustart beim Update),
   // bleibt die Anmeldung gültig: Hinweis zeigen und automatisch erneut versuchen.
   try { state.me = await api('GET', '/api/me'); } catch (e) { return e.status === 401 ? renderLogin() : renderOffline(); }
+  applyDesign(state.me.design);
   LS.del('pendingClaim');
   const pj = LS.get('pendingJoin');
   if (pj) {
@@ -722,10 +910,11 @@ function renderWelcome() {
 
 function render() {
   state.screen = 'app';
+  applyDesign(state.me.design);
   const { me } = state, admin = isAdmin(), cur = curSeason();
   const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
-  if (!tabs.some(x => x[0] === state.tab)) state.tab = 'board';
-  $('#app').innerHTML = `
+  if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more')) state.tab = 'board';
+  $('#app').innerHTML = modern() ? modernFrame(tabs) : `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
       <div class="sub">${esc(state.club.account_mode ? t('acc_line') : t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
@@ -741,9 +930,10 @@ function render() {
   bindLang();
   $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
-  $('#logout').onclick = doLogout;
+  if ($('#logout')) $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
-  ({ board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames })[state.tab]();
+  if ($('#madd')) $('#madd').onclick = addSheet;
+  ({ more: () => viewMore(tabs), board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames })[state.tab]();
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -774,16 +964,21 @@ function viewBoard() {
   $('#view').innerHTML = `<div class="filterrow"><input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">
     <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
     ${state.club.account_mode && isAdmin() && state.club.deposits_pending ? `<div class="notice"><span>${esc(t('acc_pending_n', { n: state.club.deposits_pending }))}</span><button class="btn" id="pendbtn">${esc(t('acc_confirm'))}</button></div>` : ''}
-    <p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
+    ${modern() ? mineCard() : ''}<p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
+  if (modern()) $('#cnt').before($('#q').closest('.filterrow')); // Filter gehört zur Liste, nicht über die eigene Karte
+  if ($('#mdep')) $('#mdep').onclick = () => depositDialog(me, Math.max(0, -(mineUser().balance_cents || 0)));
+  if ($('#mgive')) $('#mgive').onclick = () => giveDialog(me);
   if ($('#pendbtn')) $('#pendbtn').onclick = pendingDialog;
   const acc = !!state.club.account_mode;
-  const accSum = (u) => { const b = u.balance_cents || 0; return `<button class="who-link" data-acc="${u.id}"><div class="sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${eur(Math.abs(b))}</div>
+  const accSum = (u) => { const b = u.balance_cents || 0; return `<button class="who-link" data-acc="${u.id}"><div class="sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : modern() ? 'debt' : ''}">${eur(Math.abs(b))}</div>
     <div class="sub" style="text-align:right">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</div></button>`; };
   const draw = () => {
     const list = users.filter(u => matches(state.q, u.name)), sum = list.reduce((s, u) => s + u.total_cents, 0);
     const debt = list.reduce((s, u) => s + Math.min(0, u.balance_cents || 0), 0), credit = list.reduce((s, u) => s + Math.max(0, u.balance_cents || 0), 0);
-    $('#list').innerHTML = (list.length ? list.map(u => `
-    <div class="row"><div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
+    // Im modernen Design steht die eigene Person schon oben auf der Karte
+    const rows = modern() && state.club.self_only ? list.filter(u => u.id !== me) : list;
+    $('#list').innerHTML = (list.length ? rows.map(u => `
+    <div class="row">${avatar(u)}<div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t('pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
     ${acc ? (u.open_count ? `<div class="sub">${esc(t('acc_open_n', { items: nItems(u.open_count) }))}</div>` : '') : `<div class="sub">${esc(nItems(u.count))}</div>`}${acc ? '</button>' : ''}</div>
     ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
     ${(() => { const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
@@ -811,13 +1006,13 @@ async function viewCash() {
   const card = (label, val, cls = '') => `<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1 1 140px"><div class="sub">${esc(label)}</div><div class="sum ${cls}" style="font-size:20px">${val}</div></div>`;
   const diff = (d) => d === 0 ? t('cash_diff_ok') : d < 0 ? t('cash_diff_minus', { amount: eur(-d) }) : t('cash_diff_plus', { amount: eur(d) });
   const sign = (e) => e.kind === 'expense' ? '−' : e.kind === 'count' ? '' : '+';
-  const row = (e) => `<div class="row"><div class="grow"><div>${esc(t('cash_k_' + e.kind))}${e.note ? ' · ' + esc(e.note) : ''}${e.kind === 'deposit' || e.kind === 'payment' ? ' · ' + esc(e.who || '') : ''}</div>
+  const row = (e) => `<div class="row">${cashIcon(e)}<div class="grow"><div>${esc(t('cash_k_' + e.kind))}${e.note ? ' · ' + esc(e.note) : ''}${e.kind === 'deposit' || e.kind === 'payment' ? ' · ' + esc(e.who || '') : ''}</div>
     <div class="sub">${esc(day(e.date))}${e.kind !== 'deposit' && e.kind !== 'payment' && e.who ? ' · ' + esc(e.who) : ''}${e.kind === 'count' && e.expected_cents != null ? ' · ' + esc(diff(e.amount_cents - e.expected_cents)) : ''}</div></div>
     <div class="sum ${e.kind === 'expense' ? '' : e.kind === 'count' ? 'zero' : 'credit'}">${sign(e)}${eur(e.amount_cents)}</div>
     ${e.id && canCash() ? `<div class="btns"><button type="button" class="ghost small" data-cdel="${e.id}">${esc(t('delete'))}</button></div>` : ''}</div>`;
   const pct = c.expense_cents ? Math.round(c.consumed_cents / c.expense_cents * 100) : null;
-  v.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">${card(t('cash_balance'), (c.balance_cents < 0 ? '−' : '') + eur(Math.abs(c.balance_cents)), c.balance_cents < 0 ? '' : 'credit')}</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">${card(t('cash_income'), '+' + eur(c.income_cents), 'credit')}${card(t('cash_expenses'), '−' + eur(c.expense_cents))}</div>
+  v.innerHTML = `${modern() ? cashCard(c) : `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">${card(t('cash_balance'), (c.balance_cents < 0 ? '−' : '') + eur(Math.abs(c.balance_cents)), c.balance_cents < 0 ? '' : 'credit')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">${card(t('cash_income'), '+' + eur(c.income_cents), 'credit')}${card(t('cash_expenses'), '−' + eur(c.expense_cents))}</div>`}
     <p class="sub">${c.since ? esc(t('cash_since', { date: day(c.since) })) : ''}${c.opening_cents ? ' · ' + esc(t('cash_opening_line', { amount: eur(c.opening_cents) })) : ''}</p>
     <p class="sub">${esc(state.club.self_only && pct !== null ? t('cash_coverage', { consumed: eur(c.consumed_cents), pct }) : t('cash_consumed', { consumed: eur(c.consumed_cents) }))}</p>
     ${c.last_count ? `<p class="sub">${esc(t('cash_last_count', { date: day(c.last_count.date), counted: eur(c.last_count.counted_cents), expected: eur(c.last_count.expected_cents) }))} · <b>${esc(diff(c.last_count.counted_cents - c.last_count.expected_cents))}</b></p>` : ''}
@@ -855,7 +1050,7 @@ async function walletDialog(uid) {
        ${x.d.status === 'confirmed' && admin ? `<button type="button" class="ghost small" data-dx="${x.d.id}" data-amt="${x.d.amount_cents}">${esc(t('acc_delete'))}</button>` : ''}</div></div>`;
   const b = a.balance_cents;
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_title', { name: u.name }))}</h2>
-    <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
+    <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : modern() ? 'debt' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
     ${a.open_count ? `<p class="sub" style="margin-top:0">${esc(t('acc_open_n', { items: nItems(a.open_count) }))}</p>` : ''}
     ${a.waiting_cents ? `<p><span class="badge warn" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(a.waiting_cents) }))}</span></p>` : ''}
     ${admin || uid === me ? `<p><button type="button" class="btn" id="depbtn">${esc(admin ? t('acc_add') : t('acc_report'))}</button></p>` : ''}
@@ -897,8 +1092,8 @@ async function pendingDialog() {
 
 // Art für „+1“: zuletzt gewählte, sonst die erste aktive
 const quickType = () => state.types.find(x => x.id === state.club.quick_type_id) || state.types[0];
-async function quickAdd(receiverId) {
-  const ty = quickType(); if (!ty) return toast(t('catalog_empty'));
+async function quickAdd(receiverId, ty = quickType()) {
+  if (!ty) return toast(t('catalog_empty'));
   let id = null;
   await act(async () => { const r = await capi('POST', '/penalties', { receiver_id: receiverId, type_id: ty.id, quantity: 1 }); id = r.id; });
   if (id) toastUndo(t('quick_done', { name: ty.name }), () => act(async () => { await capi('DELETE', '/penalties/' + id); toast(t('undone')); }));
@@ -919,9 +1114,9 @@ function giveDialog(receiverId) {
     () => { act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
 }
 
-const penRow = (p, del) => `<div class="row"><div class="grow">
+const penRow = (p, del, byDay) => `<div class="row">${penIcon(p)}<div class="grow">
   <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
-  <div class="sub">${esc(t('by_line', { name: p.giver_name, when: when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
+  <div class="sub">${esc(t('by_line', { name: p.giver_name, when: byDay ? clock(p.created_at) : when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
   <div class="sum">${eur(p.amount_cents)}</div>
   ${del && !p.game_id ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
 
@@ -938,7 +1133,7 @@ function viewLog() {
   $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
   const draw = () => {
     const list = state.penalties.filter(p => matches(state.q, p.receiver_name, p.giver_name));
-    $('#list').innerHTML = list.length ? list.map(p => penRow(p, p.giver_id === state.me.id || isAdmin())).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
+    $('#list').innerHTML = list.length ? list.map((p, i) => dayHead(p, list[i - 1]) + penRow(p, p.giver_id === state.me.id || isAdmin(), modern())).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDialog(state.penalties.find(x => x.id === Number(b.dataset.edit))));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
       openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
@@ -967,7 +1162,7 @@ async function viewAudit() {
     if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
+      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : k === 'tablet_design' ? esc(t('ds_' + (x || 'std'))) : esc(x);
       return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
@@ -1092,6 +1287,7 @@ function settleDialog() {
 
 // Tablets der Gruppe (nur Admins)
 async function tabletSection() {
+  $('#tbg').onchange = (e) => act(() => capi('PATCH', '', { tablet_design: e.target.value }));
   if ($('#tbk')) $('#tbk').onchange = (e) => act(() => capi('PATCH', '', { tablet_drinks: e.target.checked }));
   if ($('#tbb')) $('#tbb').onchange = (e) => act(() => capi('PATCH', '', { tablet_balance: e.target.checked }));
   $('#tbadd').onclick = async () => {
@@ -1139,6 +1335,7 @@ function viewClub() {
       ${c.tablet_ok ? `<h2>${esc(t('tbl_title'))}</h2><p class="sub">${esc(t(c.games ? 'tbl_hint_g' : 'tbl_hint'))}</p>
         ${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbk" style="width:auto" ${c.tablet_drinks ? 'checked' : ''}> ${esc(t('tbl_drinks'))}</label>` : ''}
         ${c.account_mode && (!c.games || c.tablet_drinks) ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbb" style="width:auto" ${c.tablet_balance ? 'checked' : ''}> ${esc(t('tbl_balance'))}</label>` : ''}
+        <label for="tbg">${esc(t('tbl_design'))}</label><select id="tbg">${designOptions(c.tablet_design)}</select>
         <div id="tbls" style="margin-top:10px"></div><p><button class="ghost small" id="tbadd">${esc(t('tbl_add'))}</button></p>` : ''}
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
@@ -1224,8 +1421,9 @@ function accountDialog() {
     : me.email_pending ? t('email_pending_note', { email: me.email_pending }) : '';
   openDialog(`<h2 style="margin-top:0">${esc(t('account_btn'))}</h2><label for="nn">${esc(t('rename_label'))}</label><input id="nn" maxlength="40" value="${esc(me.name)}">
     <h3>${esc(t('email_section'))}</h3><p style="overflow-wrap:anywhere">${esc(me.email)}</p>${note ? `<p class="sub">${esc(note)}</p>` : ''}
-    ${me.email_locked || me.email_next_change ? '' : `<p><button type="button" class="ghost small" id="chm">${esc(t('email_change_btn'))}</button></p>`}`, t('save'),
-    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value })));
+    ${me.email_locked || me.email_next_change ? '' : `<p><button type="button" class="ghost small" id="chm">${esc(t('email_change_btn'))}</button></p>`}
+    <h3>${esc(t('ds_label'))}</h3><select id="dsg" aria-label="${esc(t('ds_label'))}">${designOptions(me.design)}</select><p class="sub">${esc(t('ds_hint'))}</p>`, t('save'),
+    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value, design: $('#dsg').value })));
   if ($('#chm')) $('#chm').onclick = () => { $('#dlg').close(); emailDialog(); };
 }
 function emailDialog() {

@@ -187,3 +187,7 @@ Für ein Gerät neben der Maschine: Name antippen, Getränk antippen, fertig. Ve
 - Das Tablet hat kein Benutzerkonto. Es sieht nur Namen, Getränke und Preise der Gruppe, darf eintragen und den eigenen Eintrag bis zu 2 Minuten lang zurücknehmen. Einträge zählen als eigene Einträge der Person und stehen im Protokoll mit „über Tablet“.
 - Guthaben und Schulden sind am Tablet aus und lassen sich pro Gruppe einschalten (nur mit Konto pro Person).
 - „Sperren“ beendet den Zugang sofort. Eine PIN gibt es nicht: Wer am Tablet steht, kann für jede Person eintragen.
+
+## Design
+Jede Person wählt unter „Name & E-Mail“ zwischen „Standard“, „Modern Lila“ und „Modern Grün“; die Wahl gilt auf allen Geräten. Für die Tablets einer Gruppe wählt ein Admin unter „Gruppe“ → „Tablet“. Hell oder dunkel richtet sich immer nach dem Gerät.
+Technisch: `users.design` und `clubs.tablet_design`, in der Oberfläche `data-design` am `<html>`-Element. Alle Stile für „Modern“ beginnen mit `[data-design]`, der eigene Rahmen steht in `modernFrame()`.

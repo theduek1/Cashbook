@@ -13,6 +13,10 @@ const LANG = store.get('tabletLang') || (['de', 'en', 'it'].includes(nav) ? nav 
 document.documentElement.lang = LANG;
 const eur = (c) => new Intl.NumberFormat({ de: 'de-DE', en: 'en-IE', it: 'it-IT' }[LANG], { style: 'currency', currency: 'EUR' }).format(c / 100);
 
+// Design wählt ein Admin pro Gruppe; gemerkt, damit beim Laden nichts umspringt
+const setDesign = (d) => { if (d) document.documentElement.dataset.design = d; else delete document.documentElement.dataset.design; store.set('tabletDesign', d || ''); };
+setDesign(store.get('tabletDesign'));
+
 let data = null, texts = {}, screen = '', timer = null, busy = false, note = '', noteErr = false;
 const t = (k, p = {}) => String(texts['tb_' + k] ?? '').replace(/\{(\w+)\}/g, (m, n) => p[n] ?? m);
 
@@ -33,7 +37,7 @@ async function load() {
   const d = await api('GET', '');
   // Nach einem Update die neue Oberfläche holen, aber nur, wenn gerade niemand etwas auswählt
   if (data && d.version !== data.version && idle()) return location.reload();
-  data = d; document.title = d.club;
+  data = d; document.title = d.club; setDesign(d.design);
 }
 // Startseite: mit Spielen die Tabelle, sonst die Namensauswahl für Getränke
 const home = () => (data.games ? table() : who());
@@ -68,7 +72,7 @@ function players(m) {
   const top = $('.people') ? $('.people').scrollTop : 0;
   app.innerHTML = `<header><h1>${esc(t('g_who'))}</h1><button type="button" id="back">${esc(t('cancel'))}</button></header>
     <div class="opts"><div>${data.games.types.map((x) => chip('ty', x.id, x.id === m.type, x.name)).join('')}</div><div>${chip('sz', 1, m.size === 1, t('g_single'))}${chip('sz', 2, m.size === 2, t('g_team'))}</div></div>
-    <div class="grid people">${data.people.map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s ? `<small>${esc(t(s === 'a' ? 'g_s1' : 'g_s2'))}</small>` : ''}</button>`; }).join('')}</div>
+    <div class="grid people">${data.people.map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s ? `<small>${esc(t(s === 'a' ? 'g_s1' : 'g_s2'))}</small>` : ''}</button>`; }).join('')}</div>
     <footer class="big"><div class="sub">${esc(full() ? t('g_vs', { a: pSide(m.a), b: pSide(m.b) }) : t(m.a.length < m.size ? 'g_h1' : 'g_h2'))}</div><button type="button" class="go" id="next" ${full() ? '' : 'disabled'}>${esc(t('g_next'))}</button></footer>`;
   $('.people').scrollTop = top;
   $('#back').onclick = home;
@@ -124,7 +128,7 @@ function who() {
   if (data.games) after(30000, home);
   const top = $('.people') ? $('.people').scrollTop : 0;
   app.innerHTML = `<header><h1>${esc(t('who'))}</h1>${data.games ? `<button type="button" id="back">${esc(t('cancel'))}</button>` : `<div class="sub">${esc(data.club)}</div>`}</header>
-    <div class="grid people">${data.people.map((p) => `<button type="button" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+    <div class="grid people">${data.people.map((p) => `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}">${esc(p.name)}</button>`).join('')}</div>
     ${footer(data.games ? '' : fullBtn())}`;
   $('.people').scrollTop = top;
   app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { note = ''; noteErr = false; drink(data.people.find((p) => p.id === Number(b.dataset.p))); }; });

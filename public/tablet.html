@@ -51,6 +51,17 @@ footer.big{min-height:76px;font-size:clamp(18px,2.2vw,26px)}footer.big button{mi
 .final{font-size:clamp(76px,13vw,150px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.acts{width:100%}.acts button{flex:1}}
 @media (max-width:560px){.board .r{display:none}.duel{grid-template-columns:minmax(0,1fr);align-content:start}.btns{width:100%}.btns button{flex:1 1 100%;min-height:60px}}
+/* Design „Modern“, pro Gruppe wählbar */
+:root[data-design]{--bg:#f4f1ec;--card:#fff;--ink:#211e1b;--mute:#665f57;--line:#e2dcd3;--accent:#6a4bcf;--on-accent:#fff;--red:#b3261e;--b:#1f5fa8;--on-b:#fff;--soft:#ece7df}
+:root[data-design=green]{--accent:#1d6b49}
+@media (prefers-color-scheme:dark){:root[data-design]{--bg:#1a1917;--card:#2b2826;--ink:#f5f1ea;--mute:#b8b0a6;--line:#45403c;--accent:#a78bfa;--on-accent:#17131f;--red:#ff9d94;--b:#fbbf24;--on-b:#1f1703;--soft:#3d3935}:root[data-design=green]{--accent:#5cc795;--on-accent:#0d1f16}}
+[data-design] button{border-radius:99px}[data-design] .grid button{border:0;border-radius:28px}[data-design] .drinks button:not(.go){background:var(--card)}
+[data-design] .people button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+[data-design] .people button::before{content:attr(data-i);width:46px;height:46px;border-radius:23px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--ink);flex:none}
+[data-design] .people button small{margin-top:-6px}
+[data-design] .side{border:0;border-radius:32px}[data-design] .step.xl button{border-radius:50%}[data-design] .opts button,[data-design] footer.big button{border-radius:99px}
+[data-design] .board>div{background:var(--card);border-radius:28px;padding:clamp(14px,2vw,24px)}[data-design] .board>div:empty{display:none}[data-design] .board{align-items:start}
+@media (max-height:700px){[data-design] .people button::before{width:34px;height:34px;font-size:16px}}
 </style>
 </head>
 <body>

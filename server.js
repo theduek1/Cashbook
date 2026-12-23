@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -395,6 +395,10 @@ if (!db.prepare('PRAGMA table_info(clubs)').all().some((c) => c.name === 'tablet
   db.prepare('UPDATE clubs SET tablet_drinks = 1 WHERE games = 1 AND id IN (SELECT club_id FROM tablets WHERE token_hash IS NOT NULL)').run();
 }
 addCol('games', 'tablet_id', 'INTEGER');
+// Design: '' = Standard; pro Person für die App, pro Gruppe für die Tablets
+const DESIGNS = ['', 'violet', 'green'];
+addCol('users', 'design', "TEXT NOT NULL DEFAULT ''");
+addCol('clubs', 'tablet_design', "TEXT NOT NULL DEFAULT ''");
 const defaultGameTypes = (cid) => {
   if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
   for (const [n, x] of [['501', 1], ['301', 1], ['Cricket', 0]]) db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(cid, n, x);
@@ -768,11 +772,15 @@ function meInfo(u) {
   const pend = db.prepare('SELECT new_email FROM email_changes WHERE user_id = ? AND expires_at > ?').get(u.id, now());
   return { id: u.id, name: u.name, email: u.email, can_create_club: canCreateClub(u), clubs,
     email_change_days: EMAIL_CHANGE_DAYS, email_next_change: next > now() ? new Date(next).toISOString() : null,
-    email_pending: pend ? pend.new_email : null, email_locked: isOperator(u.email), is_operator: isOperator(u.email) };
+    email_pending: pend ? pend.new_email : null, email_locked: isOperator(u.email), is_operator: isOperator(u.email), design: u.design || '' };
 }
 app.get('/api/me', auth, (req, res) => res.json(meInfo(req.user)));
 
 app.patch('/api/me', auth, jsonOnly, (req, res) => {
+  if (DESIGNS.includes(req.body.design)) {
+    db.prepare('UPDATE users SET design = ? WHERE id = ?').run(req.body.design, req.user.id);
+    if (req.body.name === undefined) return res.json({ ok: true });
+  }
   const name = clean(req.body.name, 40);
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
   db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
@@ -930,7 +938,7 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
 // ---------- Gruppenbereich ----------
 const club = express.Router({ mergeParams: true });
 app.use('/api/clubs/:cid', auth, (req, res, next) => {
-  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.games, c.win_points, c.stake_cents, c.tablet_balance, c.tablet_drinks, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
+  const m = db.prepare(`SELECT c.id, c.name, c.invite_code, c.term_item, c.term_items, c.term_period, c.self_only, c.self_claim, c.account_mode, c.cashbook, c.cashbook_since, c.games, c.win_points, c.stake_cents, c.tablet_balance, c.tablet_drinks, c.tablet_design, c.default_type_id, m.is_admin, m.is_treasurer, m.quick_type_id, m.claim_open FROM clubs c JOIN memberships m ON m.club_id = c.id
                         WHERE c.id = ? AND m.user_id = ?`).get(Number(req.params.cid), req.user.id);
   if (!m) return res.status(404).json({ error: M(req, 'e_group_nf') });
   req.club = m;
@@ -1018,7 +1026,7 @@ club.get('/', (req, res) => res.json({
   account_mode: !!req.club.account_mode,
   cashbook: !!req.club.cashbook,
   games: !!req.club.games, win_points: req.club.win_points, stake_cents: req.club.stake_cents,
-  tablet_ok: tabletOk(req.club), tablet_balance: !!req.club.tablet_balance, tablet_drinks: !!req.club.tablet_drinks,
+  tablet_ok: tabletOk(req.club), tablet_balance: !!req.club.tablet_balance, tablet_drinks: !!req.club.tablet_drinks, tablet_design: req.club.tablet_design,
   is_treasurer: !!req.club.is_treasurer,
   ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
   claimable: claimable(req),
@@ -1063,6 +1071,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   if ('games' in b) up.games = b.games ? 1 : 0;
   if ('tablet_balance' in b) up.tablet_balance = b.tablet_balance ? 1 : 0;
   if ('tablet_drinks' in b) up.tablet_drinks = b.tablet_drinks ? 1 : 0;
+  if (DESIGNS.includes(b.tablet_design)) up.tablet_design = b.tablet_design;
   for (const [k, min, max] of [['win_points', 1, 10], ['stake_cents', 0, 100000]]) {
     if (!(k in b)) continue;
     if (!Number.isInteger(b[k]) || b[k] < min || b[k] > max) return res.status(400).json({ error: M(req, 'e_game_settings') });
@@ -1070,7 +1079,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents, tablet_balance, tablet_drinks FROM clubs WHERE id = ?').get(req.club.id);
+  const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents, tablet_balance, tablet_drinks, tablet_design FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
   if (up.games && !before.games) {
     defaultGameTypes(req.club.id);
@@ -1770,7 +1779,7 @@ tablet.get('/', (req, res) => {
   const last = db.prepare('SELECT type_id FROM penalties WHERE club_id = ? AND receiver_id = ? AND type_id IS NOT NULL ORDER BY id DESC LIMIT 30');
   setTabletCookie(res, req.tabletToken);
   res.json({
-    club: c.name, version: APP_VERSION, texts: tabletTexts(req), types, ...(c.games ? { games: tabletGames(c), drinks: !!c.tablet_drinks } : {}),
+    club: c.name, design: c.tablet_design, version: APP_VERSION, texts: tabletTexts(req), types, ...(c.games ? { games: tabletGames(c), drinks: !!c.tablet_drinks } : {}),
     people: db.prepare('SELECT user_id FROM memberships WHERE club_id = ?').all(c.id).map(({ user_id: id }) => {
       // Übliches Getränk: das häufigste der letzten 30
       const n = new Map(); for (const x of last.all(c.id, id)) if (ids.has(x.type_id)) n.set(x.type_id, (n.get(x.type_id) || 0) + 1);
