@@ -153,9 +153,16 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    tb_cancel: 'Abbrechen', tb_g_add: 'Spiel eintragen', tb_g_drink: 'Getränk', tb_g_sub: 'Tabelle dieses Jahr, alle Spieltypen', tb_g_person: 'Person', tb_g_n: 'Spiele',
+    tb_g_w: 'Siege', tb_g_r: 'Runden', tb_g_p: 'Punkte', tb_g_recent: 'Letzte Spiele', tb_g_none: 'Noch keine Spiele in diesem Jahr.', tb_g_who: 'Wer spielt?',
+    tb_g_single: 'Einzel', tb_g_team: 'Team', tb_g_s1: 'Seite 1', tb_g_s2: 'Seite 2', tb_g_h1: 'Tippe auf die Namen für Seite 1', tb_g_h2: 'Jetzt Seite 2',
+    tb_g_vs: '{a} gegen {b}', tb_g_next: 'Weiter', tb_g_res: 'Gewonnene Runden', tb_g_180: '180er', tb_g_tap: 'Tippe auf + für jede gewonnene Runde', tb_g_win: '{name} gewinnt',
+    tb_g_wins: '{name} gewinnen', tb_g_save: 'Speichern', tb_g_saved: '{type} gespeichert', tb_g_table: 'Zur Tabelle', tb_g_again: 'Revanche', tb_g_auto: 'Ohne weiteren Tipp erscheint nach 15 Sekunden wieder die Tabelle.',
+    tb_g_less: '{s}: weniger', tb_g_more: '{s}: mehr', tb_g_undone: 'Spiel zurückgenommen', tb_g_notypes: 'Im Katalog ist kein Spieltyp aktiv.', tb_today: 'heute {t}', tb_yesterday: 'gestern',
+    tbl_drinks: 'Getränke am Tablet anbieten', tbl_hint_g: 'Ein Tablet neben der Scheibe zeigt die Tabelle, und ihr tragt dort Spiele ein. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', set_tablet_drinks: 'Getränke am Tablet',
     tb_who: 'Wer bist du?', tb_what: '{name}, was nimmst du?', tb_usual: 'Wie immer', tb_back: 'Zurück', tb_tap: 'Ein Tipp trägt sofort ein.',
     tb_done: '{item} für {name}', tb_undo: 'Rückgängig', tb_undone: 'Eintrag zurückgenommen', tb_ok: 'Fertig', tb_auto: 'Nach 5 Sekunden geht es von selbst zurück zur Auswahl.',
-    tb_balance: 'Guthaben {a}', tb_debt: 'Offen {a}', tb_offline: 'Keine Verbindung. Es wird weiter versucht.', tb_setup: 'Dieses Gerät als Tablet einrichten?', tb_setup_text: 'Danach kann hier jede Person der Gruppe ohne Anmeldung Getränke eintragen.',
+    tb_balance: 'Guthaben {a}', tb_debt: 'Offen {a}', tb_offline: 'Keine Verbindung. Es wird weiter versucht.', tb_setup: 'Dieses Gerät als Tablet einrichten?', tb_setup_text: 'Danach kann hier jede Person der Gruppe ohne Anmeldung eintragen.',
     tb_setup_btn: 'Einrichten', tb_locked: 'Dieses Tablet ist nicht eingerichtet oder wurde gesperrt. Ein Admin kann in der Gruppe einen neuen Link erzeugen.', tb_full: 'Vollbild', tb_empty: 'Im Katalog gibt es noch keine Getränke.', tbl_title: 'Tablet',
     tbl_hint: 'Ein Tablet neben der Maschine: Namen antippen, Getränk antippen, fertig. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', tbl_balance: 'Guthaben und Schulden am Tablet anzeigen', tbl_add: 'Tablet hinzufügen', tbl_new_text: 'Scanne den Code mit dem Tablet oder öffne dort den Link. Er gilt 24 Stunden und nur für ein Gerät.', tbl_link: 'Link für das Tablet',
     tbl_lock: 'Sperren', tbl_lock_t: 'Tablet sperren?', tbl_lock_x: 'Auf diesem Gerät kann danach niemand mehr eintragen. Bisherige Einträge bleiben.', tbl_wait: 'Noch nicht eingerichtet, Link gültig bis {d}', set_tablet_balance: 'Guthaben am Tablet',
@@ -254,9 +261,16 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    tb_cancel: 'Cancel', tb_g_add: 'Record game', tb_g_drink: 'Drink', tb_g_sub: 'Table for this year, all game types', tb_g_person: 'Person', tb_g_n: 'Games',
+    tb_g_w: 'Wins', tb_g_r: 'Rounds', tb_g_p: 'Points', tb_g_recent: 'Recent games', tb_g_none: 'No games this year yet.', tb_g_who: 'Who is playing?',
+    tb_g_single: 'Singles', tb_g_team: 'Team', tb_g_s1: 'Side 1', tb_g_s2: 'Side 2', tb_g_h1: 'Tap the names for side 1', tb_g_h2: 'Now side 2',
+    tb_g_vs: '{a} against {b}', tb_g_next: 'Next', tb_g_res: 'Rounds won', tb_g_180: '180s', tb_g_tap: 'Tap + for each round won', tb_g_win: '{name} wins',
+    tb_g_wins: '{name} win', tb_g_save: 'Save', tb_g_saved: '{type} saved', tb_g_table: 'To the table', tb_g_again: 'Rematch', tb_g_auto: 'The table returns after 15 seconds.',
+    tb_g_less: '{s}: less', tb_g_more: '{s}: more', tb_g_undone: 'Game undone', tb_g_notypes: 'No game type is active in the catalog.', tb_today: 'today {t}', tb_yesterday: 'yesterday',
+    tbl_drinks: 'Offer drinks on the tablet', tbl_hint_g: 'A tablet next to the board shows the table, and you record games there. No sign-in and no access to settings, email addresses or the log.', set_tablet_drinks: 'Drinks on tablet',
     tb_who: 'Who are you?', tb_what: '{name}, what are you having?', tb_usual: 'The usual', tb_back: 'Back', tb_tap: 'One tap adds it right away.',
     tb_done: '{item} for {name}', tb_undo: 'Undo', tb_undone: 'Entry undone', tb_ok: 'Done', tb_auto: 'Returns to the selection after 5 seconds.',
-    tb_balance: 'Credit {a}', tb_debt: 'Owed {a}', tb_offline: 'No connection. Still trying.', tb_setup: 'Set up this device as a tablet?', tb_setup_text: 'After that, anyone in the group can add drinks here without signing in.',
+    tb_balance: 'Credit {a}', tb_debt: 'Owed {a}', tb_offline: 'No connection. Still trying.', tb_setup: 'Set up this device as a tablet?', tb_setup_text: 'After that, anyone in the group can add entries here without signing in.',
     tb_setup_btn: 'Set up', tb_locked: 'This tablet is not set up or has been blocked. An administrator can create a new link in the group.', tb_full: 'Full screen', tb_empty: 'There are no drinks in the catalog yet.', tbl_title: 'Tablet',
     tbl_hint: 'A tablet next to the machine: tap your name, tap your drink, done. No sign-in and no access to settings, email addresses or the log.', tbl_balance: 'Show credit and debt on the tablet', tbl_add: 'Add tablet', tbl_new_text: 'Scan the code with the tablet or open the link there. It is valid for 24 hours and for one device only.', tbl_link: 'Link for the tablet',
     tbl_lock: 'Block', tbl_lock_t: 'Block tablet?', tbl_lock_x: 'Nobody can add entries on this device any more. Existing entries stay.', tbl_wait: 'Not set up yet, link valid until {d}', set_tablet_balance: 'Credit on tablet',
@@ -355,9 +369,16 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    tb_cancel: 'Annulla', tb_g_add: 'Inserisci partita', tb_g_drink: 'Bevanda', tb_g_sub: 'Classifica di quest’anno, tutti i tipi', tb_g_person: 'Persona', tb_g_n: 'Partite',
+    tb_g_w: 'Vittorie', tb_g_r: 'Round', tb_g_p: 'Punti', tb_g_recent: 'Ultime partite', tb_g_none: 'Ancora nessuna partita quest’anno.', tb_g_who: 'Chi gioca?',
+    tb_g_single: 'Singolo', tb_g_team: 'Squadra', tb_g_s1: 'Lato 1', tb_g_s2: 'Lato 2', tb_g_h1: 'Tocca i nomi per il lato 1', tb_g_h2: 'Ora il lato 2',
+    tb_g_vs: '{a} contro {b}', tb_g_next: 'Avanti', tb_g_res: 'Round vinti', tb_g_180: '180', tb_g_tap: 'Tocca + per ogni round vinto', tb_g_win: '{name} vince',
+    tb_g_wins: '{name} vincono', tb_g_save: 'Salva', tb_g_saved: '{type} salvata', tb_g_table: 'Alla classifica', tb_g_again: 'Rivincita', tb_g_auto: 'Dopo 15 secondi torna la classifica.',
+    tb_g_less: '{s}: meno', tb_g_more: '{s}: più', tb_g_undone: 'Partita annullata', tb_g_notypes: 'Nel catalogo non c’è nessun tipo di partita attivo.', tb_today: 'oggi {t}', tb_yesterday: 'ieri',
+    tbl_drinks: 'Offri bevande sul tablet', tbl_hint_g: 'Un tablet accanto al bersaglio mostra la classifica e lì inserite le partite. Senza accesso e senza vedere impostazioni, e-mail o registro.', set_tablet_drinks: 'Bevande sul tablet',
     tb_who: 'Chi sei?', tb_what: '{name}, cosa prendi?', tb_usual: 'Il solito', tb_back: 'Indietro', tb_tap: 'Basta un tocco per registrare.',
     tb_done: '{item} per {name}', tb_undo: 'Annulla', tb_undone: 'Voce annullata', tb_ok: 'Fatto', tb_auto: 'Dopo 5 secondi si torna alla selezione.',
-    tb_balance: 'Credito {a}', tb_debt: 'Da pagare {a}', tb_offline: 'Nessuna connessione. Nuovo tentativo in corso.', tb_setup: 'Configurare questo dispositivo come tablet?', tb_setup_text: 'Dopo, chiunque nel gruppo potrà registrare bevande qui senza accedere.',
+    tb_balance: 'Credito {a}', tb_debt: 'Da pagare {a}', tb_offline: 'Nessuna connessione. Nuovo tentativo in corso.', tb_setup: 'Configurare questo dispositivo come tablet?', tb_setup_text: 'Dopo, chiunque nel gruppo potrà registrare qui senza accedere.',
     tb_setup_btn: 'Configura', tb_locked: 'Questo tablet non è configurato o è stato bloccato. Un amministratore può creare un nuovo link nel gruppo.', tb_full: 'Schermo intero', tb_empty: 'Nel catalogo non ci sono ancora bevande.', tbl_title: 'Tablet',
     tbl_hint: 'Un tablet accanto alla macchina: tocca il nome, tocca la bevanda, fatto. Senza accesso e senza vedere impostazioni, e-mail o registro.', tbl_balance: 'Mostra crediti e debiti sul tablet', tbl_add: 'Aggiungi tablet', tbl_new_text: 'Scansiona il codice con il tablet o apri lì il link. Vale 24 ore e per un solo dispositivo.', tbl_link: 'Link per il tablet',
     tbl_lock: 'Blocca', tbl_lock_t: 'Bloccare il tablet?', tbl_lock_x: 'Su questo dispositivo nessuno potrà più registrare. Le voci esistenti restano.', tbl_wait: 'Non ancora configurato, link valido fino al {d}', set_tablet_balance: 'Credito sul tablet',
@@ -946,7 +967,7 @@ async function viewAudit() {
     if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
+      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : esc(x);
       return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
@@ -1071,6 +1092,7 @@ function settleDialog() {
 
 // Tablets der Gruppe (nur Admins)
 async function tabletSection() {
+  if ($('#tbk')) $('#tbk').onchange = (e) => act(() => capi('PATCH', '', { tablet_drinks: e.target.checked }));
   if ($('#tbb')) $('#tbb').onchange = (e) => act(() => capi('PATCH', '', { tablet_balance: e.target.checked }));
   $('#tbadd').onclick = async () => {
     let r; try { r = await capi('POST', '/tablets', {}); } catch (e) { return toast(e.message); }
@@ -1114,8 +1136,9 @@ function viewClub() {
       <p><button class="ghost small" id="qrp">${esc(t('print_qr'))}</button></p>
       <p class="sub">${tHtml('code_text', { code: `<b>${esc(c.invite_code)}</b>` })}
       <button class="ghost small" id="regen">${esc(t('regen'))}</button></p>
-      ${c.tablet_ok ? `<h2>${esc(t('tbl_title'))}</h2><p class="sub">${esc(t('tbl_hint'))}</p>
-        ${c.account_mode ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbb" style="width:auto" ${c.tablet_balance ? 'checked' : ''}> ${esc(t('tbl_balance'))}</label>` : ''}
+      ${c.tablet_ok ? `<h2>${esc(t('tbl_title'))}</h2><p class="sub">${esc(t(c.games ? 'tbl_hint_g' : 'tbl_hint'))}</p>
+        ${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbk" style="width:auto" ${c.tablet_drinks ? 'checked' : ''}> ${esc(t('tbl_drinks'))}</label>` : ''}
+        ${c.account_mode && (!c.games || c.tablet_drinks) ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbb" style="width:auto" ${c.tablet_balance ? 'checked' : ''}> ${esc(t('tbl_balance'))}</label>` : ''}
         <div id="tbls" style="margin-top:10px"></div><p><button class="ghost small" id="tbadd">${esc(t('tbl_add'))}</button></p>` : ''}
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>

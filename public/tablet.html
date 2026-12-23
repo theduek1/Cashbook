@@ -7,8 +7,8 @@
 <title>Tablet</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
-:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#55665c;--line:#d0d9d2;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80}}
+:root{--bg:#f1f4f0;--card:#fff;--ink:#17261e;--mute:#55665c;--line:#d0d9d2;--accent:#1d6b49;--on-accent:#fff;--red:#b3261e;--b:#1f5fa8;--on-b:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1a251e;--ink:#e6efe8;--mute:#93a69a;--line:#2b3a31;--accent:#4fb383;--on-accent:#0c1a12;--red:#ff8a80;--b:#7fb2f0;--on-b:#0b1826}}
 *{box-sizing:border-box}
 html{color-scheme:light dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -31,6 +31,26 @@ button.go{background:var(--accent);color:var(--on-accent);border-color:var(--acc
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:16px}.btns button{min-height:72px;padding:0 40px;font-size:22px}
 footer{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}footer button{min-height:44px;padding:4px 16px;border-radius:10px;font-size:16px}
 .err{color:var(--red)}
+header.wrap{flex-wrap:wrap}.acts{display:flex;gap:12px;flex-wrap:wrap}.acts button{min-height:clamp(60px,9vw,92px);padding:0 clamp(20px,3.2vw,40px);font-size:clamp(20px,2.4vw,28px);font-weight:600}
+.board{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3.4vw,40px);align-content:start}
+.board table{width:100%;border-collapse:collapse;font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums}
+.board th{font-weight:400;font-size:clamp(14px,1.5vw,18px);color:var(--mute);text-align:right;padding:0 0 8px 10px}.board td{border-top:1px solid var(--line);padding:clamp(9px,1.7vw,19px) 0 clamp(9px,1.7vw,19px) 10px;text-align:right}
+.board td:first-child{padding-left:0;text-align:left;color:var(--mute);width:1.8em}.board .l{text-align:left;overflow-wrap:anywhere}.board td.l{font-weight:600}.board td:last-child{font-weight:700;font-size:1.15em}
+.h{padding-bottom:8px;font-size:clamp(14px,1.5vw,18px)}.last{border-top:1px solid var(--line);padding:clamp(9px,1.5vw,18px) 0;text-align:center}
+.last>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:baseline;font-size:clamp(17px,1.9vw,22px);overflow-wrap:anywhere}.last span:first-child{text-align:left}.last span:last-child{text-align:right}.last b{font-size:1.18em;white-space:nowrap}.last .w{font-weight:700}.last .sub{font-size:16px}
+.opts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}.opts>div{display:flex;flex-wrap:wrap;gap:10px}.opts button{border-radius:12px;padding:6px 22px}.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.people small{display:block;font-size:17px;font-weight:400}.people .sa{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.people .sb{background:var(--b);color:var(--on-b);border-color:var(--b)}
+footer.big{min-height:76px;font-size:clamp(18px,2.2vw,26px)}footer.big button{min-height:72px;padding:0 clamp(28px,5vw,56px);font-size:clamp(20px,2.3vw,26px);border-radius:12px;flex:none}footer.big #note{font-weight:600}
+.duel{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.8vw,20px)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2.2vw,26px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px}
+.nm{font-size:clamp(21px,2.8vw,32px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}.side.a .nm{color:var(--accent)}.side.b .nm{color:var(--b)}
+.step{display:flex;align-items:center;justify-content:center;gap:10px}.step output{min-width:1.6em;text-align:center;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums}.step button{width:60px;padding:0;font-size:26px;border-radius:12px}
+.step.xl{width:100%;justify-content:space-between}.step.xl output{font-size:clamp(64px,12.5vw,150px);line-height:1;min-width:0}.step.xl button{width:clamp(60px,10vw,120px);height:clamp(60px,10vw,120px);font-size:clamp(32px,4vw,48px);border-radius:16px;background:var(--bg);flex:none}
+.side.a .step.xl .c{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.side.b .step.xl .c{background:var(--b);color:var(--on-b);border-color:var(--b)}
+.ex{width:100%}.ex>div{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.ex>div:first-child{margin-top:0}
+.final{font-size:clamp(76px,13vw,150px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.acts{width:100%}.acts button{flex:1}}
+@media (max-width:560px){.board .r{display:none}.duel{grid-template-columns:minmax(0,1fr);align-content:start}.btns{width:100%}.btns button{flex:1 1 100%;min-height:60px}}
 </style>
 </head>
 <body>

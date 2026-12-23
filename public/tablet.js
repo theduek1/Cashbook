@@ -27,21 +27,109 @@ const after = (ms, f) => { clearTimeout(timer); timer = setTimeout(f, ms); };
 const balance = (c) => (c === undefined ? '' : `<div class="sub">${esc(c < 0 ? t('debt', { a: eur(-c) }) : t('balance', { a: eur(c) }))}</div>`);
 const message = (m, err) => { note = m; noteErr = !!err; const el = $('#note'); if (el) { el.textContent = m; el.className = err ? 'err' : 'sub'; } };
 
+// Nur auf der Startseite wird im Hintergrund neu gezeichnet, nie während jemand tippt
+const idle = () => screen === 'who' || screen === 'table';
 async function load() {
   const d = await api('GET', '');
   // Nach einem Update die neue Oberfläche holen, aber nur, wenn gerade niemand etwas auswählt
-  if (data && d.version !== data.version && screen === 'who') return location.reload();
+  if (data && d.version !== data.version && idle()) return location.reload();
   data = d; document.title = d.club;
 }
-function who() {
-  clearTimeout(timer); screen = 'who';
+// Startseite: mit Spielen die Tabelle, sonst die Namensauswahl für Getränke
+const home = () => (data.games ? table() : who());
+const footer = (extra = '') => `<footer><div id="note" class="${noteErr ? 'err' : 'sub'}" role="status">${esc(note)}</div>${extra}</footer>`;
+const fullBtn = () => (document.fullscreenEnabled && !document.fullscreenElement ? `<button type="button" id="full">${esc(t('full'))}</button>` : '');
+const bindFull = () => { if ($('#full')) $('#full').onclick = () => document.documentElement.requestFullscreen().catch(() => {}); };
+const names = (l) => l.join(' & ');
+function dayText(at) {
+  const d = new Date(at), n = new Date(), loc = { de: 'de-DE', en: 'en-GB', it: 'it-IT' }[LANG], day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(n) - day(d)) / 864e5);
+  return diff === 0 ? t('today', { t: d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) }) : diff === 1 ? t('yesterday') : d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function table() {
+  clearTimeout(timer); screen = 'table';
+  const top = $('.board') ? $('.board').scrollTop : 0, g = data.games;
+  app.innerHTML = `<header class="wrap"><div><h1>${esc(data.club)}</h1><div class="sub">${esc(t('g_sub'))}</div></div>
+      <div class="acts">${data.drinks ? `<button type="button" id="drk">${esc(t('g_drink'))}</button>` : ''}<button type="button" class="go" id="add">${esc(t('g_add'))}</button></div></header>
+    <div class="board"><div>${g.table.length ? `<table><thead><tr><th></th><th class="l">${esc(t('g_person'))}</th><th>${esc(t('g_n'))}</th><th>${esc(t('g_w'))}</th><th class="r">${esc(t('g_r'))}</th><th>${esc(t('g_p'))}</th></tr></thead><tbody>
+      ${g.table.map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.name)}</td><td>${x.n}</td><td>${x.w}</td><td class="r">${x.lf}:${x.la}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>` : `<p class="sub">${esc(t('g_none'))}</p>`}</div>
+      <div>${g.recent.length ? `<div class="sub h">${esc(t('g_recent'))}</div>${g.recent.map((x) => `<div class="last"><div><span class="${x.la > x.lb ? 'w' : ''}">${esc(names(x.a))}</span><b>${x.la} : ${x.lb}</b><span class="${x.lb > x.la ? 'w' : ''}">${esc(names(x.b))}</span></div><div class="sub">${esc(x.type)}, ${esc(dayText(x.at))}</div></div>`).join('')}` : ''}</div></div>
+    ${footer(fullBtn())}`;
+  $('.board').scrollTop = top; bindFull();
+  $('#add').onclick = () => { note = ''; noteErr = false; if (!g.types.length) return message(t('g_notypes'), true); players({ type: g.types.some((x) => x.id === lastType) ? lastType : g.types[0].id, size: 1, a: [], b: [] }); };
+  if ($('#drk')) $('#drk').onclick = () => { note = ''; noteErr = false; who(); };
+}
+let lastType = null;
+const pName = (id) => (data.people.find((p) => p.id === id) || {}).name || '?';
+const pSide = (ids) => names(ids.map(pName));
+function players(m) {
+  screen = 'players'; after(60000, home);
+  const full = () => m.a.length === m.size && m.b.length === m.size, chip = (k, v, on, l) => `<button type="button" data-${k}="${v}" aria-pressed="${on}">${esc(l)}</button>`;
   const top = $('.people') ? $('.people').scrollTop : 0;
-  app.innerHTML = `<header><h1>${esc(t('who'))}</h1><div class="sub">${esc(data.club)}</div></header>
+  app.innerHTML = `<header><h1>${esc(t('g_who'))}</h1><button type="button" id="back">${esc(t('cancel'))}</button></header>
+    <div class="opts"><div>${data.games.types.map((x) => chip('ty', x.id, x.id === m.type, x.name)).join('')}</div><div>${chip('sz', 1, m.size === 1, t('g_single'))}${chip('sz', 2, m.size === 2, t('g_team'))}</div></div>
+    <div class="grid people">${data.people.map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s ? `<small>${esc(t(s === 'a' ? 'g_s1' : 'g_s2'))}</small>` : ''}</button>`; }).join('')}</div>
+    <footer class="big"><div class="sub">${esc(full() ? t('g_vs', { a: pSide(m.a), b: pSide(m.b) }) : t(m.a.length < m.size ? 'g_h1' : 'g_h2'))}</div><button type="button" class="go" id="next" ${full() ? '' : 'disabled'}>${esc(t('g_next'))}</button></footer>`;
+  $('.people').scrollTop = top;
+  $('#back').onclick = home;
+  $('#next').onclick = () => result({ la: 0, lb: 0, x: {}, ...m });
+  app.querySelectorAll('[data-ty]').forEach((b) => { b.onclick = () => players({ ...m, type: Number(b.dataset.ty) }); });
+  app.querySelectorAll('[data-sz]').forEach((b) => { b.onclick = () => { const z = Number(b.dataset.sz); players({ ...m, size: z, a: m.a.slice(0, z), b: m.b.slice(0, z) }); }; });
+  app.querySelectorAll('[data-p]').forEach((el) => { el.onclick = () => {
+    const id = Number(el.dataset.p), a = m.a.filter((x) => x !== id), b = m.b.filter((x) => x !== id);
+    if (a.length === m.a.length && b.length === m.b.length) { if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id); else return; }
+    players({ ...m, a, b });
+  }; });
+}
+function result(m) {
+  // Bleibt lange stehen, damit man während des Spiels nach jeder Runde mittippen kann
+  screen = 'result'; after(45 * 60000, home);
+  const type = data.games.types.find((x) => x.id === m.type) || { name: '', x01: false }, won = m.la > m.lb ? m.a : m.b, hi = Math.max(m.la, m.lb), lo = Math.min(m.la, m.lb);
+  const stp = (attr, l, v, big) => `<div class="step ${big ? 'xl' : ''}"><button type="button" ${attr} data-d="-1" aria-label="${esc(t('g_less', { s: l }))}">−</button><output>${v}</output><button type="button" ${attr} data-d="1" class="${big ? 'c' : ''}" aria-label="${esc(t('g_more', { s: l }))}">+</button></div>`;
+  app.innerHTML = `<header><div><h1>${esc(t('g_res'))}</h1><div class="sub">${esc(type.name)}</div></div><button type="button" id="back">${esc(t('back'))}</button></header>
+    <div class="duel">${['a', 'b'].map((k) => `<div class="side ${k}"><div class="nm">${esc(pSide(m[k]))}</div>${stp(`data-s="l${k}"`, pSide(m[k]), m['l' + k], true)}
+      <div class="ex">${type.x01 ? m[k].map((u) => `<div><span class="sub">${esc(t('g_180'))}${m[k].length > 1 ? ' ' + esc(pName(u)) : ''}</span>${stp(`data-x="${u}"`, t('g_180') + ' ' + pName(u), m.x[u] || 0)}</div>`).join('') : ''}</div></div>`).join('')}</div>
+    <footer class="big"><div id="note" role="status">${esc(m.la !== m.lb ? t(won.length > 1 ? 'g_wins' : 'g_win', { name: pSide(won) }) + ' ' + hi + ':' + lo : t('g_tap'))}</div><button type="button" class="go" id="save" ${m.la !== m.lb ? '' : 'disabled'}>${esc(t('g_save'))}</button></footer>`;
+  const keep = (sel) => { const el = $(sel); if (el) el.focus({ preventScroll: true }); };
+  const lim = (v) => Math.min(99, Math.max(0, v));
+  $('#back').onclick = () => players(m);
+  app.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { const k = b.dataset.s; result({ ...m, [k]: lim(m[k] + Number(b.dataset.d)) }); keep(`[data-s="${k}"][data-d="${b.dataset.d}"]`); }; });
+  app.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { const u = b.dataset.x; result({ ...m, x: { ...m.x, [u]: lim((m.x[u] || 0) + Number(b.dataset.d)) } }); keep(`[data-x="${u}"][data-d="${b.dataset.d}"]`); }; });
+  $('#save').onclick = async () => {
+    if (busy) return; busy = true; clearTimeout(timer); $('#save').disabled = true;
+    const extra = {}; if (type.x01) for (const u of [...m.a, ...m.b]) if (m.x[u]) extra[u] = { n180: m.x[u] };
+    try { const r = await api('POST', '/games', { type_id: m.type, a: m.a, b: m.b, la: m.la, lb: m.lb, extra }); lastType = m.type; saved(m, type, r.id, won); }
+    catch (e) { if (e.status === 401) locked(); else { $('#save').disabled = false; message(e.status ? e.message : t('offline'), true); after(45 * 60000, home); } }
+    busy = false;
+  };
+}
+function saved(m, type, id, won) {
+  screen = 'done';
+  app.innerHTML = `<div class="mid"><div class="sub">${esc(t('g_saved', { type: type.name }))}</div><div class="final">${m.la} : ${m.lb}</div><h1 role="status">${esc(t(won.length > 1 ? 'g_wins' : 'g_win', { name: pSide(won) }))}</h1>
+    <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" id="ok">${esc(t('g_table'))}</button><button type="button" class="go" id="again">${esc(t('g_again'))}</button></div></div>
+    <footer style="justify-content:center"><div id="note" class="sub">${esc(t('g_auto'))}</div></footer>`;
+  const back = () => { home(); refresh(); };
+  after(15000, back);
+  $('#ok').onclick = back;
+  $('#again').onclick = () => { load().catch(() => {}); result({ ...m, la: 0, lb: 0, x: {} }); };
+  $('#undo').onclick = async () => {
+    if (busy) return; busy = true; clearTimeout(timer); app.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    try { await api('DELETE', '/games/' + id); result(m); }
+    catch (e) { if (e.status === 401) locked(); else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.status ? e.message : t('offline'), true); after(8000, back); } }
+    busy = false;
+  };
+}
+function who() {
+  clearTimeout(timer); screen = data.games ? 'pick' : 'who';
+  if (data.games) after(30000, home);
+  const top = $('.people') ? $('.people').scrollTop : 0;
+  app.innerHTML = `<header><h1>${esc(t('who'))}</h1>${data.games ? `<button type="button" id="back">${esc(t('cancel'))}</button>` : `<div class="sub">${esc(data.club)}</div>`}</header>
     <div class="grid people">${data.people.map((p) => `<button type="button" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>
-    <footer><div id="note" class="${noteErr ? 'err' : 'sub'}" role="status">${esc(note)}</div>${document.fullscreenEnabled && !document.fullscreenElement ? `<button type="button" id="full">${esc(t('full'))}</button>` : ''}</footer>`;
+    ${footer(data.games ? '' : fullBtn())}`;
   $('.people').scrollTop = top;
   app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { note = ''; noteErr = false; drink(data.people.find((p) => p.id === Number(b.dataset.p))); }; });
-  if ($('#full')) $('#full').onclick = () => document.documentElement.requestFullscreen().catch(() => {});
+  if ($('#back')) $('#back').onclick = home;
+  bindFull();
 }
 function drink(p) {
   screen = 'drink';
@@ -50,13 +138,13 @@ function drink(p) {
     <div class="grid drinks">${types.map((x) => `<button type="button" data-t="${x.id}" class="${x.id === p.usual ? 'go' : ''}"><span class="p">${x.id === p.usual ? esc(t('usual')) : ''}</span><span><span class="n">${esc(x.name)}</span><br><span class="p">${esc(eur(x.amount_cents))}</span></span></button>`).join('') || `<p class="sub">${esc(t('empty'))}</p>`}</div>
     <footer><div id="note" class="sub" role="status">${esc(t('tap'))}</div></footer>`;
   $('#back').onclick = who;
-  after(30000, who); // niemand tippt weiter: zurück zur Auswahl
+  after(30000, home); // niemand tippt weiter: zurück zur Auswahl
   app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); app.querySelectorAll('button').forEach((x) => { x.disabled = true; });
     try { done(p, data.types.find((x) => x.id === Number(b.dataset.t)), await api('POST', '/entries', { person_id: p.id, type_id: Number(b.dataset.t) })); }
     catch (e) {
       if (e.status === 401) locked();
-      else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.status ? e.message : t('offline'), true); after(30000, who); }
+      else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.status ? e.message : t('offline'), true); after(30000, home); }
     }
     busy = false;
   }; });
@@ -67,13 +155,13 @@ function done(p, type, r) {
     <h1 role="status">${esc(t('done', { item: type.name, name: p.name }))}</h1>${balance(r.balance_cents)}
     <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" class="go" id="ok">${esc(t('ok'))}</button></div></div>
     <footer style="justify-content:center"><div id="note" class="sub">${esc(t('auto'))}</div></footer>`;
-  const home = () => { who(); refresh(); };
-  after(5000, home);
-  $('#ok').onclick = home;
+  const back = () => { home(); refresh(); };
+  after(5000, back);
+  $('#ok').onclick = back;
   $('#undo').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); $('#undo').disabled = true;
-    try { await api('DELETE', '/entries/' + r.id); note = t('undone'); noteErr = false; home(); }
-    catch (e) { if (e.status === 401) locked(); else { $('#undo').disabled = false; message(e.status ? e.message : t('offline'), true); after(8000, home); } }
+    try { await api('DELETE', '/entries/' + r.id); note = t('undone'); noteErr = false; back(); }
+    catch (e) { if (e.status === 401) locked(); else { $('#undo').disabled = false; message(e.status ? e.message : t('offline'), true); after(8000, back); } }
     busy = false;
   };
 }
@@ -92,17 +180,17 @@ function setup(code) {
 }
 // Im Hintergrund aktuell halten: neue Personen, Preise, Sperre
 async function refresh() {
-  if (screen !== 'who' && screen !== 'locked' && screen !== 'offline') return;
+  if (!idle() && screen !== 'locked' && screen !== 'offline') return;
   try {
     const was = noteErr; await load(); if (was) { note = ''; noteErr = false; }
-    if (screen !== 'drink' && screen !== 'done') who();
+    if (idle() || screen === 'locked' || screen === 'offline') home();
   } catch (e) {
-    if (e.status === 401) { if (screen === 'who' || screen === 'offline') locked(); }
-    else if (screen === 'who') message(t('offline'), true);
+    if (e.status === 401) { if (idle() || screen === 'offline') locked(); }
+    else if (idle()) message(t('offline'), true);
   }
 }
 async function start() {
-  try { await load(); who(); }
+  try { await load(); home(); }
   catch (e) {
     if (e.status === 401) return locked();
     screen = 'offline'; app.innerHTML = '<div class="mid"><p class="sub">…</p></div>'; setTimeout(() => { if (screen === 'offline') start(); }, 5000);
@@ -112,7 +200,7 @@ async function start() {
 const awake = async () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch {} };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { awake(); refresh(); } });
 document.addEventListener('click', awake, { once: true });
-document.addEventListener('fullscreenchange', () => { if (screen === 'who') who(); });
+document.addEventListener('fullscreenchange', () => { if (idle()) home(); });
 setInterval(refresh, 60000);
 awake();
 if (link) api('GET', '').catch(() => {}).then(() => setup(link[2])); else start();
