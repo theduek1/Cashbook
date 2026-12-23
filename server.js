@@ -651,13 +651,33 @@ app.post('/api/login', async (req, res) => {
   res.json({ ok: true });
 });
 
-// Bestätigungsseite (verhindert, dass Mail-Scanner den Link verbrauchen)
+// Seiten rund um den Anmelde-Link: gleiche Farben wie die App, im Design des Kontos, zu dem der Link gehört
+const AUTH_COLORS = { // [Hintergrund, Karte, Text, Nebentext, Linie, Akzent, Schrift auf Akzent]
+  '': [['#f1f4f0', '#fff', '#17261e', '#5d6e64', '#d9e0da', '#1d6b49', '#fff'], ['#121a15', '#1a251e', '#e6efe8', '#93a69a', '#2b3a31', '#4fb383', '#0c1a12']],
+  violet: [['#f4f1ec', '#fff', '#211e1b', '#665f57', '#e2dcd3', '#6a4bcf', '#fff'], ['#1a1917', '#2b2826', '#f5f1ea', '#b8b0a6', '#45403c', '#a78bfa', '#17131f']],
+  green: [['#f4f1ec', '#fff', '#211e1b', '#665f57', '#e2dcd3', '#1d6b49', '#fff'], ['#1a1917', '#2b2826', '#f5f1ea', '#b8b0a6', '#45403c', '#5cc795', '#0d1f16']],
+};
+const authPage = (req, email, body) => {
+  const u = email && db.prepare('SELECT design FROM users WHERE email = ?').get(email);
+  const d = u && AUTH_COLORS[u.design] ? u.design : '';
+  const vars = (c) => ['bg', 'card', 'ink', 'mute', 'line', 'accent', 'on'].map((k, i) => `--${k}:${c[i]}`).join(';');
+  return `<!doctype html><html lang="${langOf(req)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>${esc(M(req, 'page_title'))}</title><style>:root{${vars(AUTH_COLORS[d][0])}}@media (prefers-color-scheme:dark){:root{${vars(AUTH_COLORS[d][1])}}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{width:100%;max-width:380px;background:var(--card);text-align:center;${d ? 'border-radius:28px;padding:32px 22px 22px' : 'border:1px solid var(--line);border-radius:12px;padding:28px 20px 20px'}}
+h1{font-size:${d ? 30 : 26}px;line-height:1.2;letter-spacing:-.02em;margin:0 0 22px;overflow-wrap:anywhere}p{margin:0 0 20px;color:var(--mute)}
+.b{display:block;width:100%;border:0;cursor:pointer;font:600 18px/1.3 system-ui,sans-serif;padding:15px 20px;text-decoration:none;background:var(--accent);color:var(--on);border-radius:${d ? 99 : 6}px}.b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}</style></head>
+<body><main><h1>${esc(APP_NAME)}</h1>${body}</main></body></html>`;
+};
+const authError = (req, res, status, key, email) => res.status(status).type('html')
+  .send(authPage(req, email, `<p>${esc(M(req, key))}</p>${key === 'page_bad_link' ? `<a class="b" href="/">${esc(M(req, 'page_new_link'))}</a>` : ''}`));
+
+// Bestätigungsseite (verhindert, dass Mail-Scanner den Link verbrauchen); hier wird nur gelesen, eingelöst wird erst per Knopf
 app.get('/auth/verify', (req, res) => {
-  res.type('html').send(`<!doctype html><html lang="${langOf(req)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(M(req, 'page_title'))}</title><body style="font-family:system-ui;max-width:360px;margin:20vh auto;padding:0 16px;text-align:center">
-<h2>${esc(APP_NAME)}</h2><form method="post" action="/auth/verify">
+  const row = db.prepare('SELECT email FROM login_tokens WHERE token_hash = ?').get(sha(String(req.query.token || '')));
+  res.type('html').send(authPage(req, row && row.email, `<form method="post" action="/auth/verify">
 <input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
-<button style="font-size:18px;padding:12px 24px">${esc(M(req, 'page_btn'))}</button></form>`);
+<button class="b">${esc(M(req, 'page_btn'))}</button></form>`));
 });
 
 // Anmeldung nur über die eigene Bestätigungsseite (verhindert, dass eine fremde Seite jemanden in ein anderes Konto einloggt)
@@ -669,13 +689,13 @@ const crossSite = (req) => {
 };
 app.post('/auth/verify', (req, res) => {
   if (crossSite(req))
-    return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
+    return authError(req, res, 403, 'page_bad_link');
   const row = db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').get(sha(String(req.body.token || '')));
   // Link schon eingelöst (z. B. Seite zweimal abgeschickt, Zurück, neu geladen), dieser Browser ist aber bereits angemeldet:
   // direkt in die App statt „Link abgelaufen“
   if (!row && hasSession(req)) return res.redirect(303, `/?lang=${langOf(req)}`);
   if (!row || row.expires_at < now()) {
-    return res.status(400).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_link')) + ' <a href="/">' + esc(M(req, 'page_new_link')) + '</a></p>');
+    return authError(req, res, 400, 'page_bad_link', row && row.email);
   }
   db.prepare('DELETE FROM login_tokens WHERE token_hash = ?').run(row.token_hash);
   // Der Code wird beim Einlösen erneut geprüft: wurde er inzwischen erneuert, ist die Einladung ungültig
@@ -683,7 +703,7 @@ app.post('/auth/verify', (req, res) => {
   let user = db.prepare('SELECT * FROM users WHERE email = ?').get(row.email);
   const placeholder = row.claim_code ? db.prepare('SELECT * FROM users WHERE claim_code = ? AND pending = 1').get(row.claim_code) : null;
   if (row.claim_code && !placeholder)
-    return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_claim')) + '</p>');
+    return authError(req, res, 403, 'page_bad_claim', row.email);
   if (placeholder) {
     db.transaction(() => {
       if (!user) {
@@ -706,7 +726,7 @@ app.post('/auth/verify', (req, res) => {
   }
   if (!user) {
     if (INVITE_ONLY && !inviteClub && !isOperator(row.email))
-      return res.status(403).type('html').send('<meta charset="utf-8"><p style="font-family:system-ui;margin:20vh auto;max-width:360px">' + esc(M(req, 'page_bad_invite')) + '</p>');
+      return authError(req, res, 403, 'page_bad_invite', row.email);
     const info = db.prepare('INSERT INTO users (email, name, created_at) VALUES (?, ?, ?)')
       .run(row.email, row.email.split('@')[0].slice(0, 40), iso());
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
