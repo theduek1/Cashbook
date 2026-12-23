@@ -1824,7 +1824,12 @@ tablet.delete('/entries/:id', jsonOnly, (req, res) => {
   logEvent(req.club.id, 'delete', n, { receiver_name: n, giver_name: n, type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, detail: 'tablet' });
   res.json({ ok: true });
 });
-app.get('/tablet', (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(__dirname, 'public', 'tablet.html')));
+// Das Skript bekommt eine Prüfsumme in die Adresse: Zwischenspeicher (Browser, Cloudflare) liefern nach einem Update sonst noch das alte
+const TABLET_HTML = (() => {
+  const f = (n) => require('fs').readFileSync(path.join(__dirname, 'public', n), 'utf8');
+  return f('tablet.html').replace('src="/tablet.js"', `src="/tablet.js?v=${sha(f('tablet.js')).slice(0, 12)}"`);
+})();
+app.get(['/tablet', '/tablet.html'], (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(TABLET_HTML));
 
 // ---------- Texte pflegen (nur Betreiber) ----------
 // Alle Texte mit eindeutigem Namen: ui.* (Oberfläche, aus index.html), srv.* (Servermeldungen), mail.* (E-Mails)
