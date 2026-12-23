@@ -175,3 +175,7 @@ Die Vorlage „Darten“ legt eine Gruppe mit Spielen, Getränken, Strafen, Kont
 - Startgeld und „Verlierer zahlt Getränke“ werden als Einträge gebucht. Pro Gewinner zahlt die Verliererseite ein Getränk. Wird das Spiel gelöscht, verschwinden auch die Buchungen; einzeln lassen sie sich nicht ändern. Gehört das Spiel zu einem abgerechneten Zeitraum, kann es nicht gelöscht werden.
 - Tabelle, Bestwerte und direkter Vergleich lassen sich nach Spieltyp und Zeitraum filtern. Punkte pro Sieg und Startgeld stehen unter „Gruppe“, Spieltypen im Katalog.
 - Beim Einschalten in einer bestehenden Gruppe gilt der Katalog als Getränke, wenn jede Person nur selbst einträgt, sonst als Strafen. Die Art lässt sich pro Katalogeintrag ändern.
+
+## Änderungsverlauf
+Ein Tipp auf die Version unten auf der Seite zeigt, was sich je Build geändert hat. Die Einträge stehen in `public/changelog.json`, neueste zuerst, auf Deutsch, Englisch und Italienisch.
+Bei jeder Änderung: dem bisher obersten Eintrag seine Version geben (z. B. `2026.12.22-2cde86d`, steht in der App oder bei den Images) und darüber einen neuen Eintrag mit leerem `"v": ""` anlegen. Der Eintrag ohne Version zeigt automatisch die laufende Version.

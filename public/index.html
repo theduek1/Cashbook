@@ -120,6 +120,7 @@ dialog .step button{background:none;color:var(--ink);border-color:var(--line);wi
 .frm{display:inline-block;width:24px;line-height:22px;text-align:center;border:1px solid var(--line);border-radius:5px;font-size:13px;margin-right:4px;color:var(--mute)}.frm.w{border-color:var(--accent);color:var(--accent);font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
+.chg-item{padding:10px 0;border-top:1px solid var(--line)}.chg-item ul{margin:4px 0 0;padding-left:20px}.chg-item li{margin:3px 0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:50}
 @media (max-width:480px){
   .row .acts{width:100%;justify-content:flex-end}
@@ -151,6 +152,7 @@ const LS = {
 /*I18N*/
 const I18N = {
 de: {
+    ch_title: 'Änderungsverlauf', ch_this: 'diese Version', ch_older: 'Ältere Versionen ({n})',
     tab_games: 'Spiele', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
     g_all_types: 'Alle Spieltypen', g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
     g_player: 'Person', g_n: 'Sp', g_w: 'S', g_legs: 'Runden', g_pts: 'Pkt', g_n_l: 'Spiele',
@@ -244,6 +246,7 @@ de: {
   remove_title: '{name} entfernen?', remove_text: '{name} verliert den Zugriff auf diese Gruppe. Bereits eingetragene Einträge bleiben in der Liste und im Archiv bestehen.',
 },
 en: {
+    ch_title: 'Change history', ch_this: 'this version', ch_older: 'Older versions ({n})',
     tab_games: 'Games', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
     g_all_types: 'All game types', g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
     g_player: 'Person', g_n: 'P', g_w: 'W', g_legs: 'Rounds', g_pts: 'Pts', g_n_l: 'Games',
@@ -337,6 +340,7 @@ en: {
   remove_title: 'Remove {name}?', remove_text: '{name} will lose access to this group. Entries already made stay in the list and in the archive.',
 },
 it: {
+    ch_title: 'Cronologia delle modifiche', ch_this: 'questa versione', ch_older: 'Versioni precedenti ({n})',
     tab_games: 'Partite', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
     g_all_types: 'Tutti i tipi', g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
     g_player: 'Persona', g_n: 'G', g_w: 'V', g_legs: 'Round', g_pts: 'Pt', g_n_l: 'Partite',
@@ -688,7 +692,7 @@ function render() {
     <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <div id="inst"></div>
     <section id="view"></section>
-    <p class="sub" style="text-align:center;margin-top:24px">${esc(t('version', { v: state.cfg.version || '' }))} · <a href="#" data-privacy>${esc(t('privacy'))}</a> · <a href="#" data-devices>${esc(t('devices'))}</a>${me.is_operator ? ` · <a href="#" data-texts>${esc(t('tx_title'))}</a>` : ''}</p>`;
+    <p class="sub" style="text-align:center;margin-top:24px"><a href="#" data-changes>${esc(t('version', { v: state.cfg.version || '' }))}</a> · <a href="#" data-privacy>${esc(t('privacy'))}</a> · <a href="#" data-devices>${esc(t('devices'))}</a>${me.is_operator ? ` · <a href="#" data-texts>${esc(t('tx_title'))}</a>` : ''}</p>`;
   applyBrand(myClub().name);
   installHint();
   bindLang();
@@ -1143,7 +1147,7 @@ function openDialog(html, okLabel, onOk) {
   f.innerHTML = html + `<div class="actions"><button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button><button id="dok">${esc(okLabel)}</button></div>`;
   $('#dc').onclick = () => $('#dlg').close();
   f.onsubmit = (e) => { e.preventDefault(); $('#dlg').close(); onOk(); };
-  $('#dlg').showModal();
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0; // lange Fenster oben beginnen, der Fokus liegt sonst auf dem Knopf unten
 }
 // Eigenes Konto: Anzeigename und E-Mail-Adresse (Änderung nur mit Bestätigung an die neue Adresse)
 function accountDialog() {
@@ -1163,6 +1167,18 @@ function emailDialog() {
     try { await api('POST', '/api/me/email', { email }); state.me = await api('GET', '/api/me'); toast(t('email_change_sent', { email })); }
     catch (e) { toast(e.message); }
   });
+}
+
+// ---------- Änderungsverlauf (public/changelog.json, neueste zuerst; der Eintrag ohne Version ist der laufende Build) ----------
+const getChanges = async () => { const r = await fetch('/changelog.json'); if (!r.ok) throw new Error(t('error')); return r.json(); };
+async function changesDialog() {
+  let l; try { l = await getChanges(); } catch (e) { return toast(e.message); }
+  const cur = state.cfg.version || '';
+  const item = (x) => { const v = x.v || cur, d = /^(\d{4})\.(\d\d)\.(\d\d)-/.exec(v);
+    return `<div class="chg-item"><b>${d ? esc(day(`${d[1]}-${d[2]}-${d[3]}T12:00:00`)) : ''}</b> <span class="sub">${esc(v)}</span>${v === cur ? ` <span class="badge">${esc(t('ch_this'))}</span>` : ''}<ul>${(x[LANG] || x.de).map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`; };
+  const N = 8;
+  openDialog(`<h2 style="margin-top:0">${esc(t('ch_title'))}</h2>${l.slice(0, N).map(item).join('')}${l.length > N ? `<details><summary>${esc(t('ch_older', { n: l.length - N }))}</summary>${l.slice(N).map(item).join('')}</details>` : ''}`, t('close'), () => {});
+  $('#dc').remove();
 }
 
 // ---------- Spiele ----------
@@ -1434,6 +1450,7 @@ async function devicesDialog() {
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-privacy]')) { e.preventDefault(); privacyDialog(); }
   if (e.target.closest('[data-devices]')) { e.preventDefault(); devicesDialog(); }
+  if (e.target.closest('[data-changes]')) { e.preventDefault(); changesDialog(); }
   if (e.target.closest('[data-texts]')) { e.preventDefault(); openTexts(); }
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
