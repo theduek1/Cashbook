@@ -61,7 +61,7 @@ Geprüft werden Rechte, Geldlogik, Anmeldung, Tablet, das Update einer alten Dat
 ## Benennung und Begriffe
 - `APP_NAME` legt den Namen der Anwendung fest (Titel, Login-Seite, Mail). Standard ist „Gruppenkasse", setze zum Beispiel `APP_NAME=Kaffeekasse` oder `APP_NAME=Strafenkasse`.
 - Jede Gruppe hat einen eigenen Namen und eigene Begriffe: Einzahl, Mehrzahl und Bezeichnung des Abrechnungszeitraums (z. B. Strafe/Strafen/Strafenjahr oder Getränk/Getränke/Abrechnungszeitraum). Admins ändern sie im Tab „Gruppe". Alle Beschriftungen der Oberfläche richten sich danach.
-- Beim Anlegen einer Gruppe gibt es zwei Vorlagen: **Strafenkasse** (Feitel vergessen 0,80 €, Verloren 5,00 €) und **Kaffeekasse** (Kaffee, Espresso, Cappuccino, Milchkaffee). Katalog und Begriffe lassen sich danach frei ändern. Die Kaffeekasse eignet sich zum Beispiel für eine Büro- oder Gruppenküche.
+- Beim Anlegen einer Gruppe gibt es drei Vorlagen: **Spiele** (siehe unten), **Strafenkasse** (Feitel vergessen 0,80 €, Verloren 5,00 €) und **Kaffeekasse** (Kaffee, Espresso, Cappuccino, Milchkaffee). Katalog und Begriffe lassen sich danach frei ändern. Die Kaffeekasse eignet sich zum Beispiel für eine Büro- oder Gruppenküche.
 
 ## Gruppen
 - Jeder angemeldete Benutzer kann eine Gruppe anlegen und wird dessen Admin.
@@ -177,11 +177,14 @@ Betreiber (`ADMIN_EMAILS`) finden ganz unten auf der Seite den Punkt „Texte pf
 - Export und Import als CSV: Vor dem Übernehmen zeigt die App alle Änderungen. Leere Felder bleiben beim Import unverändert. In Excel als „CSV UTF-8“ speichern, sonst gehen Zeichen wie ★ verloren.
 - Der Verlauf zeigt die letzten 200 Änderungen mit Name, Zeit, altem und neuem Text.
 
-## Spiele (Darten)
-Die Vorlage „Darten“ legt eine Gruppe mit Spielen, Getränken, Strafen, Konto pro Person, Kassenbuch und den Spieltypen 501, 301 und Cricket an. In bestehenden Gruppen ist der Reiter „Spiele“ aus; Admins schalten ihn unter „Gruppe“ mit „Spiele erfassen“ ein.
-- Jedes Mitglied trägt Ergebnisse ein: Spieltyp, zwei Seiten (Einzel oder Team) und gewonnene Runden, freiwillig 180er und höchstes Finish. Löschen dürfen die eintragende Person und Admins.
+## Spiele
+Die Vorlage „Spiele“ legt eine Gruppe mit Spielen, Getränken, Strafen, Konto pro Person und Kassenbuch an, mit den Kategorien Dart, Gesellschaftsspiele und Kartenspiele. In bestehenden Gruppen ist der Reiter „Spiele“ aus; Admins schalten ihn unter „Gruppe“ mit „Spiele erfassen“ ein.
+- Jedes Mitglied trägt Ergebnisse ein. Das Spiel wählt man in einem Feld mit Suche, die Wertung hängt am Spiel (`game_types.kind`): **zwei Seiten** (`side`, Einzel oder Team mit gewonnenen Runden, bei Dart freiwillig 180er und höchstes Finish), **ein Sieger** (`one`) oder **Reihenfolge** (`rank`). Löschen dürfen die eintragende Person und Admins.
+- **Spiele verwalten** (nur Admins, unter „Mehr“, im Katalog und bei den Spielen): Kategorien und Spiele anlegen, ändern, sortieren und entfernen. Spiele mit Ergebnissen werden beim Entfernen nur ausgeblendet, ihre Wertung lässt sich nicht mehr ändern. Fehlen die fertigen Kategorien, stehen sie dort zum Hinzufügen.
+- Beim Update kommen bisherige Spieltypen in die Kategorie „Dart“, Ergebnisse und Buchungen bleiben unverändert. Bei „ein Sieger“ und „Reihenfolge“ steht der Sieger auf Seite a und alle anderen auf Seite b (1:0). Deshalb kann auch eine ältere Version die Datenbank weiter lesen.
+- Mehrere Mitspieler: Getränke zahlt der Letzte oder, bei einem Sieger, die angetippte Person, entweder eines für den Sieger oder eine Runde für alle.
 - Startgeld und „Verlierer zahlt Getränke“ werden als Einträge gebucht. Pro Gewinner zahlt die Verliererseite ein Getränk. Wird das Spiel gelöscht, verschwinden auch die Buchungen; einzeln lassen sie sich nicht ändern. Gehört das Spiel zu einem abgerechneten Zeitraum, kann es nicht gelöscht werden.
-- Tabelle, Bestwerte und direkter Vergleich lassen sich nach Spieltyp und Zeitraum filtern. Punkte pro Sieg und Startgeld stehen unter „Gruppe“, Spieltypen im Katalog.
+- Tabelle, Bestwerte und direkter Vergleich lassen sich nach Spiel, Kategorie und Zeitraum filtern. Über mehrere Kategorien zusammen zählt die Tabelle nur Siege. Punkte pro Sieg und Startgeld stehen unter „Gruppe“.
 - Beim Einschalten in einer bestehenden Gruppe gilt der Katalog als Getränke, wenn jede Person nur selbst einträgt, sonst als Strafen. Die Art lässt sich pro Katalogeintrag ändern.
 
 ## Änderungsverlauf
@@ -190,7 +193,7 @@ Bei jeder Änderung: dem bisher obersten Eintrag seine Version geben (z. B. `202
 
 ## Tablet-Modus
 Für ein Gerät neben der Maschine: Name antippen, Getränk antippen, fertig. Verfügbar in Gruppen, in denen jede Person selbst einträgt, und in Gruppen mit Spielen.
-- Gruppen mit Spielen: Das Tablet zeigt die Tabelle des laufenden Jahres und nimmt Ergebnisse auf (Spieltyp, Einzel oder Team, Runden, 180er), ohne Startgeld und Finish. Im Protokoll steht „Tablet“. Rückgängig geht 2 Minuten lang, danach löschen nur Admins. Getränke erscheinen nur mit dem Schalter „Getränke am Tablet anbieten“.
+- Gruppen mit Spielen: Das Tablet zeigt je Kategorie die Tabelle des laufenden Jahres und nimmt Ergebnisse aller drei Wertungen auf (Spiel, Mitspieler, Ergebnis, bei Dart 180er), ohne Startgeld und Finish. Im Protokoll steht „Tablet“. Rückgängig geht 2 Minuten lang, danach löschen nur Admins. Getränke erscheinen nur mit dem Schalter „Getränke am Tablet anbieten“.
 - Einrichten: Admin öffnet „Gruppe“ → „Tablet hinzufügen“ und scannt den Code mit dem Tablet. Der Link gilt 24 Stunden und für ein Gerät, höchstens 10 Tablets pro Gruppe.
 - Das Tablet hat kein Benutzerkonto. Es sieht nur Namen, Getränke und Preise der Gruppe, darf eintragen und den eigenen Eintrag bis zu 2 Minuten lang zurücknehmen. Einträge zählen als eigene Einträge der Person und stehen im Protokoll mit „über Tablet“.
 - Guthaben und Schulden sind am Tablet aus und lassen sich pro Gruppe einschalten (nur mit Konto pro Person).
@@ -200,7 +203,7 @@ Für ein Gerät neben der Maschine: Name antippen, Getränk antippen, fertig. Ve
 Jede Person wählt unter „Name & E-Mail“ zwischen „Standard“, „Modern Lila“ und „Modern Grün“; die Wahl gilt auf allen Geräten. Für die Tablets einer Gruppe wählt ein Admin unter „Gruppe“ → „Tablet“. Hell oder dunkel richtet sich immer nach dem Gerät.
 Technisch: `users.design` und `clubs.tablet_design`, in der Oberfläche `data-design` am `<html>`-Element. Alle Stile für „Modern“ beginnen mit `[data-design]`, der eigene Rahmen steht in `modernFrame()`.
 
-### Gäste und Spieler am Darten-Tablet
+### Gäste und Spieler am Tablet
 In der App legt jedes Mitglied beim Eintragen eines Spiels mit „+ Gast“ einen Gast an, Admins auch unter „Gruppe“. Mit „Spieler am Tablet verwalten“ (anfangs aus) lassen sich am Tablet Gäste anlegen und Personen ausblenden. Gäste (`memberships.guest`) zahlen weder Einsatz noch Runde und erscheinen nicht bei den Getränken. Ein Gast ohne Spiele wird ganz gelöscht, sonst nur ausgeblendet (`memberships.tablet_hidden`). Meldet sich ein Gast über seinen persönlichen Link an, wird er normales Mitglied.
 
 ## Geld klären, Verbindung und Nachtragen

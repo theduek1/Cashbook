@@ -125,6 +125,27 @@ dialog .step button{background:none;color:var(--ink);border-color:var(--line);wi
 summary{cursor:pointer;padding:12px 0 6px;color:var(--accent)}
 .chg-item{padding:10px 0;border-top:1px solid var(--line)}.chg-item ul{margin:4px 0 0;padding-left:20px}.chg-item li{margin:3px 0}
 dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;border-radius:8px}
+/* Spiele: Auswahlfeld mit Suche, Reihenfolge, Pflegeseite */
+.pkb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 12px;margin:0 0 10px}
+.pkb .grow{flex:1;min-width:0}.pkb b,.pkb small{display:block;overflow-wrap:anywhere}.pkb small{color:var(--mute);font-size:14px}.pkb .chev{color:var(--mute)}.pkb[aria-expanded=true]{border-color:var(--accent);margin-bottom:4px}
+.pkp{background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:8px;margin-bottom:12px}.pkp[hidden]{display:none}.pkp input{margin:0 0 6px}.pkl{max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain}
+.pkh{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;font-weight:600;padding:12px 8px 4px}.pkh .mi,.pko.top .mi{width:18px;height:18px}
+.pko,dialog .pko{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:var(--ink);border-radius:8px;min-height:44px;padding:8px 10px 8px 34px;font-weight:400}.pko.top{padding-left:8px;font-weight:600}
+.pko[aria-selected=true]{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-weight:600}
+dialog .pkb{background:var(--card);color:var(--ink);border-color:var(--line)}
+.no{font-style:normal;font-weight:700;margin-right:6px}
+.seg[hidden]{display:none}.pls{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0;width:100%}.pls span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;min-width:0}.pls i{font-style:normal;color:var(--mute);font-weight:400}.pls .win{font-weight:700}.pls .lose{color:var(--mute)}.pls .mi{width:18px;height:18px;color:var(--accent)}
+dialog .seg button{background:none;color:var(--ink)}dialog .seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}.gch{display:flex;align-items:center;gap:10px;margin-bottom:6px}.gch h2{flex:1;margin:0;min-width:0}
+.gr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.gr.off b{color:var(--mute)}.gb{flex:1;min-width:0;background:none;border:0;color:var(--ink);text-align:left;padding:10px 2px;font-weight:400}.gb b,.gb span{display:block;overflow-wrap:anywhere}
+.upb{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}.gr>.small,.gch>.small{flex:none}
+.kinds{display:grid;gap:8px}.kinds label{display:flex;gap:12px;align-items:center;margin:0;padding:10px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);cursor:pointer}.kinds label:has(:checked){border-color:var(--accent)}.kinds label:has(:disabled){opacity:.6}.kinds b,.kinds small{display:block}.kinds small{color:var(--mute);font-size:14px}
+.kinds input{accent-color:var(--accent);width:20px;height:20px;flex:none;margin:0}.ck{display:flex;gap:10px;align-items:center}.ck input{width:auto;flex:none}.ck[hidden]{display:none}dialog .icb{min-width:52px;justify-content:center;display:inline-flex}
+:root:not([data-design]) .pkb .ico,:root:not([data-design]) .gch .ico{background:none;width:28px;height:28px;color:var(--accent)}
+[data-design] .pkb{border-radius:20px;border-width:1.5px;padding:10px 14px;min-height:60px;margin-bottom:12px}[data-design] .pkb .ico{width:36px;height:36px}[data-design] dialog .pkb,[data-design] dialog .pkp{background:var(--field)}
+[data-design] .pkp{border-radius:20px;border-width:1.5px;padding:10px}[data-design] .pkp input{border-radius:14px}[data-design] dialog .pkp input{background:var(--card)}[data-design] .pko{border-radius:12px}[data-design] .pko[aria-selected=true]{background:var(--soft)}
+[data-design] dialog .seg{background:var(--soft)}[data-design] dialog .seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+[data-design] .gc{border:0;border-radius:26px;padding:16px 18px 18px}[data-design] .gch h2{margin:0;font-size:18px}[data-design] .gb{border-radius:8px;padding:12px 2px}[data-design] .kinds label{border-radius:18px;background:var(--soft);border:1.5px solid transparent;padding:12px 14px}[data-design] .kinds label:has(:checked){border-color:var(--accent)}[data-design] .kinds input{padding:0}
 /* ---- Design „Modern“ (data-design="violet|green"); Standard bleibt davon unberührt ---- */
 :root[data-design]{--bg:#f4f1ec;--card:#fff;--bar:#fff;--soft:#ece7df;--ink:#211e1b;--mute:#665f57;--line:#e2dcd3;--accent:#6a4bcf;--on-accent:#fff;--red:#b3261e;--warn:#9a4a05;--field:#f7f4f0;--shade:#0002;--plus:#1d6b49}
 :root[data-design=green]{--accent:#1d6b49}
@@ -207,6 +228,7 @@ dialog .qr svg{display:block;width:min(260px,100%);height:auto;margin:12px auto;
   .row>button,.row .btns{margin-left:auto}
   .login{margin-top:4vh}
 }
+@media(max-width:360px){dialog .step button{width:38px}.legs{gap:4px}.gch h2,[data-design] .gch h2{font-size:14px}.gch,.gr{gap:6px}.gch .small,.gr .small{padding:4px 8px}[data-design] .gch .small,[data-design] .gr .small{padding:4px 9px}.upb{width:34px;height:34px}.gch .ico{display:none}}
 </style>
 </head>
 <body>
@@ -232,13 +254,13 @@ de: {
     md_what: 'Was nimmst du?', md_usual: 'Wie immer', md_other: 'Andere Menge oder Ort', md_today: 'Heute', md_yest: 'Gestern', md_app: 'App',
     md_lang: 'Sprache', md_changes: 'Änderungsverlauf', md_s_stats: 'Wer hat wie viel erfasst', md_s_audit: 'Alle Änderungen', md_s_archive: 'Abgeschlossene Zeiträume', md_s_catalog: 'Arten und Preise',
     md_s_club: 'Personen, Einladung, Einstellungen', md_s_cash: 'Kassenstand und Ausgaben', md_s_acc: 'Name, E-Mail, Design', md_s_dev: 'Ansehen und abmelden',
-    tb_cancel: 'Abbrechen', tb_g_add: 'Spiel eintragen', tb_g_drink: 'Getränk', tb_g_sub: 'Tabelle dieses Jahr, alle Spieltypen', tb_g_person: 'Person', tb_g_n: 'Spiele',
+    tb_cancel: 'Abbrechen', tb_g_add: 'Spiel eintragen', tb_g_drink: 'Getränk', tb_g_sub: 'Tabelle dieses Jahr', tb_g_person: 'Person', tb_g_n: 'Spiele',
     tb_g_w: 'Siege', tb_g_r: 'Runden', tb_g_p: 'Punkte', tb_g_recent: 'Letzte Spiele', tb_g_none: 'Noch keine Spiele in diesem Jahr.', tb_g_who: 'Wer spielt?',
     tb_g_single: 'Einzel', tb_g_team: 'Team', tb_g_s1: 'Seite 1', tb_g_s2: 'Seite 2', tb_g_h1: 'Tippe auf die Namen für Seite 1', tb_g_h2: 'Jetzt Seite 2',
     tb_g_vs: '{a} gegen {b}', tb_g_next: 'Weiter', tb_g_res: 'Gewonnene Runden', tb_g_180: '180er', tb_g_tap: 'Tippe auf + für jede gewonnene Runde', tb_g_win: '{name} gewinnt',
     tb_g_wins: '{name} gewinnen', tb_g_save: 'Speichern', tb_g_saved: '{type} gespeichert', tb_g_table: 'Zur Tabelle', tb_g_again: 'Revanche', tb_g_auto: 'Ohne weiteren Tipp erscheint nach 15 Sekunden wieder die Tabelle.',
-    tb_g_less: '{s}: weniger', tb_g_more: '{s}: mehr', tb_g_undone: 'Spiel zurückgenommen', tb_g_notypes: 'Im Katalog ist kein Spieltyp aktiv.', tb_today: 'heute {t}', tb_yesterday: 'gestern',
-    tbl_drinks: 'Getränke am Tablet anbieten', tbl_hint_g: 'Ein Tablet neben der Scheibe zeigt die Tabelle, und ihr tragt dort Spiele ein. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', set_tablet_drinks: 'Getränke am Tablet',
+    tb_g_less: '{s}: weniger', tb_g_more: '{s}: mehr', tb_g_undone: 'Spiel zurückgenommen', tb_g_notypes: 'Es ist kein Spiel aktiv. Ein Admin kann in der App eines anlegen.', tb_today: 'heute {t}', tb_yesterday: 'gestern',
+    tbl_drinks: 'Getränke am Tablet anbieten', tbl_hint_g: 'Ein Tablet am Spieltisch zeigt die Tabelle, und ihr tragt dort Spiele ein. Ohne Anmeldung und ohne Zugriff auf Einstellungen, E-Mail-Adressen oder Protokoll.', set_tablet_drinks: 'Getränke am Tablet',
     guest_make: 'Zum Gast machen', guest_as: 'Als Gast: zahlt keinen Einsatz und keine Runde', guest_new: '+ Gast', guest_name: 'Name des Gasts', guest_free: 'Gäste zahlen weder Einsatz noch Runde.',
     tbl_people: 'Spieler am Tablet verwalten', tbl_people_hint: 'Am Tablet lassen sich Gäste hinzufügen und Personen ausblenden. Gäste zahlen keinen Einsatz und keine Runde.', set_tablet_people: 'Spieler am Tablet verwalten', guest: 'Gast', guest_member: 'Zum Mitglied machen', tb_p_add: 'Spieler', tb_p_edit: 'Bearbeiten', tb_p_edit_t: 'Spieler bearbeiten', tb_p_new: 'Neuer Spieler', tb_p_name: 'Name', tb_p_save: 'Hinzufügen', tb_p_guest: 'Gast', tb_p_hint: 'Gäste spielen ohne Einsatz mit.', tb_p_hide: 'Ausblenden', tb_p_show: 'Einblenden', tb_p_del: 'Entfernen', tb_p_info: 'Ausgeblendete fehlen nur in der Auswahl, ihre Spiele bleiben.',
     tb_who: 'Wer bist du?', tb_what: '{name}, was nimmst du?', tb_usual: 'Wie immer', tb_back: 'Zurück', tb_tap: 'Ein Tipp trägt sofort ein.',
@@ -250,19 +272,19 @@ de: {
     audit_via: 'über Tablet', audit_tablet_add: '{a} hat ein Tablet hinzugefügt', audit_tablet_remove: '{a} hat ein Tablet gesperrt',
     ch_title: 'Änderungsverlauf', ch_this: 'diese Version', ch_older: 'Ältere Versionen ({n})',
     tab_games: 'Spiele', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
-    g_all_types: 'Alle Spieltypen', g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
+    g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
     g_player: 'Person', g_n: 'Sp', g_w: 'S', g_legs: 'Runden', g_pts: 'Pkt', g_n_l: 'Spiele',
     g_w_l: 'Siege', g_pts_l: 'Punkte', g_quote: '{p} % gewonnen', g_legend: 'Sp = Spiele, S = Siege, Runden = gewonnen:verloren. {n} Punkte pro Sieg. Tippe auf eine Person für Details.', g_none: 'Noch keine Spiele in dieser Auswahl.', g_new: 'Spiel eintragen',
     g_side1: 'Seite 1', g_side2: 'Seite 2', g_side_hint: 'Einzel: je eine Person. Team: mehrere pro Seite antippen.', g_result: 'Gewonnene Runden', g_minus: '{s}: weniger', g_plus: '{s}: mehr',
     g_wins: '{name} gewinnt {a}:{b}', g_win_team: '{name} gewinnen {a}:{b}', g_pick: 'Wähle auf beiden Seiten mindestens eine Person.', g_tie: 'Es braucht einen Sieger.', g_more: '180er und Finish (freiwillig)', g_180: '180er',
     g_fin: 'Höchstes Finish', g_fin_bad: 'Ein Finish von {n} ist nicht möglich.', g_money: 'Kasse', g_stake: 'Startgeld: {a} pro Person buchen', g_round: 'Verlierer zahlt Getränke', g_round_no: 'Nein',
     g_round_info: '{l} zahlt {n}× {d} ({a})', g_round_info_t: '{l} zahlen zusammen {n}× {d} ({a})', g_saved: 'Spiel eingetragen', g_deleted: 'Spiel und zugehörige Buchungen gelöscht', g_del_t: 'Spiel löschen?', g_del_x: 'Startgeld und Getränke dieses Spiels werden ebenfalls vom Konto genommen.',
-    g_del: 'Löschen', g_booked: 'Startgeld {a}', g_booked_r: 'Verlierer zahlt {d}', g_vs: 'Direkter Vergleich', g_by_type: 'Nach Spieltyp', g_form: 'Letzte Spiele',
+    g_del: 'Löschen', g_booked: 'Startgeld {a}', g_booked_r: 'Verlierer zahlt {d}', g_vs: 'Direkter Vergleich', g_by_type: 'Nach Spiel', g_form: 'Letzte Spiele',
     g_won: 'S', g_lost: 'N', g_won_l: 'gewonnen', g_lost_l: 'verloren', g_b180: 'Meiste 180er', g_bfin: 'Höchstes Finish',
-    g_bstreak: 'Längste Siegesserie', g_bwins: 'Meiste Siege', g_streak_n: '{n} in Folge', g_no_val: 'Noch kein Wert', g_set: 'Spiele erfassen (Darten)', g_set_h: 'Zeigt den Reiter „Spiele“ mit Tabelle, Statistik und Bestwerten.',
-    g_set_p: 'Punkte pro Sieg', g_set_s: 'Startgeld pro Person (€)', g_types: 'Spieltypen', g_types_ph: 'z. B. 701', g_x01: 'mit 180ern und Finish', cat_drink: 'Getränke',
-    cat_fine: 'Strafen', cat_kind: 'Art', tpl_dart: 'Darten (Spiele, Getränke, Strafen, Konto pro Person)', g_no_types: 'Im Katalog ist kein Spieltyp aktiv.', set_games: 'Spiele', set_win_points: 'Punkte pro Sieg',
-    set_stake_cents: 'Startgeld', audit_game_add: '{a} hat ein Spiel eingetragen: {what}', audit_game_delete: '{a} hat ein Spiel gelöscht: {what}', audit_game_type_add: '{a} hat den Spieltyp {what} angelegt', audit_game_type_hide: '{a} hat den Spieltyp {what} ausgeblendet', audit_game_type_show: '{a} hat den Spieltyp {what} wieder eingeblendet',
+    g_bstreak: 'Längste Siegesserie', g_bwins: 'Meiste Siege', g_streak_n: '{n} in Folge', g_no_val: 'Noch kein Wert', g_set: 'Spiele erfassen', g_set_h: 'Zeigt den Reiter „Spiele“ mit Tabelle, Statistik und Bestwerten.',
+    g_set_p: 'Punkte pro Sieg', g_set_s: 'Startgeld pro Person (€)', g_x01: 'mit 180ern und Finish', cat_drink: 'Getränke',
+    cat_fine: 'Strafen', cat_kind: 'Art', tpl_dart: 'Spiele (Dart, Gesellschafts- und Kartenspiele, Getränke, Konto pro Person)', g_no_types: 'Es ist kein Spiel aktiv. Admins legen Spiele unter „Spiele verwalten“ an.', set_games: 'Spiele', set_win_points: 'Punkte pro Sieg',
+    set_stake_cents: 'Startgeld', audit_game_add: '{a} hat ein Spiel eingetragen: {what}', audit_game_delete: '{a} hat ein Spiel gelöscht: {what}', audit_game_type_add: '{a} hat das Spiel {what} angelegt', audit_game_type_hide: '{a} hat das Spiel {what} ausgeblendet', audit_game_type_show: '{a} hat das Spiel {what} wieder eingeblendet',
     inst_text: 'Diese Gruppe als App auf diesem Gerät installieren?', inst_btn: 'Als App installieren', inst_ios: 'Als App nutzen: auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.', inst_hide: 'Nicht mehr anzeigen', inst_done: 'App installiert', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Texte pflegen', tx_intro: 'Hier änderst du die Texte der App für alle Gruppen. Ein leeres Feld stellt den Originaltext wieder her.', tx_search: 'Name oder Text suchen', tx_filter: 'Texte filtern', tx_all: 'Alle ({n})', tx_own: 'Geändert ({n})', tx_stale: 'Original inzwischen geändert ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'Verlauf', tx_none: 'Keine passenden Texte.', tx_badge_own: 'geändert', tx_badge_stale: 'Original geändert', tx_badge_unused: 'nicht aktiv', tx_ph: 'Diese Platzhalter müssen stehen bleiben: {list}', tx_orig: 'Original:', tx_reset: 'Original wiederherstellen', tx_stale_note: 'Ein Update hat den Originaltext geändert. Mit „Speichern“ behältst du deinen Text.', tx_unused_note: 'Ein Update hat die Platzhalter geändert. Bis du den Text anpasst, gilt das Original.', tx_saved: 'Text gespeichert', tx_imp_title: 'Import prüfen', tx_imp_count: 'Änderungen: {n}', tx_imp_err: 'Nicht übernommen werden: {n}', tx_imp_unknown: 'Zeilen mit unbekanntem Namen: {n}', tx_imp_more: '… und {n} weitere', tx_imp_none: 'Die Datei enthält keine Änderungen.', tx_imp_ok: 'Übernehmen', tx_imp_done: 'Übernommene Änderungen: {n}', tx_imp_bad: 'Die Datei passt nicht. Nötig sind die Spalte „name“ und mindestens eine Sprachspalte (de, en, it).', tx_log_none: 'Noch keine Änderungen.',
   offline_title: 'Server gerade nicht erreichbar', offline_text: 'Vermutlich wird die App gerade aktualisiert. Du bleibst angemeldet, es geht gleich automatisch weiter.', retry: 'Erneut versuchen',
@@ -347,6 +369,7 @@ de: {
     demote_title: 'Eigene Adminrechte abgeben?',
     demote_text: 'Du kannst die Gruppe danach nicht mehr verwalten. Nur ein anderer Admin kann dir die Rechte zurückgeben.',
     demote_ok: 'Rechte abgeben',
+    g_all: 'Alle Spiele', g_all_sub: 'Alle Kategorien zusammen', g_cat_sub: 'Alle Spiele der Kategorie', g_pick_game: 'Spiel wählen', g_search: 'Spiel oder Kategorie suchen', g_search_none: 'Kein Spiel gefunden.', g_who_m: 'Wer spielt mit?', g_who_won: 'Wer hat gewonnen?', g_order: 'In der Reihenfolge des Ziels antippen, der Sieger zuerst', g_order_hint: 'Falsch getippt? Nochmal antippen nimmt die Person wieder heraus.', g_win1: '{name} gewinnt', g_win_last: '{name} gewinnt, {last} auf Platz {n}', g_need2: 'Tippe mindestens zwei Personen an.', g_round_last: 'Der Letzte zahlt Getränke', g_round_one: 'Jemand zahlt Getränke', g_for_win: 'Für den Sieger', g_for_all: 'Runde für alle', g_who_pays: 'Wer zahlt?', g_pay_win: '{l} zahlt {n}× {d} für {w} ({a})', g_pay_guest: 'Gäste zahlen nichts, es werden keine Getränke gebucht.', g_booked_p: '{name} zahlt {d}', g_before: 'vor {l}', g_place: 'Platz {n}', g_legend_m: 'Sp = Spiele, S = Siege. {n} Punkte pro Sieg. Tippe auf eine Person für Details.', g_legend_t: 'Gesamtansicht: Hier zählen die Siege. Punkte gibt es je Kategorie.', g_wins_n: '{n} Siege', g_wins_1: '1 Sieg', gm_title: 'Spiele verwalten', md_s_gadmin: 'Kategorien, Spiele und Wertung', gm_hint: 'Kategorien und Spiele anlegen, ändern oder entfernen.', gm_info: 'Tippe auf ein Spiel, um es zu ändern. Spiele mit Ergebnissen werden beim Entfernen nur ausgeblendet, die Ergebnisse bleiben.', gm_side: 'Zwei Seiten', gm_side_h: 'Seite gegen Seite, mit gewonnenen Runden', gm_one: 'Ein Sieger', gm_one_h: 'Alle Mitspieler antippen, dann den Sieger', gm_rank: 'Reihenfolge', gm_rank_h: '1., 2., 3. Platz und so weiter', gm_hidden: 'ausgeblendet', gm_add: '+ Spiel', gm_new: 'Spiel hinzufügen', gm_edit: 'Spiel ändern', gm_sug: 'Vorschläge', gm_name: 'Name', gm_name_ph: 'z. B. Kniffel', gm_cat: 'Kategorie', gm_kind: 'Wertung', gm_kind_used: 'Es gibt schon Ergebnisse, deshalb bleibt die Wertung, wie sie ist.', gm_remove: 'Entfernen', gm_rm_t: '„{name}“ entfernen?', gm_rm_x: 'Es gibt noch keine Ergebnisse. Das Spiel wird gelöscht.', gm_hide_x: 'Zu diesem Spiel gibt es Ergebnisse. Es verschwindet aus der Auswahl, die Ergebnisse bleiben. Du kannst es jederzeit wieder einblenden.', gm_crm_x: 'Die Kategorie ist leer und wird gelöscht.', gm_cadd: '+ Kategorie', gm_cnew: 'Kategorie hinzufügen', gm_cedit: 'Kategorie ändern', gm_cph: 'z. B. Tischspiele', gm_icon: 'Zeichen', gm_i_target: 'Zielscheibe', gm_i_die: 'Würfel', gm_i_cards: 'Karten', gm_i_ball: 'Ball', gm_i_games: 'Pokal', gm_change: 'Ändern', gm_up: '{name} nach oben', gm_none: 'Noch keine Spiele.', gm_kits: 'Fertige Kategorien hinzufügen', gm_saved: '{name} gespeichert', gm_removed: '{name} entfernt', gm_hid: '{name} ausgeblendet', audit_game_type_edit: '{a} hat das Spiel geändert: {what}', audit_game_type_delete: '{a} hat das Spiel {what} gelöscht', audit_game_group_add: '{a} hat die Spielkategorie {what} angelegt', audit_game_group_edit: '{a} hat die Spielkategorie umbenannt: {what}', audit_game_group_delete: '{a} hat die Spielkategorie {what} gelöscht', tb_g_choose: 'Was spielt ihr?', tb_g_find: 'Spiel suchen', tb_g_nofind: 'Kein Spiel gefunden.', tb_g_change: 'Anderes Spiel', tb_g_hm: 'Tippe alle an, die mitspielen', tb_g_hr: 'Tippe in der Reihenfolge des Ziels, der Sieger zuerst', tb_g_in: 'spielt mit', tb_g_whowon: 'Wer hat gewonnen?', tb_g_won: 'gewinnt', tb_g_gone: 'Dieses Spiel gibt es nicht mehr. Bitte wähle ein anderes.', tb_g_beat: 'vor {l}', g_name_need: 'Bitte einen Namen eingeben.', 
     bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
   back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Bezahlt', reset: 'Zurücksetzen',
   still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
@@ -388,13 +411,13 @@ en: {
     md_what: 'What are you having?', md_usual: 'The usual', md_other: 'Other quantity or place', md_today: 'Today', md_yest: 'Yesterday', md_app: 'App',
     md_lang: 'Language', md_changes: 'Change history', md_s_stats: 'Who recorded how much', md_s_audit: 'All changes', md_s_archive: 'Closed periods', md_s_catalog: 'Types and prices',
     md_s_club: 'People, invitation, settings', md_s_cash: 'Balance and expenses', md_s_acc: 'Name, email, design', md_s_dev: 'View and sign out',
-    tb_cancel: 'Cancel', tb_g_add: 'Record game', tb_g_drink: 'Drink', tb_g_sub: 'Table for this year, all game types', tb_g_person: 'Person', tb_g_n: 'Games',
+    tb_cancel: 'Cancel', tb_g_add: 'Record game', tb_g_drink: 'Drink', tb_g_sub: 'Table this year', tb_g_person: 'Person', tb_g_n: 'Games',
     tb_g_w: 'Wins', tb_g_r: 'Rounds', tb_g_p: 'Points', tb_g_recent: 'Recent games', tb_g_none: 'No games this year yet.', tb_g_who: 'Who is playing?',
     tb_g_single: 'Singles', tb_g_team: 'Team', tb_g_s1: 'Side 1', tb_g_s2: 'Side 2', tb_g_h1: 'Tap the names for side 1', tb_g_h2: 'Now side 2',
     tb_g_vs: '{a} against {b}', tb_g_next: 'Next', tb_g_res: 'Rounds won', tb_g_180: '180s', tb_g_tap: 'Tap + for each round won', tb_g_win: '{name} wins',
     tb_g_wins: '{name} win', tb_g_save: 'Save', tb_g_saved: '{type} saved', tb_g_table: 'To the table', tb_g_again: 'Rematch', tb_g_auto: 'The table returns after 15 seconds.',
-    tb_g_less: '{s}: less', tb_g_more: '{s}: more', tb_g_undone: 'Game undone', tb_g_notypes: 'No game type is active in the catalog.', tb_today: 'today {t}', tb_yesterday: 'yesterday',
-    tbl_drinks: 'Offer drinks on the tablet', tbl_hint_g: 'A tablet next to the board shows the table, and you record games there. No sign-in and no access to settings, email addresses or the log.', set_tablet_drinks: 'Drinks on tablet',
+    tb_g_less: '{s}: less', tb_g_more: '{s}: more', tb_g_undone: 'Game undone', tb_g_notypes: 'No game is active. An admin can add one in the app.', tb_today: 'today {t}', tb_yesterday: 'yesterday',
+    tbl_drinks: 'Offer drinks on the tablet', tbl_hint_g: 'A tablet next to your game shows the table, and you record games there. No sign-in and no access to settings, email addresses or the log.', set_tablet_drinks: 'Drinks on tablet',
     guest_make: 'Make a guest', guest_as: 'As a guest: pays no stake and no round', guest_new: '+ Guest', guest_name: 'Guest’s name', guest_free: 'Guests pay neither stake nor round.',
     tbl_people: 'Manage players on the tablet', tbl_people_hint: 'Guests can be added and people hidden on the tablet. Guests pay no stake and no round.', set_tablet_people: 'Manage players on the tablet', guest: 'Guest', guest_member: 'Make a member', tb_p_add: 'Player', tb_p_edit: 'Edit', tb_p_edit_t: 'Edit players', tb_p_new: 'New player', tb_p_name: 'Name', tb_p_save: 'Add', tb_p_guest: 'Guest', tb_p_hint: 'Guests play without a stake.', tb_p_hide: 'Hide', tb_p_show: 'Show', tb_p_del: 'Remove', tb_p_info: 'Hidden players are only missing from the selection; their games stay.',
     tb_who: 'Who are you?', tb_what: '{name}, what are you having?', tb_usual: 'The usual', tb_back: 'Back', tb_tap: 'One tap adds it right away.',
@@ -406,19 +429,19 @@ en: {
     audit_via: 'via tablet', audit_tablet_add: '{a} added a tablet', audit_tablet_remove: '{a} blocked a tablet',
     ch_title: 'Change history', ch_this: 'this version', ch_older: 'Older versions ({n})',
     tab_games: 'Games', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
-    g_all_types: 'All game types', g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
+    g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
     g_player: 'Person', g_n: 'P', g_w: 'W', g_legs: 'Rounds', g_pts: 'Pts', g_n_l: 'Games',
     g_w_l: 'Wins', g_pts_l: 'Points', g_quote: '{p}% won', g_legend: 'P = games played, W = wins, Rounds = won:lost. {n} points per win. Tap a person for details.', g_none: 'No games in this selection yet.', g_new: 'Record game',
     g_side1: 'Side 1', g_side2: 'Side 2', g_side_hint: 'Singles: one person each. Teams: tap several per side.', g_result: 'Rounds won', g_minus: '{s}: less', g_plus: '{s}: more',
     g_wins: '{name} wins {a}:{b}', g_win_team: '{name} win {a}:{b}', g_pick: 'Choose at least one person on each side.', g_tie: 'There has to be a winner.', g_more: '180s and finish (optional)', g_180: '180s',
     g_fin: 'Highest finish', g_fin_bad: 'A finish of {n} is not possible.', g_money: 'Cash', g_stake: 'Stake: charge {a} per person', g_round: 'Loser pays drinks', g_round_no: 'No',
     g_round_info: '{l} pays {n}× {d} ({a})', g_round_info_t: '{l} pay {n}× {d} together ({a})', g_saved: 'Game recorded', g_deleted: 'Game and its bookings deleted', g_del_t: 'Delete game?', g_del_x: 'The stake and drinks of this game are removed as well.',
-    g_del: 'Delete', g_booked: 'Stake {a}', g_booked_r: 'Loser pays {d}', g_vs: 'Head to head', g_by_type: 'By game type', g_form: 'Recent games',
+    g_del: 'Delete', g_booked: 'Stake {a}', g_booked_r: 'Loser pays {d}', g_vs: 'Head to head', g_by_type: 'By game', g_form: 'Recent games',
     g_won: 'W', g_lost: 'L', g_won_l: 'won', g_lost_l: 'lost', g_b180: 'Most 180s', g_bfin: 'Highest finish',
-    g_bstreak: 'Longest winning streak', g_bwins: 'Most wins', g_streak_n: '{n} in a row', g_no_val: 'No value yet', g_set: 'Record games (darts)', g_set_h: 'Shows the “Games” tab with table, statistics and records.',
-    g_set_p: 'Points per win', g_set_s: 'Stake per person (€)', g_types: 'Game types', g_types_ph: 'e.g. 701', g_x01: 'with 180s and finish', cat_drink: 'Drinks',
-    cat_fine: 'Fines', cat_kind: 'Kind', tpl_dart: 'Darts (games, drinks, fines, account per person)', g_no_types: 'No game type is active in the catalog.', set_games: 'Games', set_win_points: 'Points per win',
-    set_stake_cents: 'Stake', audit_game_add: '{a} recorded a game: {what}', audit_game_delete: '{a} deleted a game: {what}', audit_game_type_add: '{a} added the game type {what}', audit_game_type_hide: '{a} hid the game type {what}', audit_game_type_show: '{a} showed the game type {what} again',
+    g_bstreak: 'Longest winning streak', g_bwins: 'Most wins', g_streak_n: '{n} in a row', g_no_val: 'No value yet', g_set: 'Record games', g_set_h: 'Shows the “Games” tab with table, statistics and records.',
+    g_set_p: 'Points per win', g_set_s: 'Stake per person (€)', g_x01: 'with 180s and finish', cat_drink: 'Drinks',
+    cat_fine: 'Fines', cat_kind: 'Kind', tpl_dart: 'Games (darts, board and card games, drinks, account per person)', g_no_types: 'No game is active. Admins add games under “Manage games”.', set_games: 'Games', set_win_points: 'Points per win',
+    set_stake_cents: 'Stake', audit_game_add: '{a} recorded a game: {what}', audit_game_delete: '{a} deleted a game: {what}', audit_game_type_add: '{a} added the game {what}', audit_game_type_hide: '{a} hid the game {what}', audit_game_type_show: '{a} showed the game {what} again',
     inst_text: 'Install this group as an app on this device?', inst_btn: 'Install app', inst_ios: 'Use it as an app: tap Share, then “Add to Home Screen”.', inst_hide: 'Don’t show again', inst_done: 'App installed', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Edit texts', tx_intro: 'Change the app’s texts for all groups here. An empty field restores the original text.', tx_search: 'Search name or text', tx_filter: 'Filter texts', tx_all: 'All ({n})', tx_own: 'Changed ({n})', tx_stale: 'Original changed since ({n})', tx_name: 'Name', tx_export: 'Export (CSV)', tx_import: 'Import (CSV)', tx_log: 'History', tx_none: 'No matching texts.', tx_badge_own: 'changed', tx_badge_stale: 'original changed', tx_badge_unused: 'not active', tx_ph: 'These placeholders must stay in the text: {list}', tx_orig: 'Original:', tx_reset: 'Restore original', tx_stale_note: 'An update changed the original text. Choose “Save” to keep your text.', tx_unused_note: 'An update changed the placeholders. The original is used until you adjust your text.', tx_saved: 'Text saved', tx_imp_title: 'Check import', tx_imp_count: 'Changes: {n}', tx_imp_err: 'Will be skipped: {n}', tx_imp_unknown: 'Rows with an unknown name: {n}', tx_imp_more: '… and {n} more', tx_imp_none: 'The file contains no changes.', tx_imp_ok: 'Apply', tx_imp_done: 'Changes applied: {n}', tx_imp_bad: 'The file does not fit. It needs a “name” column and at least one language column (de, en, it).', tx_log_none: 'No changes yet.',
   offline_title: 'Server not reachable right now', offline_text: 'The app is probably being updated. You stay signed in; it will continue automatically in a moment.', retry: 'Try again',
@@ -503,6 +526,7 @@ en: {
     demote_title: 'Give up your own admin rights?',
     demote_text: 'You will no longer be able to manage the group. Only another administrator can give you the rights back.',
     demote_ok: 'Give up rights',
+    g_all: 'All games', g_all_sub: 'All categories together', g_cat_sub: 'All games in this category', g_pick_game: 'Choose a game', g_search: 'Search game or category', g_search_none: 'No game found.', g_who_m: 'Who is playing?', g_who_won: 'Who won?', g_order: 'Tap in finishing order, winner first', g_order_hint: 'Tapped wrong? Tap again to remove the person.', g_win1: '{name} wins', g_win_last: '{name} wins, {last} in place {n}', g_need2: 'Tap at least two people.', g_round_last: 'Last place pays for drinks', g_round_one: 'Someone pays for drinks', g_for_win: 'For the winner', g_for_all: 'Round for everyone', g_who_pays: 'Who pays?', g_pay_win: '{l} pays {n}× {d} for {w} ({a})', g_pay_guest: 'Guests do not pay, no drinks will be recorded.', g_booked_p: '{name} pays {d}', g_before: 'ahead of {l}', g_place: 'Place {n}', g_legend_m: 'G = games, W = wins. {n} points per win. Tap a person for details.', g_legend_t: 'Overall view: this counts wins. Points are shown per category.', g_wins_n: '{n} wins', g_wins_1: '1 win', gm_title: 'Manage games', md_s_gadmin: 'Categories, games and scoring', gm_hint: 'Add, change or remove categories and games.', gm_info: 'Tap a game to change it. Games with results are only hidden when removed, the results stay.', gm_side: 'Two sides', gm_side_h: 'Side against side, with rounds won', gm_one: 'One winner', gm_one_h: 'Tap all players, then the winner', gm_rank: 'Ranking', gm_rank_h: '1st, 2nd, 3rd place and so on', gm_hidden: 'hidden', gm_add: '+ Game', gm_new: 'Add game', gm_edit: 'Change game', gm_sug: 'Suggestions', gm_name: 'Name', gm_name_ph: 'e.g. Yahtzee', gm_cat: 'Category', gm_kind: 'Scoring', gm_kind_used: 'There are already results, so the scoring stays as it is.', gm_remove: 'Remove', gm_rm_t: 'Remove “{name}”?', gm_rm_x: 'There are no results yet. The game will be deleted.', gm_hide_x: 'This game has results. It disappears from the selection, the results stay. You can show it again at any time.', gm_crm_x: 'The category is empty and will be deleted.', gm_cadd: '+ Category', gm_cnew: 'Add category', gm_cedit: 'Change category', gm_cph: 'e.g. Table games', gm_icon: 'Symbol', gm_i_target: 'Target', gm_i_die: 'Die', gm_i_cards: 'Cards', gm_i_ball: 'Ball', gm_i_games: 'Trophy', gm_change: 'Change', gm_up: 'Move {name} up', gm_none: 'No games yet.', gm_kits: 'Add ready-made categories', gm_saved: '{name} saved', gm_removed: '{name} removed', gm_hid: '{name} hidden', audit_game_type_edit: '{a} changed the game: {what}', audit_game_type_delete: '{a} deleted the game {what}', audit_game_group_add: '{a} added the game category {what}', audit_game_group_edit: '{a} renamed the game category: {what}', audit_game_group_delete: '{a} deleted the game category {what}', tb_g_choose: 'What are you playing?', tb_g_find: 'Search game', tb_g_nofind: 'No game found.', tb_g_change: 'Other game', tb_g_hm: 'Tap everyone who is playing', tb_g_hr: 'Tap in finishing order, winner first', tb_g_in: 'playing', tb_g_whowon: 'Who won?', tb_g_won: 'wins', tb_g_gone: 'This game is no longer available. Please choose another one.', tb_g_beat: 'ahead of {l}', g_name_need: 'Please enter a name.', 
     bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
   back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Paid', reset: 'Reset',
   still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
@@ -544,13 +568,13 @@ it: {
     md_what: 'Cosa prendi?', md_usual: 'Il solito', md_other: 'Altra quantità o luogo', md_today: 'Oggi', md_yest: 'Ieri', md_app: 'App',
     md_lang: 'Lingua', md_changes: 'Cronologia delle modifiche', md_s_stats: 'Chi ha registrato quanto', md_s_audit: 'Tutte le modifiche', md_s_archive: 'Periodi chiusi', md_s_catalog: 'Tipi e prezzi',
     md_s_club: 'Persone, invito, impostazioni', md_s_cash: 'Saldo e spese', md_s_acc: 'Nome, e-mail, design', md_s_dev: 'Vedi e scollega',
-    tb_cancel: 'Annulla', tb_g_add: 'Inserisci partita', tb_g_drink: 'Bevanda', tb_g_sub: 'Classifica di quest’anno, tutti i tipi', tb_g_person: 'Persona', tb_g_n: 'Partite',
+    tb_cancel: 'Annulla', tb_g_add: 'Inserisci partita', tb_g_drink: 'Bevanda', tb_g_sub: 'Classifica di quest’anno', tb_g_person: 'Persona', tb_g_n: 'Partite',
     tb_g_w: 'Vittorie', tb_g_r: 'Round', tb_g_p: 'Punti', tb_g_recent: 'Ultime partite', tb_g_none: 'Ancora nessuna partita quest’anno.', tb_g_who: 'Chi gioca?',
     tb_g_single: 'Singolo', tb_g_team: 'Squadra', tb_g_s1: 'Lato 1', tb_g_s2: 'Lato 2', tb_g_h1: 'Tocca i nomi per il lato 1', tb_g_h2: 'Ora il lato 2',
     tb_g_vs: '{a} contro {b}', tb_g_next: 'Avanti', tb_g_res: 'Round vinti', tb_g_180: '180', tb_g_tap: 'Tocca + per ogni round vinto', tb_g_win: '{name} vince',
     tb_g_wins: '{name} vincono', tb_g_save: 'Salva', tb_g_saved: '{type} salvata', tb_g_table: 'Alla classifica', tb_g_again: 'Rivincita', tb_g_auto: 'Dopo 15 secondi torna la classifica.',
-    tb_g_less: '{s}: meno', tb_g_more: '{s}: più', tb_g_undone: 'Partita annullata', tb_g_notypes: 'Nel catalogo non c’è nessun tipo di partita attivo.', tb_today: 'oggi {t}', tb_yesterday: 'ieri',
-    tbl_drinks: 'Offri bevande sul tablet', tbl_hint_g: 'Un tablet accanto al bersaglio mostra la classifica e lì inserite le partite. Senza accesso e senza vedere impostazioni, e-mail o registro.', set_tablet_drinks: 'Bevande sul tablet',
+    tb_g_less: '{s}: meno', tb_g_more: '{s}: più', tb_g_undone: 'Partita annullata', tb_g_notypes: 'Nessun gioco è attivo. Un admin può aggiungerne uno nell’app.', tb_today: 'oggi {t}', tb_yesterday: 'ieri',
+    tbl_drinks: 'Offri bevande sul tablet', tbl_hint_g: 'Un tablet vicino al gioco mostra la classifica e lì inserite le partite. Senza accesso e senza vedere impostazioni, indirizzi e-mail o registro.', set_tablet_drinks: 'Bevande sul tablet',
     guest_make: 'Rendi ospite', guest_as: 'Come ospite: non paga né quota né giro', guest_new: '+ Ospite', guest_name: 'Nome dell’ospite', guest_free: 'Gli ospiti non pagano né quota né giro.',
     tbl_people: 'Gestisci i giocatori sul tablet', tbl_people_hint: 'Sul tablet si possono aggiungere ospiti e nascondere persone. Gli ospiti non pagano né quota né giro.', set_tablet_people: 'Gestione giocatori sul tablet', guest: 'Ospite', guest_member: 'Rendi membro', tb_p_add: 'Giocatore', tb_p_edit: 'Modifica', tb_p_edit_t: 'Modifica giocatori', tb_p_new: 'Nuovo giocatore', tb_p_name: 'Nome', tb_p_save: 'Aggiungi', tb_p_guest: 'Ospite', tb_p_hint: 'Gli ospiti giocano senza quota.', tb_p_hide: 'Nascondi', tb_p_show: 'Mostra', tb_p_del: 'Rimuovi', tb_p_info: 'Chi è nascosto manca solo nella selezione; le sue partite restano.',
     tb_who: 'Chi sei?', tb_what: '{name}, cosa prendi?', tb_usual: 'Il solito', tb_back: 'Indietro', tb_tap: 'Basta un tocco per registrare.',
@@ -562,19 +586,19 @@ it: {
     audit_via: 'tramite tablet', audit_tablet_add: '{a} ha aggiunto un tablet', audit_tablet_remove: '{a} ha bloccato un tablet',
     ch_title: 'Cronologia delle modifiche', ch_this: 'questa versione', ch_older: 'Versioni precedenti ({n})',
     tab_games: 'Partite', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
-    g_all_types: 'Tutti i tipi', g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
+    g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
     g_player: 'Persona', g_n: 'G', g_w: 'V', g_legs: 'Round', g_pts: 'Pt', g_n_l: 'Partite',
     g_w_l: 'Vittorie', g_pts_l: 'Punti', g_quote: '{p} % vinte', g_legend: 'G = partite giocate, V = vittorie, Round = vinti:persi. {n} punti per vittoria. Tocca una persona per i dettagli.', g_none: 'Ancora nessuna partita in questa selezione.', g_new: 'Inserisci partita',
     g_side1: 'Lato 1', g_side2: 'Lato 2', g_side_hint: 'Singolo: una persona per lato. Squadre: toccane più di una per lato.', g_result: 'Round vinti', g_minus: '{s}: meno', g_plus: '{s}: più',
     g_wins: '{name} vince {a}:{b}', g_win_team: '{name} vincono {a}:{b}', g_pick: 'Scegli almeno una persona per lato.', g_tie: 'Serve un vincitore.', g_more: '180 e chiusura (facoltativo)', g_180: '180',
     g_fin: 'Chiusura più alta', g_fin_bad: 'Una chiusura di {n} non è possibile.', g_money: 'Cassa', g_stake: 'Quota: addebita {a} a persona', g_round: 'Chi perde paga da bere', g_round_no: 'No',
     g_round_info: '{l} paga {n}× {d} ({a})', g_round_info_t: '{l} pagano insieme {n}× {d} ({a})', g_saved: 'Partita inserita', g_deleted: 'Partita e relativi addebiti eliminati', g_del_t: 'Eliminare la partita?', g_del_x: 'Verranno tolte anche la quota e le bevande di questa partita.',
-    g_del: 'Elimina', g_booked: 'Quota {a}', g_booked_r: 'Chi perde paga {d}', g_vs: 'Scontri diretti', g_by_type: 'Per tipo di partita', g_form: 'Ultime partite',
+    g_del: 'Elimina', g_booked: 'Quota {a}', g_booked_r: 'Chi perde paga {d}', g_vs: 'Scontri diretti', g_by_type: 'Per gioco', g_form: 'Ultime partite',
     g_won: 'V', g_lost: 'P', g_won_l: 'vinta', g_lost_l: 'persa', g_b180: 'Più 180', g_bfin: 'Chiusura più alta',
-    g_bstreak: 'Serie di vittorie più lunga', g_bwins: 'Più vittorie', g_streak_n: '{n} di fila', g_no_val: 'Ancora nessun valore', g_set: 'Registra partite (freccette)', g_set_h: 'Mostra la scheda «Partite» con classifica, statistiche e record.',
-    g_set_p: 'Punti per vittoria', g_set_s: 'Quota a persona (€)', g_types: 'Tipi di partita', g_types_ph: 'ad es. 701', g_x01: 'con 180 e chiusura', cat_drink: 'Bevande',
-    cat_fine: 'Multe', cat_kind: 'Categoria', tpl_dart: 'Freccette (partite, bevande, multe, conto per persona)', g_no_types: 'Nel catalogo non c’è nessun tipo di partita attivo.', set_games: 'Partite', set_win_points: 'Punti per vittoria',
-    set_stake_cents: 'Quota', audit_game_add: '{a} ha inserito una partita: {what}', audit_game_delete: '{a} ha eliminato una partita: {what}', audit_game_type_add: '{a} ha aggiunto il tipo di partita {what}', audit_game_type_hide: '{a} ha nascosto il tipo di partita {what}', audit_game_type_show: '{a} ha mostrato di nuovo il tipo di partita {what}',
+    g_bstreak: 'Serie di vittorie più lunga', g_bwins: 'Più vittorie', g_streak_n: '{n} di fila', g_no_val: 'Ancora nessun valore', g_set: 'Registrare le partite', g_set_h: 'Mostra la scheda «Partite» con classifica, statistiche e record.',
+    g_set_p: 'Punti per vittoria', g_set_s: 'Quota a persona (€)', g_x01: 'con 180 e chiusura', cat_drink: 'Bevande',
+    cat_fine: 'Multe', cat_kind: 'Categoria', tpl_dart: 'Giochi (freccette, giochi di società e di carte, bevande, conto per persona)', g_no_types: 'Nessun gioco è attivo. Gli admin li aggiungono in «Gestisci giochi».', set_games: 'Partite', set_win_points: 'Punti per vittoria',
+    set_stake_cents: 'Quota', audit_game_add: '{a} ha inserito una partita: {what}', audit_game_delete: '{a} ha eliminato una partita: {what}', audit_game_type_add: '{a} ha aggiunto il gioco {what}', audit_game_type_hide: '{a} ha nascosto il gioco {what}', audit_game_type_show: '{a} ha mostrato di nuovo il gioco {what}',
     inst_text: 'Installare questo gruppo come app su questo dispositivo?', inst_btn: 'Installa app', inst_ios: 'Usala come app: tocca Condividi, poi «Aggiungi alla schermata Home».', inst_hide: 'Non mostrare più', inst_done: 'App installata', mode_app: 'App', mode_browser: 'Browser',
     tx_title: 'Gestisci testi', tx_intro: 'Qui modifichi i testi dell’app per tutti i gruppi. Un campo vuoto ripristina il testo originale.', tx_search: 'Cerca nome o testo', tx_filter: 'Filtra testi', tx_all: 'Tutti ({n})', tx_own: 'Modificati ({n})', tx_stale: 'Originale cambiato nel frattempo ({n})', tx_name: 'Nome', tx_export: 'Esporta (CSV)', tx_import: 'Importa (CSV)', tx_log: 'Cronologia', tx_none: 'Nessun testo corrispondente.', tx_badge_own: 'modificato', tx_badge_stale: 'originale cambiato', tx_badge_unused: 'non attivo', tx_ph: 'Questi segnaposto devono restare nel testo: {list}', tx_orig: 'Originale:', tx_reset: 'Ripristina originale', tx_stale_note: 'Un aggiornamento ha cambiato il testo originale. Con «Salva» mantieni il tuo testo.', tx_unused_note: 'Un aggiornamento ha cambiato i segnaposto. Finché non adegui il testo, vale l’originale.', tx_saved: 'Testo salvato', tx_imp_title: 'Controlla importazione', tx_imp_count: 'Modifiche: {n}', tx_imp_err: 'Non verranno importati: {n}', tx_imp_unknown: 'Righe con nome sconosciuto: {n}', tx_imp_more: '… e altri {n}', tx_imp_none: 'Il file non contiene modifiche.', tx_imp_ok: 'Applica', tx_imp_done: 'Modifiche applicate: {n}', tx_imp_bad: 'Il file non va bene. Servono la colonna «name» e almeno una colonna lingua (de, en, it).', tx_log_none: 'Ancora nessuna modifica.',
   offline_title: 'Server momentaneamente non raggiungibile', offline_text: 'Probabilmente l’app è in aggiornamento. Resti connesso, si riprende automaticamente tra poco.', retry: 'Riprova',
@@ -659,6 +683,7 @@ it: {
     demote_title: 'Rinunciare ai propri diritti di amministratore?',
     demote_text: 'Non potrai più gestire il gruppo. Solo un altro amministratore può restituirti i diritti.',
     demote_ok: 'Rinuncia',
+    g_all: 'Tutti i giochi', g_all_sub: 'Tutte le categorie insieme', g_cat_sub: 'Tutti i giochi della categoria', g_pick_game: 'Scegli un gioco', g_search: 'Cerca gioco o categoria', g_search_none: 'Nessun gioco trovato.', g_who_m: 'Chi gioca?', g_who_won: 'Chi ha vinto?', g_order: 'Tocca in ordine d’arrivo, prima chi ha vinto', g_order_hint: 'Hai sbagliato? Tocca di nuovo per togliere la persona.', g_win1: '{name} vince', g_win_last: '{name} vince, {last} al posto {n}', g_need2: 'Tocca almeno due persone.', g_round_last: 'L’ultimo paga le bevande', g_round_one: 'Qualcuno paga le bevande', g_for_win: 'Per chi vince', g_for_all: 'Un giro per tutti', g_who_pays: 'Chi paga?', g_pay_win: '{l} paga {n}× {d} per {w} ({a})', g_pay_guest: 'Gli ospiti non pagano, non viene registrata nessuna bevanda.', g_booked_p: '{name} paga {d}', g_before: 'davanti a {l}', g_place: 'Posto {n}', g_legend_m: 'P = partite, V = vittorie. {n} punti per vittoria. Tocca una persona per i dettagli.', g_legend_t: 'Vista totale: qui contano le vittorie. I punti sono divisi per categoria.', g_wins_n: '{n} vittorie', g_wins_1: '1 vittoria', gm_title: 'Gestisci giochi', md_s_gadmin: 'Categorie, giochi e punteggio', gm_hint: 'Aggiungi, modifica o rimuovi categorie e giochi.', gm_info: 'Tocca un gioco per modificarlo. I giochi con risultati vengono solo nascosti, i risultati restano.', gm_side: 'Due lati', gm_side_h: 'Un lato contro l’altro, con i round vinti', gm_one: 'Un vincitore', gm_one_h: 'Tocca tutti i giocatori, poi chi ha vinto', gm_rank: 'Classifica', gm_rank_h: '1º, 2º, 3º posto e così via', gm_hidden: 'nascosto', gm_add: '+ Gioco', gm_new: 'Aggiungi gioco', gm_edit: 'Modifica gioco', gm_sug: 'Suggerimenti', gm_name: 'Nome', gm_name_ph: 'ad es. Yahtzee', gm_cat: 'Categoria', gm_kind: 'Punteggio', gm_kind_used: 'Ci sono già risultati, quindi il punteggio resta com’è.', gm_remove: 'Rimuovi', gm_rm_t: 'Rimuovere «{name}»?', gm_rm_x: 'Non ci sono ancora risultati. Il gioco verrà eliminato.', gm_hide_x: 'Questo gioco ha dei risultati. Sparisce dalla scelta, i risultati restano. Puoi mostrarlo di nuovo quando vuoi.', gm_crm_x: 'La categoria è vuota e verrà eliminata.', gm_cadd: '+ Categoria', gm_cnew: 'Aggiungi categoria', gm_cedit: 'Modifica categoria', gm_cph: 'ad es. Giochi da tavolo', gm_icon: 'Simbolo', gm_i_target: 'Bersaglio', gm_i_die: 'Dado', gm_i_cards: 'Carte', gm_i_ball: 'Palla', gm_i_games: 'Coppa', gm_change: 'Modifica', gm_up: 'Sposta su {name}', gm_none: 'Ancora nessun gioco.', gm_kits: 'Aggiungi categorie pronte', gm_saved: '{name} salvato', gm_removed: '{name} rimosso', gm_hid: '{name} nascosto', audit_game_type_edit: '{a} ha modificato il gioco: {what}', audit_game_type_delete: '{a} ha eliminato il gioco {what}', audit_game_group_add: '{a} ha aggiunto la categoria di giochi {what}', audit_game_group_edit: '{a} ha rinominato la categoria di giochi: {what}', audit_game_group_delete: '{a} ha eliminato la categoria di giochi {what}', tb_g_choose: 'A cosa giocate?', tb_g_find: 'Cerca gioco', tb_g_nofind: 'Nessun gioco trovato.', tb_g_change: 'Altro gioco', tb_g_hm: 'Tocca tutti quelli che giocano', tb_g_hr: 'Tocca in ordine d’arrivo, prima chi ha vinto', tb_g_in: 'gioca', tb_g_whowon: 'Chi ha vinto?', tb_g_won: 'vince', tb_g_gone: 'Questo gioco non c’è più. Scegline un altro.', tb_g_beat: 'davanti a {l}', g_name_need: 'Inserisci un nome.', 
     bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
   back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Pagato', reset: 'Reimposta',
   still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
@@ -760,6 +785,7 @@ const ICONS = {
   catalog: 'M4 4h8l8 8-8 8-8-8zM8 8h.01', club: 'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', more: 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
   cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5', fine: 'M12 8v5M12 16.5v.01M12 3l9.5 17h-19z', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01',
   wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M16.5 13.5h.01', plus: 'M12 5v14M5 12h14', bag: 'M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2', check: 'M5 12.5l4.5 4.5L19 7.5', right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', down: 'M6 9l6 6 6-6',
+  die: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8.5 8.5h.01M15.5 15.5h.01M12 12h.01', cards: 'M4 7l9-3 5 14-9 3zM18 6l2 1-1 9', ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8l4 3-1.5 4.5h-5L8 11zM12 8V3.2M16 11l4.6-1.4M14.5 15.5l2.8 3.8M9.5 15.5l-2.8 3.8M8 11L3.4 9.6', up: 'M6 15l6-6 6 6',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1', phone: 'M7 3h10v18H7zM11 18h2', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', out: 'M10 4H4v16h6M9 12h12M17 8l4 4-4 4', text: 'M4 6h16M12 6v13'
 };
 const icon = (k, cls = '') => `<svg class="mi ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -783,13 +809,13 @@ function dayHead(p, prev) {
 }
 function modernFrame(tabs) {
   const main = tabs.filter(x => ['board', 'games', 'log', 'cash', 'stats'].includes(x[0])).slice(0, 3), inMain = main.some(x => x[0] === state.tab), c = state.club;
-  const label = (tabs.find(x => x[0] === state.tab) || [])[1], h = new Date().getHours(), first = mineUser().name.trim().split(/\s+/)[0];
+  const label = state.tab === 'gadmin' ? t('gm_title') : (tabs.find(x => x[0] === state.tab) || [])[1], h = new Date().getHours(), first = mineUser().name.trim().split(/\s+/)[0];
   const title = state.tab === 'board' ? t(h < 11 ? 'md_morning' : h < 18 ? 'md_day' : 'md_evening', { name: first }) : state.tab === 'more' ? t('md_more') : label;
   const nav = (k, l) => `<button data-tab="${k}" ${k === state.tab || (k === 'more' && !inMain) ? 'aria-current="page"' : ''}><span class="pill">${icon(k)}</span><span>${esc(l)}</span></button>`;
   return `<div class="mtop"><div><div class="mdate">${esc(new Date().toLocaleDateString(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
-      <label class="mgroup">${icon(c.games ? 'target' : c.self_only ? 'cup' : 'wallet')}<select id="clubsel" aria-label="${esc(t('group_aria'))}">${state.me.clubs.map(x => `<option value="${x.id}" ${x.id === state.clubId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="new">${esc(state.me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>${icon('down', 'chev')}</label></div>
+      <label class="mgroup">${icon(c.games ? 'games' : c.self_only ? 'cup' : 'wallet')}<select id="clubsel" aria-label="${esc(t('group_aria'))}">${state.me.clubs.map(x => `<option value="${x.id}" ${x.id === state.clubId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="new">${esc(state.me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>${icon('down', 'chev')}</label></div>
       <button class="mava" id="rename" aria-label="${esc(t('account_btn'))}">${esc([...state.me.name][0] || '?')}</button></div>
-    <div class="mh">${inMain || state.tab === 'more' ? '' : `<button class="mback" data-tab="more" aria-label="${esc(t('back'))}">${icon('left')}</button>`}<h1>${esc(title)}</h1></div>
+    <div class="mh">${inMain || state.tab === 'more' ? '' : `<button class="mback" data-tab="${state.tab === 'gadmin' ? state.gadminFrom || 'more' : 'more'}" aria-label="${esc(t('back'))}">${icon('left')}</button>`}<h1>${esc(title)}</h1></div>
     ${state.tab === 'board' && !c.account_mode ? `<div class="sub">${esc(t('since', { name: curSeason().name, date: day(curSeason().started_at) }))}</div>` : ''}
     <div id="inst"></div><section id="view"></section>
     <div class="mnav" role="navigation">${main.map(([k, l]) => nav(k, k === 'board' ? t('md_home') : l)).join('')}${nav('more', t('md_more'))}<button id="madd" aria-label="${esc(t(state.tab === 'games' ? 'g_add' : 'md_add'))}">${icon('plus')}</button></div>`;
@@ -813,7 +839,7 @@ function cashCard(c) {
 function viewMore(tabs) {
   const main = tabs.filter(x => ['board', 'games', 'log', 'cash', 'stats'].includes(x[0])).slice(0, 3).map(x => x[0]), col = { stats: 4, audit: 1, archive: 3, catalog: 0, club: 2, cash: 2, log: 0 };
   const row = (attr, i, c, name, sub) => `<button class="row" ${attr}>${ico(i, c)}<span class="grow"><span class="name">${esc(name)}</span>${sub ? `<br><span class="sub">${esc(sub)}</span>` : ''}</span>${icon('right', 'chev')}</button>`;
-  $('#view').innerHTML = `<div>${tabs.filter(x => !main.includes(x[0])).map(([k, l]) => row(`data-tab="${k}"`, k, col[k] ?? 4, l, I18N.de['md_s_' + k] ? t('md_s_' + k) : '')).join('')}</div>
+  $('#view').innerHTML = `<div>${tabs.filter(x => !main.includes(x[0])).map(([k, l]) => row(`data-tab="${k}"`, k, col[k] ?? 4, l, I18N.de['md_s_' + k] ? t('md_s_' + k) : '')).join('')}${isAdmin() && state.club.games ? row('data-tab="gadmin"', 'games', 1, t('gm_title'), t('md_s_gadmin')) : ''}</div>
     <h2>${esc(t('md_app'))}</h2><div>${row('id="macc"', 'user', 4, t('account_btn'), t('md_s_acc'))}${row('data-devices', 'phone', 1, t('devices'), t('md_s_dev'))}
       <div class="row">${ico('globe', 2)}<div class="grow name">${esc(t('md_lang'))}</div>${langSelect()}</div>
       ${state.me.is_operator ? row('data-texts', 'text', 0, t('tx_title')) : ''}${row('data-changes', 'audit', 3, t('md_changes'), t('version', { v: state.cfg.version || '' }))}${row('data-privacy', 'shield', 2, t('privacy'))}${row('id="logout"', 'out', 5, t('logout'))}</div>`;
@@ -1117,7 +1143,7 @@ function render() {
   applyDesign(state.me.design);
   const { me } = state, admin = isAdmin(), cur = curSeason();
   const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode && !(admin && state.seasons.some(x => x.closed_at && x.paid)) ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
-  if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more')) state.tab = 'board';
+  if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more') && !(state.tab === 'gadmin' && admin && state.club.games)) state.tab = 'board';
   $('#app').innerHTML = modern() ? modernFrame(tabs) : `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
@@ -1137,7 +1163,7 @@ function render() {
   if ($('#logout')) $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
   if ($('#madd')) $('#madd').onclick = addSheet;
-  ({ more: () => viewMore(tabs), board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames })[state.tab]();
+  ({ more: () => viewMore(tabs), board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames, gadmin: viewGameAdmin })[state.tab]();
   restoreFields();
   const again = typing && !$('#dlg').open && editFields().find(x => fieldKey(x) === typing);
   if (again) { again.focus({ preventScroll: true }); try { if (caret != null) again.setSelectionRange(caret, caret); } catch {} }
@@ -1445,7 +1471,7 @@ function viewCatalog() {
   $('#nt').onsubmit = (e) => { e.preventDefault(); const c = toCents($('#nta').value);
     if (c === null) return toast(t('bad_amount'));
     once('type', '#nt button', () => act(async () => { await capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c, ...($('#ntk') ? { kind: $('#ntk').value } : {}) }); saved('#ntn,#nta,#ntk'); })); };
-  if (state.club.games) gameTypesEditor();
+  if (state.club.games) { $('#view').insertAdjacentHTML('beforeend', `<h2>${esc(t('tab_games'))}</h2><p class="sub">${esc(t('gm_hint'))}</p><button class="ghost" id="gman">${esc(t('gm_title'))}</button>`); $('#gman').onclick = openGameAdmin; }
   document.querySelectorAll('[data-id]').forEach(row => {
     const id = row.dataset.id, ty = state.allTypes.find(x => x.id == id);
     const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast(t('bad_amount_short'));
@@ -1733,38 +1759,90 @@ async function changesDialog() {
 }
 
 // ---------- Spiele ----------
-const gs = { view: 'table', type: 'all', time: 'year' };
+// cat: 0 = alle Kategorien; type: 0 = alle Spiele der Kategorie
+const gs = { view: 'table', cat: null, type: 0, time: 'year' };
 const gName = (id) => (state.users.find(u => u.id === id) || {}).name || (state.games.names || {})[id] || '?';
 // Mitglieder und frühere Mitglieder, die in Spielen vorkommen
 const gPeople = () => [...new Set([...state.users.map(u => u.id), ...Object.keys(state.games.names || {}).map(Number)])];
 const gSide = (ids) => ids.map(gName).join(' & ');
+// Bei „ein Sieger“ und „Reihenfolge“ steht der Sieger allein auf Seite a, alle anderen der Reihe nach auf Seite b
 const gWon = (g, uid) => (g.a.includes(uid) ? g.la > g.lb : g.lb > g.la);
 const gHas = (g, uid) => g.a.includes(uid) || g.b.includes(uid);
+const gAll = (g) => [...g.a, ...g.b];
+const gType = (id) => state.games.types.find(x => x.id === id);
+const gCat = (id) => state.games.groups.find(x => x.id === id);
+const gCatOf = (g) => (gType(g.type_id) || {}).group_id;
+// Direkter Vergleich: true gewonnen, false verloren, null nicht gegeneinander
+function gDuel(g, u, v) {
+  if (!gHas(g, u) || !gHas(g, v)) return null;
+  if (g.kind === 'rank') { const l = gAll(g); return l.indexOf(u) < l.indexOf(v); }
+  return g.a.includes(u) === g.a.includes(v) ? null : gWon(g, u);
+}
+// Gibt es die Auswahl nicht (andere Gruppe, gelöscht), gilt die Kategorie des letzten Spiels
+function gFix() {
+  const G = state.games, ty = gs.type && gType(gs.type);
+  if (ty) gs.cat = ty.group_id; else gs.type = 0;
+  if (gs.cat !== 0 && !gCat(gs.cat)) gs.cat = G.groups.length > 1 && G.list[0] ? gCatOf(G.list[0]) || 0 : 0;
+}
 function gFiltered() {
   const from = gs.time === 'year' ? new Date(new Date().getFullYear(), 0, 1) : gs.time === '30' ? new Date(Date.now() - 30 * 864e5) : 0;
-  return state.games.list.filter(g => (gs.type === 'all' || g.type_id === Number(gs.type)) && new Date(g.at) >= from);
+  return state.games.list.filter(g => (gs.type ? g.type_id === gs.type : !gs.cat || gCatOf(g) === gs.cat) && new Date(g.at) >= from);
 }
 function gStat(uid, games) {
   const my = games.filter(g => gHas(g, uid)), r = { id: uid, n: my.length, w: 0, lf: 0, la: 0, x180: 0, fin: 0, streak: 0 };
   let run = 0;
   for (const g of my.slice().reverse()) {
     const inA = g.a.includes(uid), won = gWon(g, uid);
-    r.w += won; r.lf += inA ? g.la : g.lb; r.la += inA ? g.lb : g.la;
+    r.w += won; if (g.kind === 'side') { r.lf += inA ? g.la : g.lb; r.la += inA ? g.lb : g.la; }
     run = won ? run + 1 : 0; r.streak = Math.max(r.streak, run);
     const x = (g.extra || {})[uid]; if (x) { r.x180 += x.n180 || 0; r.fin = Math.max(r.fin, x.fin || 0); }
   }
   r.pts = r.w * state.club.win_points; r.q = r.n ? Math.round(r.w / r.n * 100) : 0; return r;
 }
+// Auswahlfeld mit Suche, nach Kategorien gegliedert. whole: auch ganze Kategorien wählbar (für Tabelle und Liste)
+const gCol = (id) => { const i = state.games.groups.findIndex(x => x.id === id); return i < 0 ? 4 : [1, 0, 2, 3, 5][i % 5]; };
+function gPicker(cat, type, whole) {
+  const c = gCat(cat), ty = gType(type), sub = ty ? (gCat(ty.group_id) || {}).name || '' : c && whole ? t('g_cat_sub') : whole ? t('g_all_sub') : '';
+  return `<button type="button" class="pkb" aria-expanded="false" aria-haspopup="listbox">${ico(c ? c.icon : 'games', gCol(cat))}<span class="grow"><b>${esc(ty ? ty.name : c && whole ? c.name : t(whole ? 'g_all' : 'g_pick_game'))}</b><small>${esc(sub)}</small></span>${icon('down', 'chev')}</button>
+    <div class="pkp" hidden><input type="search" autocomplete="off" placeholder="${esc(t('g_search'))}" aria-label="${esc(t('g_search'))}"><div class="pkl" role="listbox" aria-label="${esc(t('g_pick_game'))}"></div></div>`;
+}
+function bindPicker(root, cat, type, whole, pick) {
+  const q = (x) => root.querySelector(x), btn = q('.pkb'), box = q('.pkp'), inp = q('.pkp input'), list = q('.pkl');
+  const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+  const show = (on) => { box.hidden = !on; btn.setAttribute('aria-expanded', on); };
+  const opt = (c, ty, cls, sel, html) => `<button type="button" class="pko ${cls}" role="option" data-pc="${c}" data-pt="${ty}" aria-selected="${sel}">${html}</button>`;
+  const fill = () => {
+    const w = norm(inp.value), hit = (x) => !w || norm(x).includes(w);
+    list.innerHTML = (whole && !w ? opt(0, 0, 'top', !cat && !type, icon('games') + esc(t('g_all'))) : '') + state.games.groups.map(c => {
+      const all = hit(c.name), l = state.games.types.filter(x => x.group_id === c.id && (x.active || (whole && x.used)) && (all || hit(x.name)));
+      return l.length ? (whole ? opt(c.id, 0, 'top', cat === c.id && !type, icon(c.icon) + esc(c.name)) : `<div class="pkh">${icon(c.icon)}${esc(c.name)}</div>`) + l.map(x => opt(c.id, x.id, '', type === x.id, esc(x.name))).join('') : '';
+    }).join('') || `<p class="sub" style="padding:8px;margin:0">${esc(t('g_search_none'))}</p>`;
+    list.querySelectorAll('.pko').forEach(b => b.onclick = () => { show(false); pick(Number(b.dataset.pc), Number(b.dataset.pt)); });
+  };
+  btn.onclick = () => { if (!box.hidden) return show(false); show(true); inp.value = ''; fill(); const on = q('.pko[aria-selected=true]'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 90); if (matchMedia('(pointer: fine)').matches) inp.focus(); };
+  inp.oninput = fill;
+  box.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); show(false); btn.focus(); } };
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); const b = (norm(inp.value) && q('.pko:not(.top)')) || q('.pko'); if (b && norm(inp.value)) b.click(); }
+  };
+}
 async function viewGames() {
-  try { state.games = await capi('GET', '/games'); } catch (e) { return state.tab === 'games' && failBox($('#view'), e, viewGames); }
-  if (state.tab !== 'games') return;
-  const sel = (id, cur, o, l) => `<select id="${id}" aria-label="${esc(l)}" style="flex:1 1 0;max-width:none">${o.map(([v, x]) => `<option value="${v}" ${String(v) === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
-  $('#view').innerHTML = `<button class="btn" id="gadd" style="width:100%">${esc(t('g_add'))}</button>
+  const cid = state.clubId; let g;
+  try { g = await capi('GET', '/games'); } catch (e) { return state.tab === 'games' && state.clubId === cid && failBox($('#view'), e, viewGames); }
+  if (state.clubId !== cid) return;
+  state.games = g; if (state.tab !== 'games') return;
+  gFix(); drawGames();
+}
+function drawGames() {
+  const times = [['year', t('g_t_year')], ['30', t('g_t_30')], ['all', t('g_t_all')]];
+  $('#view').innerHTML = `${gPicker(gs.cat, gs.type, true)}<button class="btn" id="gadd" style="width:100%">${esc(t('g_add'))}</button>
     <div class="seg">${[['table', 'g_table'], ['list', 'g_list'], ['best', 'g_best']].map(([k, l]) => `<button data-gv="${k}" aria-pressed="${gs.view === k}">${esc(t(l))}</button>`).join('')}</div>
-    <div class="filterrow">${sel('gft', gs.type, [['all', t('g_all_types')], ...state.games.types.map(x => [x.id, x.name])], t('g_type'))}${sel('gfz', gs.time, [['year', t('g_t_year')], ['30', t('g_t_30')], ['all', t('g_t_all')]], t('g_time'))}</div><div id="gbody"></div>`;
+    <div class="filterrow"><select id="gfz" aria-label="${esc(t('g_time'))}" style="flex:1 1 0;max-width:none">${times.map(([v, x]) => `<option value="${v}" ${v === gs.time ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div id="gbody"></div>
+    ${isAdmin() ? `<p style="margin-top:16px"><button class="ghost" id="gman">${esc(t('gm_title'))}</button></p>` : ''}`;
+  bindPicker($('#view'), gs.cat, gs.type, true, (c, ty) => { gs.cat = c; gs.type = ty; drawGames(); });
   $('#gadd').onclick = gameDialog;
+  if ($('#gman')) $('#gman').onclick = openGameAdmin;
   document.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { gs.view = b.dataset.gv; document.querySelectorAll('[data-gv]').forEach(x => x.setAttribute('aria-pressed', x === b)); gBody(); });
-  $('#gft').onchange = (e) => { gs.type = e.target.value; gBody(); };
   $('#gfz').onchange = (e) => { gs.time = e.target.value; gBody(); };
   gBody();
 }
@@ -1772,114 +1850,218 @@ function gBody() {
   const games = gFiltered(), el = $('#gbody');
   if (!games.length) { el.innerHTML = `<p class="sub">${esc(t('g_none'))}</p>`; return; }
   const st = gPeople().map(id => gStat(id, games)).filter(x => x.n).sort((a, b) => b.pts - a.pts || b.q - a.q || (b.lf - b.la) - (a.lf - a.la));
-  if (gs.view === 'table') {
-    el.innerHTML = `<table class="gt"><thead><tr><th></th><th class="l">${esc(t('g_player'))}</th>${['n', 'w'].map(k => `<th><abbr title="${esc(t('g_' + k + '_l'))}" style="text-decoration:none">${esc(t('g_' + k))}</abbr></th>`).join('')}<th>${esc(t('g_legs'))}</th><th>${esc(t('g_pts'))}</th></tr></thead><tbody>
-      ${st.map((x, i) => `<tr class="${x.id === state.me.id ? 'me' : ''}"><td>${i + 1}</td><td class="l"><button class="who-link" data-gp="${x.id}" style="min-height:0"><span class="name">${esc(gName(x.id))}</span><div class="sub">${esc(t('g_quote', { p: x.q }))}</div></button></td><td>${x.n}</td><td>${x.w}</td><td>${x.lf}:${x.la}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>
-      <p class="sub">${esc(t('g_legend', { n: state.club.win_points }))}</p>`;
+  // Mehrere Kategorien zusammen: nur Siege zählen, Punkte wären nicht vergleichbar
+  const cats = state.games.groups.filter(c => games.some(g => gCatOf(g) === c.id)), rounds = games.every(g => g.kind === 'side');
+  if (gs.view === 'table' && cats.length > 1) {
+    el.innerHTML = st.map((x, i) => `<div class="row"><div class="sum zero" style="min-width:1.4em">${i + 1}</div><div class="grow"><button class="who-link name" data-gp="${x.id}">${esc(gName(x.id))}</button><div class="sub">${cats.map(c => esc(c.name) + ' ' + games.filter(g => gCatOf(g) === c.id && gHas(g, x.id) && gWon(g, x.id)).length).join(' · ')}</div></div><div class="sum" style="color:var(--ink)">${esc(t(x.w === 1 ? 'g_wins_1' : 'g_wins_n', { n: x.w }))}</div></div>`).join('') + `<p class="sub">${esc(t('g_legend_t'))}</p>`;
+  } else if (gs.view === 'table') {
+    el.innerHTML = `<table class="gt"><thead><tr><th></th><th class="l">${esc(t('g_player'))}</th>${['n', 'w'].map(k => `<th><abbr title="${esc(t('g_' + k + '_l'))}" style="text-decoration:none">${esc(t('g_' + k))}</abbr></th>`).join('')}${rounds ? `<th>${esc(t('g_legs'))}</th>` : ''}<th>${esc(t('g_pts'))}</th></tr></thead><tbody>
+      ${st.map((x, i) => `<tr class="${x.id === state.me.id ? 'me' : ''}"><td>${i + 1}</td><td class="l"><button class="who-link" data-gp="${x.id}" style="min-height:0"><span class="name">${esc(gName(x.id))}</span><div class="sub">${esc(t('g_quote', { p: x.q }))}</div></button></td><td>${x.n}</td><td>${x.w}</td>${rounds ? `<td>${x.lf}:${x.la}</td>` : ''}<td>${x.pts}</td></tr>`).join('')}</tbody></table>
+      <p class="sub">${esc(t(rounds ? 'g_legend' : 'g_legend_m', { n: state.club.win_points }))}</p>`;
   } else if (gs.view === 'list') {
-    el.innerHTML = games.map(g => { const w = g.la > g.lb, note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && t('g_booked_r', { d: g.round })].filter(Boolean).join(' · ');
-      return `<div class="row"><div class="match"><span class="${w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>
+    el.innerHTML = games.map(g => { const w = g.la > g.lb, note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && (g.kind === 'side' ? t('g_booked_r', { d: g.round }) : g.payer ? t('g_booked_p', { name: gName(g.payer), d: g.round }) : g.round)].filter(Boolean).join(' · ');
+      const res = g.kind === 'rank' ? `<div class="pls">${gAll(g).map((u, i) => `<span class="${i ? 'lose' : 'win'}"><i>${i + 1}</i>${esc(gName(u))}</span>`).join('')}</div>`
+        : g.kind === 'one' ? `<div class="pls"><span class="win">${icon('games')}${esc(gSide(g.a))}</span><span class="lose">${esc(t('g_before', { l: g.b.map(gName).join(', ') }))}</span></div>`
+        : `<div class="match"><span class="${w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>`;
+      return `<div class="row">${res}
         <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('');
     document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => dact(async () => { await capi('DELETE', '/games/' + b.dataset.gd); toast(t('g_deleted')); })));
   } else {
     const top = (title, k, f) => { const l = st.filter(x => x[k]).sort((a, b) => b[k] - a[k]).slice(0, 3);
       return `<h2>${esc(t(title))}</h2>${l.length ? l.map((x, i) => `<div class="row"><div class="grow name">${i + 1}. ${esc(gName(x.id))}</div><b>${esc(f(x[k]))}</b></div>`).join('') : `<p class="sub">${esc(t('g_no_val'))}</p>`}`; };
-    el.innerHTML = top('g_b180', 'x180', n => n + '×') + top('g_bfin', 'fin', String) + top('g_bstreak', 'streak', n => t('g_streak_n', { n })) + top('g_bwins', 'w', String);
+    el.innerHTML = (gX01(games) ? top('g_b180', 'x180', n => n + '×') + top('g_bfin', 'fin', String) : '') + top('g_bstreak', 'streak', n => t('g_streak_n', { n })) + top('g_bwins', 'w', String);
   }
   document.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => gPlayer(Number(b.dataset.gp)));
 }
+// 180er und Finish nur zeigen, wenn ein Spiel sie erfasst
+const gX01 = (games) => games.some(g => (gType(g.type_id) || {}).x01 || Object.keys(g.extra || {}).length);
 function gPlayer(uid) {
   const games = gFiltered().filter(g => gHas(g, uid)), s = gStat(uid, games);
   const kv = (l, v) => `<div class="kv"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
-  const rec = (l) => `${l.filter(g => gWon(g, uid)).length}:${l.filter(g => !gWon(g, uid)).length}`;
-  const opp = gPeople().filter(id => id !== uid).map(id => [gName(id), games.filter(g => (g.a.includes(uid) && g.b.includes(id)) || (g.b.includes(uid) && g.a.includes(id)))]).filter(x => x[1].length);
-  const ty = [...new Set(games.map(g => g.type_name))].map(n => [n, games.filter(g => g.type_name === n)]);
-  openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${kv(t('g_pts_l'), s.pts)}${kv(t('g_legs'), `${s.lf}:${s.la}`)}${kv(t('g_180'), s.x180)}${kv(t('g_fin'), s.fin || '–')}
-    <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return `<span class="frm ${w ? 'w' : ''}" title="${esc(t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
-    <h2>${esc(t('g_vs'))}</h2>${opp.map(([n, l]) => kv(n, rec(l))).join('')}<h2>${esc(t('g_by_type'))}</h2>${ty.map(([n, l]) => kv(n, rec(l))).join('')}`, t('close'), () => {});
+  const rec = (l) => `${l.filter(Boolean).length}:${l.filter(x => !x).length}`;
+  const opp = gPeople().filter(id => id !== uid).map(id => [gName(id), games.map(g => gDuel(g, uid, id)).filter(x => x !== null)]).filter(x => x[1].length);
+  const ty = [...new Set(games.map(g => g.type_name))].map(n => [n, games.filter(g => g.type_name === n).map(g => gWon(g, uid))]);
+  openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${kv(t('g_pts_l'), s.pts)}${games.some(g => g.kind === 'side') ? kv(t('g_legs'), `${s.lf}:${s.la}`) : ''}${gX01(games) ? kv(t('g_180'), s.x180) + kv(t('g_fin'), s.fin || '–') : ''}
+    <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return `<span class="frm ${w ? 'w' : ''}" title="${esc(g.kind === 'rank' ? t('g_place', { n: gAll(g).indexOf(uid) + 1 }) : t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(g.kind === 'rank' ? gAll(g).indexOf(uid) + 1 : t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
+    ${opp.length ? `<h2>${esc(t('g_vs'))}</h2>${opp.map(([n, l]) => kv(n, rec(l))).join('')}` : ''}<h2>${esc(t('g_by_type'))}</h2>${ty.map(([n, l]) => kv(n, rec(l))).join('')}`, t('close'), () => {});
 }
 // Mit drei Darts und Doppel-Aus nicht erreichbar
 const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
 function gameDialog() {
-  const G = state.games, d = { a: [state.me.id], b: [], la: 0, lb: 0, extra: {} };
+  // a, b: zwei Seiten; one: Mitspieler, win: Sieger; rank: Reihenfolge; pay: wer zahlt
+  const G = state.games, d = { a: [state.me.id], b: [], la: 0, lb: 0, extra: {}, one: [state.me.id], win: null, rank: [], pay: null, all: false };
   const active = G.types.filter(x => x.active), drinks = state.types.filter(x => x.kind === 'drink');
   if (!active.length) return toast(t('g_no_types'));
-  const last = G.list[0] && active.some(x => x.id === G.list[0].type_id) ? G.list[0].type_id : (active[0] || {}).id;
-  openDialog(`<h2 style="margin-top:0">${esc(t('g_new'))}</h2>
-    <label for="gty">${esc(t('g_type'))}</label><select id="gty">${active.map(x => `<option value="${x.id}" ${x.id === last ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    ${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${state.users.filter(u => !u.hidden).sort((x, y) => x.name.localeCompare(y.name)).map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="${k}">${esc(t('guest_new'))}</button></div>`).join('')}
-    <div id="ggf" class="filterrow" style="margin:10px 0 0" hidden><input id="ggn" maxlength="40" autocomplete="off" placeholder="${esc(t('guest_name'))}" aria-label="${esc(t('guest_name'))}" aria-describedby="gge" style="flex:1;min-width:0;margin:0"><button type="button" class="btn" id="gga">${esc(t('add'))}</button></div><p class="err" id="gge" role="alert" style="margin:6px 0 0"></p>
+  // Vorschlag: das gewählte Spiel, sonst das zuletzt gespielte (der gewählten Kategorie)
+  const ok = (id) => active.find(x => x.id === id), last = G.list.find(g => ok(g.type_id) && (!gs.cat || gCatOf(g) === gs.cat));
+  let ty = ok(gs.type) || (last && ok(last.type_id)) || active.find(x => x.group_id === gs.cat) || active[0];
+  const users = state.users.filter(u => !u.hidden).sort((x, y) => x.name.localeCompare(y.name));
+  openDialog(`<h2 style="margin-top:0">${esc(t('g_new'))}</h2><div id="gpk"></div>
+    <div id="gsd">${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${users.map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="${k}">${esc(t('guest_new'))}</button></div>`).join('')}
     <p class="sub" style="margin:8px 0 0">${esc(t('g_side_hint'))}</p>
-    <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><output id="go_${k}">0</output><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div>
+    <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><output id="go_${k}">0</output><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div></div>
+    <div id="gmu"><label id="gl_m"></label><div class="chips" role="group" aria-labelledby="gl_m">${users.map(u => `<button type="button" data-s="m" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="m">${esc(t('guest_new'))}</button></div>
+    <p class="sub" id="gmh" style="margin:8px 0 0"></p><div id="gwb"><label id="gl_w">${esc(t('g_who_won'))}</label><div class="chips" id="gwin" role="group" aria-labelledby="gl_w"></div></div></div>
+    <div id="ggf" class="filterrow" style="margin:10px 0 0" hidden><input id="ggn" maxlength="40" autocomplete="off" placeholder="${esc(t('guest_name'))}" aria-label="${esc(t('guest_name'))}" aria-describedby="gge" style="flex:1;min-width:0;margin:0"><button type="button" class="btn" id="gga">${esc(t('add'))}</button></div><p class="err" id="gge" role="alert" style="margin:6px 0 0"></p>
     <p class="res" id="gres" aria-live="polite"></p>
     <details id="gmore"><summary>${esc(t('g_more'))}</summary><div id="gpl"></div></details>
     <h2 style="margin-top:12px">${esc(t('g_money'))}</h2>
     ${state.club.stake_cents ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="gst" style="width:auto"> ${esc(t('g_stake', { a: eur(state.club.stake_cents) }))}</label>` : ''}
-    <label for="grd">${esc(t('g_round'))}</label><select id="grd"><option value="">${esc(t('g_round_no'))}</option>${drinks.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select><p class="sub" id="grdi"></p><p class="sub" id="ggi" hidden>${esc(t('guest_free'))}</p>
+    <label for="grd" id="grl"></label><select id="grd"><option value="">${esc(t('g_round_no'))}</option>${drinks.map(x => `<option value="${x.id}">${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
+    <div class="seg" id="gfor"><button type="button" data-gf="">${esc(t('g_for_win'))}</button><button type="button" data-gf="1">${esc(t('g_for_all'))}</button></div>
+    <div id="gpb"><label id="gl_p">${esc(t('g_who_pays'))}</label><div class="chips" id="gpay" role="group" aria-labelledby="gl_p"></div></div>
+    <p class="sub" id="grdi"></p><p class="sub" id="ggi" hidden>${esc(t('guest_free'))}</p>
     <p class="err" id="gerr" role="alert"></p>`, t('enter'), () => {});
-  const x01 = () => (G.types.find(x => x.id === Number($('#gty').value)) || {}).x01;
+  const isG = (u) => !!(state.users.find(x => x.id === u) || {}).guest;
+  const multi = () => (ty.kind === 'one' ? d.one : d.rank);
+  // Ergebnis: w Gewinner, l Verlierer, all Mitspielende; null, solange etwas fehlt
+  const result = () => {
+    if (ty.kind === 'side') return d.a.length && d.b.length && d.la !== d.lb ? { w: d.la > d.lb ? d.a : d.b, l: d.la > d.lb ? d.b : d.a, all: [...d.a, ...d.b] } : null;
+    if (ty.kind === 'one') return d.one.length > 1 && d.one.includes(d.win) ? { w: [d.win], l: d.one.filter(u => u !== d.win), all: [d.win, ...d.one.filter(u => u !== d.win)] } : null;
+    return d.rank.length > 1 ? { w: [d.rank[0]], l: [d.rank.at(-1)], all: d.rank } : null;
+  };
+  const pressed = (box, ids, on, click) => { box.innerHTML = ids.map(u => `<button type="button" data-v="${u}" aria-pressed="${on === u}">${esc(gName(u))}</button>`).join(''); box.querySelectorAll('button').forEach(b => b.onclick = () => { click(Number(b.dataset.v)); upd(); const n = box.querySelector(`[data-v="${b.dataset.v}"]`); if (n) n.focus({ preventScroll: true }); }); };
   const upd = () => {
-    document.querySelectorAll('[data-s]').forEach(b => { const u = Number(b.dataset.u), k = b.dataset.s; b.setAttribute('aria-pressed', d[k].includes(u)); b.disabled = d[k === 'a' ? 'b' : 'a'].includes(u); });
+    const side = ty.kind === 'side', one = ty.kind === 'one';
+    $('#gsd').hidden = !side; $('#gmu').hidden = side;
+    document.querySelectorAll('#dlg [data-s]').forEach(b => { const u = Number(b.dataset.u), k = b.dataset.s;
+      if (k !== 'm') { b.setAttribute('aria-pressed', d[k].includes(u)); b.disabled = d[k === 'a' ? 'b' : 'a'].includes(u); return; }
+      const i = multi().indexOf(u); b.setAttribute('aria-pressed', i >= 0); b.innerHTML = (i >= 0 && !one ? `<i class="no">${i + 1}</i>` : '') + esc(gName(u)); });
     $('#go_a').textContent = d.la; $('#go_b').textContent = d.lb;
-    const full = d.a.length && d.b.length, done = full && d.la !== d.lb, w = d.la > d.lb ? d.a : d.b, l = d.la > d.lb ? d.b : d.a;
-    $('#gres').textContent = done ? t(w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : '';
-    const dr = drinks.find(x => x.id === Number($('#grd').value));
-    const isG = (u) => !!(state.users.find(x => x.id === u) || {}).guest;
+    if (!side) { $('#gl_m').textContent = t(one ? 'g_who_m' : 'g_order'); $('#gmh').textContent = one ? (d.one.length < 2 ? t('g_need2') : '') : t('g_order_hint'); $('#gwb').hidden = !one || d.one.length < 2; if (one) pressed($('#gwin'), d.one, d.win, u => { d.win = u; }); }
+    const r = result(), dr = drinks.find(x => x.id === Number($('#grd').value));
+    $('#gres').textContent = !r ? '' : side ? t(r.w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(r.w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : one ? t('g_win1', { name: gName(d.win) }) : t('g_win_last', { name: gName(r.w[0]), last: gName(r.l[0]), n: r.all.length });
+    $('#grl').textContent = t(side ? 'g_round' : one ? 'g_round_one' : 'g_round_last');
+    $('#gfor').hidden = side || !dr; document.querySelectorAll('[data-gf]').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.gf === d.all));
+    const can = one && r ? r.l.filter(u => !isG(u)) : [];
+    if (!can.includes(d.pay)) d.pay = null;
+    $('#gpb').hidden = !(one && dr && r); if (one && dr && r) pressed($('#gpay'), can, d.pay, u => { d.pay = u; });
     // Mit Gästen auf der Verliererseite: nur zeigen, was die übrigen tatsächlich zahlen (Anteil des Gasts entfällt)
-    if (dr && done && l.some(isG)) { const all = dr.amount_cents * w.length; $('#grdi').textContent = l.map((u, i) => (isG(u) ? '' : `${gName(u)}: ${eur(Math.floor(all / l.length) + (i < all % l.length ? 1 : 0))}`)).filter(Boolean).join(', '); }
-    else $('#grdi').textContent = dr && done ? t(l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(l), n: w.length, d: dr.name, a: eur(dr.amount_cents * w.length) }) : '';
-    $('#ggi').hidden = ![...d.a, ...d.b].some(isG);
-    $('#gmore').hidden = !x01();
+    if (side && dr && r && r.l.some(isG)) { const all = dr.amount_cents * r.w.length; $('#grdi').textContent = r.l.map((u, i) => (isG(u) ? '' : `${gName(u)}: ${eur(Math.floor(all / r.l.length) + (i < all % r.l.length ? 1 : 0))}`)).filter(Boolean).join(', '); }
+    else if (side) $('#grdi').textContent = dr && r ? t(r.l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(r.l), n: r.w.length, d: dr.name, a: eur(dr.amount_cents * r.w.length) }) : '';
+    else { const pay = one ? d.pay : r && r.l[0], n = d.all && r ? r.all.length - 1 : 1;
+      $('#grdi').textContent = !dr || !r ? '' : one && !can.length ? t('g_pay_guest') : !pay ? '' : isG(pay) ? t('g_pay_guest') : t(d.all ? 'g_round_info' : 'g_pay_win', { l: gName(pay), n, d: dr.name, w: gName(r.w[0]), a: eur(dr.amount_cents * n) }); }
+    const now = side ? [...d.a, ...d.b] : multi();
+    $('#ggi').hidden = !now.some(isG);
+    $('#gmore').hidden = !(side && ty.x01);
     $('#gpl').innerHTML = `<div class="pl sub"><span></span><span>${esc(t('g_180'))}</span><span>${esc(t('g_fin'))}</span></div>` + [...d.a, ...d.b].map(u => `<div class="pl"><span>${esc(gName(u))}</span><input type="number" inputmode="numeric" min="0" max="99" data-x="n180" data-u2="${u}" value="${(d.extra[u] || {}).n180 || ''}" aria-label="${esc(t('g_180') + ' ' + gName(u))}"><input type="number" inputmode="numeric" min="2" max="170" data-x="fin" data-u2="${u}" value="${(d.extra[u] || {}).fin || ''}" aria-label="${esc(t('g_fin') + ' ' + gName(u))}"></div>`).join('');
     document.querySelectorAll('[data-x]').forEach(i => i.oninput = () => { (d.extra[i.dataset.u2] = d.extra[i.dataset.u2] || {})[i.dataset.x] = Number(i.value) || 0; $('#gerr').textContent = ''; });
     $('#gerr').textContent = '';
   };
-  const pick = (b) => { b.onclick = () => { const u = Number(b.dataset.u), k = b.dataset.s; d[k] = d[k].includes(u) ? d[k].filter(x => x !== u) : [...d[k], u]; upd(); }; };
-  document.querySelectorAll('[data-s]').forEach(pick);
-  // Gast direkt hier anlegen: er landet auf der Seite, bei der „+ Gast“ getippt wurde
+  const choose = () => { $('#gpk').innerHTML = gPicker(ty.group_id, ty.id, false); bindPicker($('#gpk'), ty.group_id, ty.id, false, (c, id) => { ty = ok(id) || ty; $('#ggf').hidden = true; $('#gge').textContent = ''; choose(); upd(); $('#gpk .pkb').focus({ preventScroll: true }); }); };
+  const pick = (b) => { b.onclick = () => { const u = Number(b.dataset.u), k = b.dataset.s === 'm' ? ty.kind : b.dataset.s; d[k] = d[k].includes(u) ? d[k].filter(x => x !== u) : [...d[k], u]; upd(); }; };
+  document.querySelectorAll('#dlg [data-s]').forEach(pick);
+  // Gast direkt hier anlegen: er landet dort, wo „+ Gast“ getippt wurde
   let side = 'a', adding = false;
   document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { side = b.dataset.ag; b.parentElement.after($('#ggf'), $('#gge')); $('#ggf').hidden = false; $('#gge').textContent = ''; $('#ggn').focus(); });
   const addGuest = async () => {
     const name = $('#ggn').value.trim(); if (adding || !name) return $('#ggn').focus();
-    adding = true;
+    const my = openDialog.cur, to = side === 'm' ? ty.kind : side; adding = true;
     try {
       const r = await capi('POST', '/guests', { name });
       const old = state.users.find(u => u.id === r.id);
       if (old) delete old.hidden; else state.users.push({ id: r.id, name: r.name, guest: true, pending: true, total_cents: 0, count: 0 });
       G.names[r.id] = r.name;
+      if (openDialog.cur !== my) return;
       document.querySelectorAll('[data-ag]').forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.dataset.s = x.dataset.ag; b.dataset.u = r.id; b.textContent = r.name; x.before(b); pick(b); });
-      d[side].push(r.id); $('#ggn').value = ''; $('#ggf').hidden = true; $('#gge').textContent = ''; upd();
-    } catch (er) { $('#gge').textContent = er.message; }
+      d[to].push(r.id); $('#ggn').value = ''; $('#ggf').hidden = true; $('#gge').textContent = ''; upd();
+    } catch (er) { if (openDialog.cur === my) $('#gge').textContent = er.message; }
     adding = false;
   };
   $('#gga').onclick = addGuest;
   $('#ggn').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addGuest(); } };
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
-  $('#gty').onchange = upd; $('#grd').onchange = upd; upd();
+  document.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { d.all = !!b.dataset.gf; upd(); });
+  $('#grd').onchange = upd; choose(); upd();
   // Bei fehlenden Angaben bleibt der Dialog offen
   let sending = false;
   $('#dlgForm').onsubmit = async (e) => {
     e.preventDefault();
     const err = (m) => { $('#gerr').textContent = m; $('#gerr').scrollIntoView({ block: 'nearest' }); };
     if (sending) return;
-    if (!d.a.length || !d.b.length) return err(t('g_pick'));
-    if (d.la === d.lb) return err(t('g_tie'));
-    const extra = {}; if (x01()) for (const u of [...d.a, ...d.b]) { const x = d.extra[u]; if (!x) continue; if (x.fin && (x.fin < 2 || x.fin > 170 || NO_FINISH.includes(x.fin))) return err(t('g_fin_bad', { n: x.fin })); extra[u] = x; }
+    const r = result(), dr = Number($('#grd').value) || null, body = { type_id: ty.id, stake: !!($('#gst') && $('#gst').checked), round_type_id: dr };
+    if (ty.kind === 'side') {
+      if (!d.a.length || !d.b.length) return err(t('g_pick'));
+      if (!r) return err(t('g_tie'));
+      const extra = {}; if (ty.x01) for (const u of r.all) { const x = d.extra[u]; if (!x) continue; if (x.fin && (x.fin < 2 || x.fin > 170 || NO_FINISH.includes(x.fin))) return err(t('g_fin_bad', { n: x.fin })); extra[u] = x; }
+      Object.assign(body, { a: d.a, b: d.b, la: d.la, lb: d.lb, extra });
+    } else {
+      if (multi().length < 2) return err(t('g_need2'));
+      if (!r) return err(t('g_who_won'));
+      Object.assign(body, { order: r.all, round_all: d.all });
+      if (ty.kind === 'one' && dr) { if (r.l.every(isG)) body.round_type_id = null; else if (!d.pay) return err(t('g_who_pays')); else body.payer = d.pay; }
+    }
     const my = openDialog.cur; sending = true; dlgBusy(true);
-    try { await capi('POST', '/games', { type_id: Number($('#gty').value), a: d.a, b: d.b, la: d.la, lb: d.lb, extra, stake: !!($('#gst') && $('#gst').checked), round_type_id: Number($('#grd').value) || null }); } catch (er) { if (openDialog.cur === my && $('#dlg').open) err(er.message); else toast(er.message); return; } finally { sending = false; if (openDialog.cur === my) dlgBusy(false); }
+    try { await capi('POST', '/games', body); } catch (er) {
+      if (er.status === 400) capi('GET', '/games').then(x => { if (openDialog.cur !== my || x.types.some(y => y.id === ty.id && y.active)) return; Object.assign(G, x); state.games = G; active.splice(0, active.length, ...x.types.filter(y => y.active)); if (active.length) { ty = active.find(y => y.group_id === ty.group_id) || active[0]; const m = $('#gerr').textContent; choose(); upd(); $('#gerr').textContent = m; } }).catch(() => {});
+      if (openDialog.cur === my && $('#dlg').open) err(er.message); else toast(er.message); return; } finally { sending = false; if (openDialog.cur === my) dlgBusy(false); }
+    // Das neue Spiel soll in der Ansicht danach zu sehen sein
+    if (gs.type && gs.type !== ty.id) gs.type = 0; if (gs.cat && gs.cat !== ty.group_id) gs.cat = ty.group_id;
     if (openDialog.cur === my) $('#dlg').close(); act(async () => toast(t('g_saved')));
   };
 }
-// Im Katalog: Spieltypen
-async function gameTypesEditor() {
-  let g; try { g = await capi('GET', '/games'); } catch (e) { return toast(e.message); }
-  if (state.tab !== 'catalog') return;
-  $('#view').insertAdjacentHTML('beforeend', `<h2>${esc(t('g_types'))}</h2><form class="inline" id="gnt" style="align-items:center;margin-bottom:12px"><input id="gntn" required maxlength="30" placeholder="${esc(t('g_types_ph'))}" aria-label="${esc(t('g_type'))}">
-    <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="gntx" style="width:auto" checked> ${esc(t('g_x01'))}</label><button class="btn">${esc(t('add'))}</button></form>
-    ${g.types.map(x => `<div class="row ${x.active ? '' : 'off'}"><div class="grow"><div class="name">${esc(x.name)}</div>${x.x01 ? `<div class="sub">${esc(t('g_x01'))}</div>` : ''}</div><button class="ghost" data-gtt="${x.id}">${esc(x.active ? t('hide') : t('show'))}</button></div>`).join('')}`);
-  restoreFields(['gntn', 'gntx']); // nur die eben erst ergänzten Felder
-  $('#gnt').onsubmit = (e) => { e.preventDefault(); once('gtype', '#gnt button', () => act(async () => { await capi('POST', '/game-types', { name: $('#gntn').value, x01: $('#gntx').checked }); saved('#gntn,#gntx'); })); };
-  document.querySelectorAll('[data-gtt]').forEach(b => b.onclick = () => act(() => capi('PUT', '/game-types/' + b.dataset.gtt, { active: !g.types.find(x => x.id === Number(b.dataset.gtt)).active })));
+// ---- Pflegeseite (nur Admins): Kategorien und Spiele ----
+const openGameAdmin = () => { state.gadminFrom = state.tab; state.tab = 'gadmin'; render(); scrollTo(0, 0); };
+// Vorschläge mit passender Wertung
+const GAME_IDEAS = {
+  de: [['Skat', 'one'], ['Schafkopf', 'side'], ['Doppelkopf', 'side'], ['Tischfußball', 'side'], ['Tischtennis', 'side'], ['Billard', 'side'], ['Kniffel', 'rank'], ['Monopoly', 'rank'], ['Phase 10', 'one'], ['Schach', 'side'], ['Kegeln', 'rank']],
+  en: [['Foosball', 'side'], ['Table tennis', 'side'], ['Pool', 'side'], ['Yahtzee', 'rank'], ['Monopoly', 'rank'], ['Phase 10', 'one'], ['Chess', 'side'], ['Bowling', 'rank'], ['Whist', 'side']],
+  it: [['Calcio balilla', 'side'], ['Ping pong', 'side'], ['Biliardo', 'side'], ['Yahtzee', 'rank'], ['Monopoli', 'rank'], ['Tressette', 'side'], ['Scacchi', 'side'], ['Bowling', 'rank'], ['Bocce', 'side']],
+};
+const GAME_ICONS = ['target', 'die', 'cards', 'ball', 'games'], KINDS = ['side', 'one', 'rank'];
+// Hat inzwischen jemand anderes etwas geändert (gelöscht, Adminrechte entzogen), die Seite neu laden
+const gFresh = (f) => async () => { try { await f(); } catch (e) { if (e.status === 403 || e.status === 404) refreshAll(); throw e; } };
+async function viewGameAdmin() {
+  const cid = state.clubId; let G;
+  try { G = await capi('GET', '/games'); } catch (e) { return state.tab === 'gadmin' && state.clubId === cid && failBox($('#view'), e, viewGameAdmin); }
+  if (state.clubId !== cid) return;
+  state.games = G; if (state.tab !== 'gadmin') return;
+  const up = (attr, name) => `<button class="ghost upb" ${attr} aria-label="${esc(t('gm_up', { name }))}">${icon('up')}</button>`;
+  $('#view').innerHTML = `${modern() ? '' : `<p><button class="ghost" id="gmb">${esc(t('back'))}</button></p><h2>${esc(t('gm_title'))}</h2>`}<p class="sub">${esc(t('gm_info'))}</p>
+    ${G.groups.map((c, n) => { const l = G.types.filter(x => x.group_id === c.id);
+      return `<section class="gc"><div class="gch">${ico(c.icon, gCol(c.id))}<h2>${esc(c.name)}</h2>${n ? up(`data-cup="${c.id}"`, c.name) : ''}<button class="ghost small" data-ced="${c.id}">${esc(t('gm_change'))}</button></div>
+      ${l.map((x, i) => `<div class="gr ${x.active ? '' : 'off'}"><button class="gb" data-ged="${x.id}"><b>${esc(x.name)}</b><span class="sub">${esc([t('gm_' + x.kind), x.x01 && t('g_x01'), !x.active && t('gm_hidden')].filter(Boolean).join(' · '))}</span></button>${i ? up(`data-gup="${x.id}"`, x.name) : ''}<button class="ghost small" ${x.active ? `data-grm="${x.id}"` : `data-gsh="${x.id}"`}>${esc(t(x.active ? 'gm_remove' : 'show'))}</button></div>`).join('') || `<p class="sub">${esc(t('gm_none'))}</p>`}
+      <button class="ghost" data-gnew="${c.id}" style="margin-top:12px">${esc(t('gm_add'))}</button></section>`; }).join('')}
+    <button class="btn" id="gmc" style="width:100%">${esc(t('gm_cadd'))}</button>
+    ${(G.kits || []).length ? `<h2>${esc(t('gm_kits'))}</h2>${G.kits.map(k => `<div class="row"><div class="grow"><div class="name">${esc(k.name)}</div><div class="sub">${esc(k.games)}</div></div><button class="btn small" data-kit="${k.key}" aria-label="${esc(t('add') + ': ' + k.name)}">${esc(t('add'))}</button></div>`).join('')}` : ''}`;
+  const on = (sel, f) => document.querySelectorAll('#view [data-' + sel + ']').forEach(b => b.onclick = () => f(b.dataset[sel])), ty = (id) => G.types.find(x => x.id === Number(id));
+  const quick = (key, f) => once('gadmin', '#view .upb,#view [data-gsh],#view [data-kit]', () => act(gFresh(f)));
+  if ($('#gmb')) $('#gmb').onclick = () => { state.tab = state.gadminFrom || 'games'; render(); scrollTo(0, 0); };
+  on('ged', id => gameTypeDialog(ty(id))); on('gnew', id => gameTypeDialog({ group_id: Number(id), name: '', kind: 'one' }));
+  on('ced', id => gameCatDialog(G.groups.find(x => x.id === Number(id)))); $('#gmc').onclick = () => gameCatDialog({ name: '', icon: 'games' });
+  on('gup', id => quick(id, () => capi('PUT', '/game-types/' + id, { up: true }))); on('cup', id => quick(id, () => capi('PUT', '/game-groups/' + id, { up: true })));
+  on('gsh', id => quick(id, () => capi('PUT', '/game-types/' + id, { active: true })));
+  on('kit', k => quick(k, async () => { await capi('POST', '/game-groups', { kit: k }); toast(t('gm_saved', { name: G.kits.find(x => x.key === k).name })); }));
+  // Rausfliegen: ohne Ergebnisse löschen, mit Ergebnissen nur ausblenden
+  on('grm', id => { const x = ty(id); openDialog(`<h2 style="margin-top:0">${esc(t('gm_rm_t', { name: x.name }))}</h2><p>${esc(t(x.used ? 'gm_hide_x' : 'gm_rm_x'))}</p>`, t(x.used ? 'hide' : 'gm_remove'), () => dact(gFresh(async () => { await (x.used ? capi('PUT', '/game-types/' + id, { active: false }) : capi('DELETE', '/game-types/' + id)); toast(t(x.used ? 'gm_hid' : 'gm_removed', { name: x.name })); }))); });
+}
+function gameTypeDialog(x) {
+  const G = state.games, isNew = !x.id, has = (n) => G.types.some(y => y.name.toLowerCase() === n.toLowerCase());
+  const ideas = isNew ? (GAME_IDEAS[LANG] || GAME_IDEAS.de).filter(([n]) => !has(n)) : [];
+  openDialog(`<h2 style="margin-top:0">${esc(t(isNew ? 'gm_new' : 'gm_edit'))}</h2>
+    ${ideas.length ? `<label id="gl_i">${esc(t('gm_sug'))}</label><div class="chips" role="group" aria-labelledby="gl_i">${ideas.map(([n, k]) => `<button type="button" data-idea="${esc(n)}" data-k="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>` : ''}
+    <label for="gtn">${esc(t('gm_name'))}</label><input id="gtn" maxlength="40" autocomplete="off" value="${esc(x.name)}" placeholder="${esc(t('gm_name_ph'))}">
+    <label for="gtc">${esc(t('gm_cat'))}</label><select id="gtc">${G.groups.map(c => `<option value="${c.id}" ${c.id === x.group_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <label id="gl_k">${esc(t('gm_kind'))}</label><div class="kinds" role="radiogroup" aria-labelledby="gl_k">${KINDS.map(k => `<label><input type="radio" name="gtk" value="${k}" ${k === x.kind ? 'checked' : ''} ${x.used ? 'disabled' : ''}><span><b>${esc(t('gm_' + k))}</b><small>${esc(t('gm_' + k + '_h'))}</small></span></label>`).join('')}</div>
+    ${x.used ? `<p class="sub">${esc(t('gm_kind_used'))}</p>` : ''}
+    <label class="ck" id="gtxl" style="color:var(--ink);margin-top:12px"><input type="checkbox" id="gtx" ${x.x01 ? 'checked' : ''}> ${esc(t('g_x01'))}</label>`, t('save'),
+    () => dact(gFresh(async () => {
+      const body = { name: $('#gtn').value.trim(), group_id: Number($('#gtc').value), x01: $('#gtx').checked, ...(x.used ? {} : { kind: kind() }) };
+      await (isNew ? capi('POST', '/game-types', body) : capi('PUT', '/game-types/' + x.id, body)); toast(t('gm_saved', { name: body.name }));
+    })), () => ($('#gtn').value.trim() ? '' : t('g_name_need')));
+  const kind = () => (document.querySelector('[name=gtk]:checked') || { value: x.kind }).value;
+  const sync = () => { $('#gtxl').hidden = kind() !== 'side'; };
+  document.querySelectorAll('[name=gtk]').forEach(r => r.onchange = sync); sync();
+  document.querySelectorAll('[data-idea]').forEach(b => b.onclick = () => { $('#gtn').value = b.dataset.idea; document.querySelector(`[name=gtk][value=${b.dataset.k}]`).checked = true; document.querySelectorAll('[data-idea]').forEach(y => y.setAttribute('aria-pressed', y === b)); sync(); });
+}
+function gameCatDialog(c) {
+  const isNew = !c.id, empty = !isNew && !state.games.types.some(x => x.group_id === c.id); let ic = c.icon;
+  openDialog(`<h2 style="margin-top:0">${esc(t(isNew ? 'gm_cnew' : 'gm_cedit'))}</h2><label for="gcn">${esc(t('gm_name'))}</label><input id="gcn" maxlength="40" autocomplete="off" value="${esc(c.name)}" placeholder="${esc(t('gm_cph'))}">
+    <label id="gl_ic">${esc(t('gm_icon'))}</label><div class="chips" role="group" aria-labelledby="gl_ic">${GAME_ICONS.map(k => `<button type="button" class="icb" data-ic="${k}" aria-pressed="${k === ic}" aria-label="${esc(t('gm_i_' + k))}">${icon(k)}</button>`).join('')}</div>
+    ${empty ? `<p style="margin:18px 0 0"><button type="button" class="ghost" id="gcd">${esc(t('gm_remove'))}</button></p>` : ''}`, t('save'),
+    () => dact(gFresh(async () => { const body = { name: $('#gcn').value.trim(), icon: ic }; await (isNew ? capi('POST', '/game-groups', body) : capi('PUT', '/game-groups/' + c.id, body)); toast(t('gm_saved', { name: body.name })); })), () => ($('#gcn').value.trim() ? '' : t('g_name_need')));
+  document.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => { ic = b.dataset.ic; document.querySelectorAll('[data-ic]').forEach(y => y.setAttribute('aria-pressed', y === b)); });
+  if ($('#gcd')) $('#gcd').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('gm_rm_t', { name: c.name }))}</h2><p>${esc(t('gm_crm_x'))}</p>`, t('gm_remove'), () => dact(gFresh(async () => { await capi('DELETE', '/game-groups/' + c.id); toast(t('gm_removed', { name: c.name })); })));
 }
 
 // ---------- Texte pflegen (nur Betreiber) ----------

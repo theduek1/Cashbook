@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 16;
+const SCHEMA_VERSION = 17;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -45,7 +45,7 @@ const MSG = {
   de: {
     e_tablet_people: 'Spieler lassen sich an diesem Tablet nicht verwalten.', e_tablet_name: '{name} gibt es schon.', e_tablet_guest: 'Entfernen geht nur bei Gästen ohne Spiele. Andere kannst du ausblenden.', e_tablet_guests: 'Es gibt schon 50 Gäste. Bitte zuerst welche entfernen oder ausblenden.',
     e_tablet: 'Dieses Tablet ist nicht eingerichtet oder wurde gesperrt.', e_tablet_code: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte in der Gruppe einen neuen erzeugen.', e_tablet_limit: 'Es sind schon 10 Tablets eingerichtet. Bitte zuerst eines sperren.', e_tablet_group: 'Der Tablet-Modus geht nur in Gruppen mit Getränken oder Spielen.', e_tablet_undo: 'Rückgängig geht nur kurz nach dem Eintragen.', e_tablet_fast: 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.',
-    e_game_type: 'Bitte einen Spieltyp wählen.', e_game_sides: 'Auf beiden Seiten muss mindestens eine Person aus der Gruppe stehen, niemand auf beiden.', e_game_score: 'Es braucht einen Sieger, mit 0 bis 99 Runden pro Seite.', e_game_extra: '180er oder Finish sind nicht möglich.', e_game_perm: 'Nur wer das Spiel eingetragen hat oder ein Administrator darf es löschen.', e_game_archived: 'Das Spiel gehört zu einem abgerechneten Zeitraum und kann nicht gelöscht werden.', e_game_entry: 'Dieser Eintrag gehört zu einem Spiel. Lösche dafür das Spiel.', e_game_settings: 'Punkte pro Sieg (1 bis 10) und Startgeld prüfen.', game_stake: 'Startgeld {type}', game_round: 'Verloren: {drink}',
+    e_game_order: 'Tippe mindestens zwei Personen aus der Gruppe an, den Sieger zuerst.', e_game_payer: 'Wer zahlt die Getränke? Es muss jemand sein, der nicht gewonnen hat.', e_game_kind: 'Bitte eine Wertung wählen.', e_game_kind_used: 'Es gibt schon Ergebnisse, die Wertung lässt sich nicht mehr ändern. Lege dafür ein neues Spiel an.', e_game_group: 'Bitte eine Kategorie wählen.', e_game_name: '„{name}“ gibt es schon.', e_game_many: 'Mehr Spiele oder Kategorien sind nicht möglich.', e_game_used: 'Zu diesem Spiel gibt es Ergebnisse. Du kannst es ausblenden.', e_game_group_full: 'In dieser Kategorie sind noch Spiele. Verschiebe oder lösche sie zuerst.', game_round_m: '{type}: {drink}', e_game_type: 'Bitte einen Spieltyp wählen.', e_game_sides: 'Auf beiden Seiten muss mindestens eine Person aus der Gruppe stehen, niemand auf beiden.', e_game_score: 'Es braucht einen Sieger, mit 0 bis 99 Runden pro Seite.', e_game_extra: '180er oder Finish sind nicht möglich.', e_game_perm: 'Nur wer das Spiel eingetragen hat oder ein Administrator darf es löschen.', e_game_archived: 'Das Spiel gehört zu einem abgerechneten Zeitraum und kann nicht gelöscht werden.', e_game_entry: 'Dieser Eintrag gehört zu einem Spiel. Lösche dafür das Spiel.', e_game_settings: 'Punkte pro Sieg (1 bis 10) und Startgeld prüfen.', game_stake: 'Startgeld {type}', game_round: 'Verloren: {drink}',
     e_operator_only: 'Nur für Betreiber.', e_text_nf: 'Dieser Text ist nicht bekannt.', e_text_ph: '{lang}: Diese Platzhalter müssen genau so vorkommen: {ph}', e_text_noph: '{lang}: In diesem Text sind keine Platzhalter in geschweiften Klammern erlaubt.', e_text_long: '{lang}: Der Text ist zu lang (höchstens {n} Zeichen).', e_text_import: 'Die Datei enthält keine passenden Texte.',
     e_email: 'Bitte eine gültige E-Mail-Adresse eingeben.', e_domain: 'Nur Adressen @{d} sind erlaubt.',
     e_wait_link: 'Bitte warte kurz, bevor du einen neuen Link anforderst.', e_too_many: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
@@ -87,7 +87,7 @@ const MSG = {
   en: {
     e_tablet_people: 'Players can’t be managed on this tablet.', e_tablet_name: '{name} already exists.', e_tablet_guest: 'Only guests without games can be removed. You can hide the others.', e_tablet_guests: 'There are already 50 guests. Please remove or hide some first.',
     e_tablet: 'This tablet is not set up or has been blocked.', e_tablet_code: 'The link has expired or was already used. Please create a new one in the group.', e_tablet_limit: '10 tablets are already set up. Please block one first.', e_tablet_group: 'Tablet mode only works in groups with drinks or games.', e_tablet_undo: 'Undo only works shortly after adding.', e_tablet_fast: 'Too many entries in a short time. Please wait a moment.',
-    e_game_type: 'Please choose a game type.', e_game_sides: 'Each side needs at least one person from the group, and nobody can be on both.', e_game_score: 'There must be a winner, with 0 to 99 rounds per side.', e_game_extra: 'These 180s or this finish are not possible.', e_game_perm: 'Only the person who recorded the game or an administrator can delete it.', e_game_archived: 'The game belongs to a settled period and cannot be deleted.', e_game_entry: 'This entry belongs to a game. Delete the game instead.', e_game_settings: 'Check points per win (1 to 10) and stake.', game_stake: 'Stake {type}', game_round: 'Lost: {drink}',
+    e_game_order: 'Tap at least two people from the group, winner first.', e_game_payer: 'Who pays for the drinks? It must be someone who did not win.', e_game_kind: 'Please choose a scoring method.', e_game_kind_used: 'There are already results, so the scoring can no longer be changed. Add a new game instead.', e_game_group: 'Please choose a category.', e_game_name: '“{name}” already exists.', e_game_many: 'No more games or categories are possible.', e_game_used: 'This game has results. You can hide it.', e_game_group_full: 'This category still contains games. Move or delete them first.', game_round_m: '{type}: {drink}', e_game_type: 'Please choose a game type.', e_game_sides: 'Each side needs at least one person from the group, and nobody can be on both.', e_game_score: 'There must be a winner, with 0 to 99 rounds per side.', e_game_extra: 'These 180s or this finish are not possible.', e_game_perm: 'Only the person who recorded the game or an administrator can delete it.', e_game_archived: 'The game belongs to a settled period and cannot be deleted.', e_game_entry: 'This entry belongs to a game. Delete the game instead.', e_game_settings: 'Check points per win (1 to 10) and stake.', game_stake: 'Stake {type}', game_round: 'Lost: {drink}',
     e_operator_only: 'Operators only.', e_text_nf: 'This text is not known.', e_text_ph: '{lang}: These placeholders must appear exactly like this: {ph}', e_text_noph: '{lang}: Placeholders in curly brackets are not allowed in this text.', e_text_long: '{lang}: The text is too long ({n} characters at most).', e_text_import: 'The file contains no matching texts.',
     e_email: 'Please enter a valid email address.', e_domain: 'Only @{d} addresses are allowed.',
     e_wait_link: 'Please wait a moment before requesting a new link.', e_too_many: 'Too many attempts. Please wait a few minutes.',
@@ -129,7 +129,7 @@ const MSG = {
   it: {
     e_tablet_people: 'Su questo tablet non si possono gestire i giocatori.', e_tablet_name: '{name} esiste già.', e_tablet_guest: 'Si possono rimuovere solo gli ospiti senza partite. Gli altri si possono nascondere.', e_tablet_guests: 'Ci sono già 50 ospiti. Rimuovine o nascondine prima alcuni.',
     e_tablet: 'Questo tablet non è configurato o è stato bloccato.', e_tablet_code: 'Il link è scaduto o è già stato usato. Creane uno nuovo nel gruppo.', e_tablet_limit: 'Ci sono già 10 tablet. Bloccane prima uno.', e_tablet_group: 'La modalità tablet funziona solo nei gruppi con bevande o partite.', e_tablet_undo: 'Si può annullare solo subito dopo l’inserimento.', e_tablet_fast: 'Troppe voci in poco tempo. Attendi un momento.',
-    e_game_type: 'Scegli un tipo di partita.', e_game_sides: 'Ogni lato deve avere almeno una persona del gruppo e nessuno può stare su entrambi.', e_game_score: 'Serve un vincitore, con 0–99 round per lato.', e_game_extra: 'Questi 180 o questa chiusura non sono possibili.', e_game_perm: 'Solo chi ha inserito la partita o un amministratore può eliminarla.', e_game_archived: 'La partita appartiene a un periodo già chiuso e non può essere eliminata.', e_game_entry: 'Questa voce appartiene a una partita. Elimina la partita.', e_game_settings: 'Controlla i punti per vittoria (da 1 a 10) e la quota.', game_stake: 'Quota {type}', game_round: 'Persa: {drink}',
+    e_game_order: 'Tocca almeno due persone del gruppo, prima chi ha vinto.', e_game_payer: 'Chi paga le bevande? Deve essere qualcuno che non ha vinto.', e_game_kind: 'Scegli un tipo di punteggio.', e_game_kind_used: 'Ci sono già risultati, il punteggio non si può più cambiare. Aggiungi un nuovo gioco.', e_game_group: 'Scegli una categoria.', e_game_name: '«{name}» esiste già.', e_game_many: 'Non è possibile aggiungere altri giochi o categorie.', e_game_used: 'Questo gioco ha dei risultati. Puoi nasconderlo.', e_game_group_full: 'Questa categoria contiene ancora giochi. Spostali o eliminali prima.', game_round_m: '{type}: {drink}', e_game_type: 'Scegli un tipo di partita.', e_game_sides: 'Ogni lato deve avere almeno una persona del gruppo e nessuno può stare su entrambi.', e_game_score: 'Serve un vincitore, con 0–99 round per lato.', e_game_extra: 'Questi 180 o questa chiusura non sono possibili.', e_game_perm: 'Solo chi ha inserito la partita o un amministratore può eliminarla.', e_game_archived: 'La partita appartiene a un periodo già chiuso e non può essere eliminata.', e_game_entry: 'Questa voce appartiene a una partita. Elimina la partita.', e_game_settings: 'Controlla i punti per vittoria (da 1 a 10) e la quota.', game_stake: 'Quota {type}', game_round: 'Persa: {drink}',
     e_operator_only: 'Solo per i gestori.', e_text_nf: 'Questo testo non è conosciuto.', e_text_ph: '{lang}: Questi segnaposto devono comparire esattamente così: {ph}', e_text_noph: '{lang}: In questo testo non sono ammessi segnaposto tra parentesi graffe.', e_text_long: '{lang}: Il testo è troppo lungo (al massimo {n} caratteri).', e_text_import: 'Il file non contiene testi corrispondenti.',
     e_email: 'Inserisci un indirizzo e-mail valido.', e_domain: 'Sono consentiti solo indirizzi @{d}.',
     e_wait_link: 'Attendi un momento prima di richiedere un nuovo link.', e_too_many: 'Troppi tentativi. Attendi qualche minuto.',
@@ -451,13 +451,61 @@ for (const x of ['games', 'penalties']) {
   addCol(x, 'client_key', 'TEXT');
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS ${x}_client_key ON ${x} (tablet_id, client_key) WHERE client_key IS NOT NULL`);
 }
-const defaultGameTypes = (cid) => {
-  if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
-  for (const [n, x] of [['501', 1], ['301', 1], ['Cricket', 0]]) db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(cid, n, x);
+// Kategorien (Dart, Gesellschaftsspiele …) und Wertung eines Spiels:
+//   side = zwei Seiten mit gewonnenen Runden, one = ein Sieger, rank = Reihenfolge (1., 2., 3. …)
+// Bei one und rank steht der Sieger auf Seite a und alle anderen auf Seite b, Ergebnis 1:0. So stimmen Siege und Tabelle
+// überall gleich, auch wenn man auf eine ältere Version zurückgeht.
+db.exec(`CREATE TABLE IF NOT EXISTS game_groups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, icon TEXT NOT NULL DEFAULT 'games', pos INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS game_groups_club ON game_groups (club_id);`);
+addCol('game_types', 'group_id', 'INTEGER');
+addCol('game_types', 'kind', "TEXT NOT NULL DEFAULT 'side'");
+addCol('game_types', 'pos', 'INTEGER NOT NULL DEFAULT 0');
+addCol('games', 'kind', "TEXT NOT NULL DEFAULT 'side'");
+addCol('games', 'payer_id', 'INTEGER'); // wer bei one und rank die Getränke zahlt
+addCol('game_players', 'place', 'INTEGER NOT NULL DEFAULT 0'); // nur bei rank
+const GAME_KINDS = ['side', 'one', 'rank'], GAME_ICONS = ['target', 'die', 'cards', 'ball', 'games'];
+const GAME_KITS = {
+  dart: { icon: 'target', de: ['Dart'], en: ['Darts'], it: ['Freccette'], types: { all: [['501', 'side', 1], ['301', 'side', 1], ['Cricket', 'side']] } },
+  board: { icon: 'die', de: ['Gesellschaftsspiele'], en: ['Board games'], it: ['Giochi di società'], types: {
+    de: [['Uno', 'one'], ['Skip-Bo', 'one'], ['Mensch ärgere dich nicht', 'rank'], ['Kniffel', 'rank']],
+    en: [['Uno', 'one'], ['Skip-Bo', 'one'], ['Ludo', 'rank'], ['Yahtzee', 'rank']],
+    it: [['Uno', 'one'], ['Skip-Bo', 'one'], ['Non t’arrabbiare', 'rank'], ['Yahtzee', 'rank']] } },
+  cards: { icon: 'cards', de: ['Kartenspiele'], en: ['Card games'], it: ['Giochi di carte'], types: {
+    de: [['Schnapsen', 'side'], ['Watten', 'side'], ['Rummy', 'one']],
+    en: [['Rummy', 'one'], ['Bridge', 'side'], ['Hearts', 'rank']],
+    it: [['Briscola', 'side'], ['Scopa', 'side'], ['Ramino', 'one']] } },
 };
+const nextPos = (table, cid) => db.prepare(`SELECT COALESCE(MAX(pos), 0) + 1 n FROM ${table} WHERE club_id = ?`).get(cid).n;
+const addGroup = (cid, name, icon) => Number(db.prepare('INSERT INTO game_groups (club_id, name, icon, pos) VALUES (?, ?, ?, ?)').run(cid, name, icon, nextPos('game_groups', cid)).lastInsertRowid);
+const addGameType = (cid, gid, name, kind, x01) => Number(db.prepare('INSERT INTO game_types (club_id, name, x01, kind, group_id, pos) VALUES (?, ?, ?, ?, ?, ?)').run(cid, name, x01 ? 1 : 0, kind, gid, nextPos('game_types', cid)).lastInsertRowid);
+const lc = (x) => String(x).toLowerCase();
+const typeNamed = (cid, name, not = 0) => db.prepare('SELECT id, name FROM game_types WHERE club_id = ?').all(cid).find((x) => x.id !== not && lc(x.name) === lc(name));
+const groupNamed = (cid, name, not = 0) => db.prepare('SELECT id, name FROM game_groups WHERE club_id = ?').all(cid).find((x) => x.id !== not && lc(x.name) === lc(name));
+// Fertige Kategorie mit Spielen; was es schon gibt, bleibt, wie es ist
+const kitNew = (cid, kit, lang) => { const k = GAME_KITS[kit]; return (k.types.all || k.types[lang] || k.types.de).filter(([n]) => !typeNamed(cid, n)); };
+function addGameKit(cid, kit, lang) {
+  const k = GAME_KITS[kit], name = (k[lang] || k.de)[0], fresh = kitNew(cid, kit, lang), g = groupNamed(cid, name), gid = g ? g.id : addGroup(cid, name, k.icon);
+  for (const [n, kind, x] of fresh) addGameType(cid, gid, n, kind, x);
+  return name;
+}
+const defaultGameTypes = (cid, lang) => {
+  if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
+  for (const kit of ['dart', 'board', 'cards']) addGameKit(cid, kit, lang);
+};
+// Spieltypen ohne Kategorie (aus älteren Versionen) gehören zu Dart. Läuft bei jedem Start, auch nach einem Rückweg.
+db.transaction(() => {
+  for (const { club_id: cid } of db.prepare('SELECT DISTINCT club_id FROM game_types WHERE group_id IS NULL').all()) {
+    const g = db.prepare("SELECT id FROM game_groups WHERE club_id = ? AND icon = 'target' ORDER BY pos, id").get(cid) || groupNamed(cid, 'Dart'), gid = g ? g.id : addGroup(cid, 'Dart', 'target');
+    db.prepare('UPDATE game_types SET group_id = ?, pos = id WHERE club_id = ? AND group_id IS NULL').run(gid, cid);
+  }
+})();
 // Einträge einer Person gehen auf ein anderes Konto über: auch ihre Spiele
 const moveGames = (from, to) => {
   db.prepare('UPDATE games SET created_by = ? WHERE created_by = ?').run(to, from);
+  db.prepare('UPDATE games SET payer_id = ? WHERE payer_id = ?').run(to, from);
   db.prepare('UPDATE OR IGNORE game_players SET user_id = ? WHERE user_id = ?').run(to, from);
   db.prepare('DELETE FROM game_players WHERE user_id = ?').run(from);
 };
@@ -466,7 +514,7 @@ const moveGames = (from, to) => {
 function mergeConflict(from, to) {
   const name = (db.prepare('SELECT name FROM users WHERE id = ?').get(from) || {}).name || '';
   const g = db.prepare('SELECT g.* FROM game_players a JOIN game_players b ON b.game_id = a.game_id AND b.user_id = ? JOIN games g ON g.id = a.game_id WHERE a.user_id = ? ORDER BY g.id LIMIT 1').get(to, from);
-  if (g) return { key: 'e_merge_game', name, game: `${g.type_name} ${g.score_a}:${g.score_b}, ${new Date(g.created_at).toLocaleDateString('de-AT', { timeZone: TZ })}` };
+  if (g) return { key: 'e_merge_game', name, game: `${g.type_name}${g.kind === 'side' ? ` ${g.score_a}:${g.score_b}` : ''}, ${new Date(g.created_at).toLocaleDateString('de-AT', { timeZone: TZ })}` };
   const s = db.prepare(`SELECT s.name, (SELECT COUNT(*) FROM penalties p WHERE p.season_id = s.id AND p.receiver_id = @from) pf, (SELECT COUNT(*) FROM penalties p WHERE p.season_id = s.id AND p.receiver_id = @to) pt,
       (SELECT COUNT(*) FROM season_payments x WHERE x.season_id = s.id AND x.user_id = @from) bf, (SELECT COUNT(*) FROM season_payments x WHERE x.season_id = s.id AND x.user_id = @to) bt
     FROM seasons s WHERE s.id IN (SELECT season_id FROM penalties WHERE receiver_id = @from UNION SELECT season_id FROM season_payments WHERE user_id = @from) ORDER BY s.id`)
@@ -532,7 +580,7 @@ function createClub(name, userId, presetKey, lang) {
     db.prepare('INSERT INTO memberships (club_id, user_id, is_admin, joined_at) VALUES (?, ?, 1, ?)').run(id, userId, iso());
     const ins = db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents, kind) VALUES (?, ?, ?, ?)');
     for (const [n, c, kind] of pr.types) ins.run(id, n, c, kind || null);
-    if (set.games) { db.prepare('UPDATE clubs SET games = 1, cashbook = 1, cashbook_since = ? WHERE id = ?').run(iso(), id); defaultGameTypes(id); }
+    if (set.games) { db.prepare('UPDATE clubs SET games = 1, cashbook = 1, cashbook_since = ? WHERE id = ?').run(iso(), id); defaultGameTypes(Number(id), lang); }
     ensureOpenSeason(id, `${pr.season} ${thisYear()}`);
     return Number(id);
   })();
@@ -1208,7 +1256,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   // Beim Umschalten auf Konten bleibt das Geld aus bezahlten Zeiträumen in der Kasse
   if (up.account_mode && !before.account_mode) db.prepare('UPDATE clubs SET cash_both = 1 WHERE id = ?').run(req.club.id);
   if (up.games && !before.games) {
-    defaultGameTypes(req.club.id);
+    defaultGameTypes(req.club.id, langOf(req));
     // Ein Tablet, das hier bisher Getränke eingetragen hat, soll das weiter können
     if (before.self_only && db.prepare('SELECT 1 FROM tablets WHERE club_id = ? AND token_hash IS NOT NULL').get(req.club.id)) db.prepare('UPDATE clubs SET tablet_drinks = 1 WHERE id = ?').run(req.club.id);
     // Bestehender Katalog: in Gruppen, in denen jede Person selbst einträgt, sind es Getränke, sonst Strafen (im Katalog änderbar)
@@ -1627,37 +1675,53 @@ club.delete('/tablets/:id', adminOnly, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- Spiele (Darten) ----------
+// ---------- Spiele ----------
 const gamesOnly = (req, res, next) => (req.club.games ? next() : res.status(404).json({ error: M(req, 'e_nf') }));
 // Mit drei Darts und Doppel-Aus nicht erreichbar
 const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
+const gameGroups = (cid) => db.prepare('SELECT id, name, icon FROM game_groups WHERE club_id = ? ORDER BY pos, id').all(cid);
+const gameTypes = (cid) => db.prepare(`SELECT t.id, t.name, t.x01, t.active, t.kind, t.group_id FROM game_types t LEFT JOIN game_groups g ON g.id = t.group_id
+  WHERE t.club_id = ? ORDER BY g.pos, g.id, t.pos, t.id`).all(cid).map((x) => ({ ...x, x01: !!x.x01, active: !!x.active }));
+const typeUsed = (cid, id) => !!db.prepare('SELECT 1 FROM games WHERE club_id = ? AND type_id = ? LIMIT 1').get(cid, id);
 club.get('/games', gamesOnly, (req, res) => {
-  const cid = req.club.id, names = {}, players = new Map();
-  for (const p of db.prepare('SELECT * FROM game_players WHERE club_id = ? ORDER BY rowid').all(cid)) {
+  const cid = req.club.id, names = {}, players = new Map(), title = new Map(gameTypes(cid).map((x) => [x.id, x.name]));
+  for (const p of db.prepare('SELECT * FROM game_players WHERE club_id = ? ORDER BY place, rowid').all(cid)) {
     if (!players.has(p.game_id)) players.set(p.game_id, []);
     players.get(p.game_id).push(p);
     if (!(p.user_id in names)) names[p.user_id] = mName(cid, p.user_id);
   }
+  const used = new Set(db.prepare('SELECT DISTINCT type_id FROM games WHERE club_id = ?').all(cid).map((x) => x.type_id)), groups = gameGroups(cid);
   res.json({
-    names,
-    types: db.prepare('SELECT id, name, x01, active FROM game_types WHERE club_id = ? ORDER BY id').all(cid).map((x) => ({ ...x, x01: !!x.x01, active: !!x.active })),
+    names, groups,
+    types: gameTypes(cid).map((x) => ({ ...x, used: used.has(x.id) })),
+    // Fertige Kategorien, die noch fehlen (für die Pflegeseite)
+    ...(req.club.is_admin ? { kits: Object.entries(GAME_KITS).filter(([key, k]) => kitNew(cid, key, langOf(req)).length && !groups.some((g) => LANGS.some((l) => lc(k[l][0]) === lc(g.name)))).map(([key, k]) => {
+      const l = langOf(req); return { key, name: (k[l] || k.de)[0], games: kitNew(cid, key, l).map((x) => x[0]).join(', ') };
+    }) } : {}),
     list: db.prepare('SELECT * FROM games WHERE club_id = ? ORDER BY id DESC').all(cid).map((g) => {
       const ps = players.get(g.id) || [];
-      return { id: g.id, type_id: g.type_id, type_name: g.type_name, at: g.created_at, la: g.score_a, lb: g.score_b, stake_cents: g.stake_cents, round: g.round_name, by: g.created_by,
+      return { id: g.id, type_id: g.type_id, type_name: title.get(g.type_id) || g.type_name, kind: g.kind, payer: ps.some((p) => p.user_id === g.payer_id) ? g.payer_id : undefined, at: g.created_at, la: g.score_a, lb: g.score_b, stake_cents: g.stake_cents, round: g.round_name, by: g.created_by,
         a: ps.filter((p) => p.side === 'a').map((p) => p.user_id), b: ps.filter((p) => p.side === 'b').map((p) => p.user_id),
         extra: Object.fromEntries(ps.filter((p) => p.n180 || p.finish).map((p) => [p.user_id, { n180: p.n180, fin: p.finish }])) };
     }),
   });
 });
 const isGuest = (cid, uid) => !!db.prepare('SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.club_id = ? AND m.user_id = ? AND m.guest = 1 AND u.pending = 1').get(cid, uid);
-const gameText = (cid, name, a, b, la, lb) => `${name}: ${a.map((u) => mName(cid, u)).join(' & ')} ${la}:${lb} ${b.map((u) => mName(cid, u)).join(' & ')}`;
-// Prüft ein Ergebnis; gilt für App und Tablet gleich. Liefert { error } oder { type, A, B, all, extra }
+// Text fürs Protokoll
+const gameText = (cid, name, a, b, la, lb, kind = 'side') => kind !== 'side' ? `${name}: ${[...a, ...b].map((u, i) => (kind === 'rank' || !i ? `${i + 1}. ` : '') + mName(cid, u)).join(', ')}` : `${name}: ${a.map((u) => mName(cid, u)).join(' & ')} ${la}:${lb} ${b.map((u) => mName(cid, u)).join(' & ')}`;
+// Prüft ein Ergebnis; gilt für App und Tablet gleich. Liefert { error } oder { type, A, B, la, lb, all, extra }
 function parseGame(cid, b) {
   const bad = (k) => ({ error: k });
   const type = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(b.type_id), cid);
   if (!type) return bad('e_game_type');
-  const A = Array.isArray(b.a) ? b.a : [], B = Array.isArray(b.b) ? b.b : [], all = [...A, ...B];
   const member = db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?');
+  // Mehrere Mitspieler: order nennt alle, der Sieger zuerst
+  if (type.kind !== 'side') {
+    const o = Array.isArray(b.order) ? b.order : [];
+    if (o.length < 2 || o.length > 40 || new Set(o).size !== o.length || !o.every((u) => Number.isInteger(u) && member.get(cid, u))) return bad('e_game_order');
+    return { type, A: [o[0]], B: o.slice(1), la: 1, lb: 0, all: o, extra: {} };
+  }
+  const A = Array.isArray(b.a) ? b.a : [], B = Array.isArray(b.b) ? b.b : [], all = [...A, ...B];
   if (!A.length || !B.length || all.length > 40 || new Set(all).size !== all.length || !all.every((u) => Number.isInteger(u) && member.get(cid, u))) return bad('e_game_sides');
   const ok = (n) => Number.isInteger(n) && n >= 0 && n <= 99;
   if (!ok(b.la) || !ok(b.lb) || b.la === b.lb) return bad('e_game_score');
@@ -1667,19 +1731,19 @@ function parseGame(cid, b) {
     if (!ok(n180) || !Number.isInteger(fin) || (fin && (fin < 2 || fin > 170 || NO_FINISH.includes(fin)))) return bad('e_game_extra');
     extra[u] = { n180, fin };
   }
-  return { type, A, B, all, extra };
+  return { type, A, B, la: b.la, lb: b.lb, all, extra };
 }
-function insertGame(cid, b, { type, A, all, extra }, { stake = 0, round = null, by, tablet = null, at }) {
-  const gid = Number(db.prepare('INSERT INTO games (club_id, type_id, type_name, score_a, score_b, stake_cents, round_name, created_by, created_at, tablet_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(cid, type.id, type.name, b.la, b.lb, stake, round, by, at, tablet).lastInsertRowid);
-  const ip = db.prepare('INSERT INTO game_players (game_id, club_id, user_id, side, n180, finish) VALUES (?, ?, ?, ?, ?, ?)');
-  for (const u of all) ip.run(gid, cid, u, A.includes(u) ? 'a' : 'b', (extra[u] || {}).n180 || 0, (extra[u] || {}).fin || 0);
+function insertGame(cid, { type, A, la, lb, all, extra }, { stake = 0, round = null, payer = null, by, tablet = null, at }) {
+  const gid = Number(db.prepare('INSERT INTO games (club_id, type_id, type_name, score_a, score_b, stake_cents, round_name, created_by, created_at, tablet_id, kind, payer_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(cid, type.id, type.name, la, lb, stake, round, by, at, tablet, type.kind, payer).lastInsertRowid);
+  const ip = db.prepare('INSERT INTO game_players (game_id, club_id, user_id, side, n180, finish, place) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  all.forEach((u, i) => ip.run(gid, cid, u, A.includes(u) ? 'a' : 'b', (extra[u] || {}).n180 || 0, (extra[u] || {}).fin || 0, type.kind === 'rank' ? i + 1 : 0));
   return gid;
 }
 function removeGame(g, actor) {
-  const side = (x) => db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY rowid').all(g.id, x).map((p) => p.user_id);
+  const side = (x) => db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY place, rowid').all(g.id, x).map((p) => p.user_id);
   db.transaction(() => {
-    logEvent(g.club_id, 'game_delete', actor, { detail: gameText(g.club_id, g.type_name, side('a'), side('b'), g.score_a, g.score_b) });
+    logEvent(g.club_id, 'game_delete', actor, { detail: gameText(g.club_id, g.type_name, side('a'), side('b'), g.score_a, g.score_b, g.kind) });
     db.prepare('DELETE FROM penalties WHERE game_id = ?').run(g.id);
     db.prepare('DELETE FROM games WHERE id = ?').run(g.id);
   })();
@@ -1711,16 +1775,24 @@ club.post('/games', gamesOnly, jsonOnly, (req, res) => {
   const cid = req.club.id, b = req.body, bad = (k) => res.status(400).json({ error: M(req, k) });
   const g = parseGame(cid, b);
   if (g.error) return bad(g.error);
-  const { type, A, B, all } = g;
+  const { type, A, B, la, lb, all } = g;
   let drink = null;
   if (b.round_type_id) {
     drink = db.prepare("SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1 AND kind = 'drink'").get(Number(b.round_type_id), cid);
     if (!drink) return bad('e_person_type');
   }
   const stake = b.stake === true ? req.club.stake_cents : 0, at = iso(), sid = currentSeason(cid).id;
-  const win = b.la > b.lb ? A : B, lose = b.la > b.lb ? B : A;
+  const win = la > lb ? A : B;
+  // Zwei Seiten: die Verlierer zahlen. Reihenfolge: der Letzte. Ein Sieger: wer angetippt wurde. Gäste zahlen nie.
+  let lose = la > lb ? B : A, n = win.length;
+  if (type.kind !== 'side') {
+    const payer = type.kind === 'rank' ? all.at(-1) : b.payer;
+    if (drink && !B.includes(payer)) return bad('e_game_payer');
+    lose = [payer]; n = b.round_all === true ? all.length - 1 : 1;
+    if (drink && isGuest(cid, payer)) drink = null;
+  }
   const id = db.transaction(() => {
-    const gid = insertGame(cid, b, g, { stake, round: drink ? drink.name : null, by: req.user.id, at });
+    const gid = insertGame(cid, g, { stake, round: drink ? (type.kind === 'side' ? '' : n + '× ') + drink.name : null, payer: drink && type.kind !== 'side' ? lose[0] : null, by: req.user.id, at });
     const book = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, created_at, game_id)
       VALUES (?, ?, ?, ?, NULL, ?, ?, 1, ?, ?)`);
     // Gäste zahlen weder Einsatz noch Runde
@@ -1728,10 +1800,10 @@ club.post('/games', gamesOnly, jsonOnly, (req, res) => {
     if (stake) for (const u of all) if (!guest(u)) book.run(cid, sid, u, req.user.id, M(req, 'game_stake', { type: type.name }), stake, at, gid);
     // Verlierer zahlen je ein Getränk pro Gewinner, auf den Cent genau aufgeteilt
     if (drink) {
-      const total = drink.amount_cents * win.length, name = M(req, 'game_round', { drink: (win.length > 1 ? win.length + '× ' : '') + drink.name });
+      const total = drink.amount_cents * n, name = M(req, type.kind === 'side' ? 'game_round' : 'game_round_m', { type: type.name, drink: (n > 1 ? n + '× ' : '') + drink.name });
       lose.forEach((u, i) => !guest(u) && book.run(cid, sid, u, req.user.id, name, Math.floor(total / lose.length) + (i < total % lose.length ? 1 : 0), at, gid));
     }
-    logEvent(cid, 'game_add', mName(cid, req.user.id), { detail: gameText(cid, type.name, A, B, b.la, b.lb) });
+    logEvent(cid, 'game_add', mName(cid, req.user.id), { detail: gameText(cid, type.name, A, B, la, lb, type.kind) });
     return gid;
   })();
   res.json({ ok: true, id });
@@ -1744,19 +1816,88 @@ club.delete('/games/:id', gamesOnly, jsonOnly, (req, res) => {
   removeGame(g, mName(cid, req.user.id));
   res.json({ ok: true });
 });
-club.post('/game-types', gamesOnly, adminOnly, jsonOnly, (req, res) => {
-  const name = clean(req.body.name, 30);
+// Pflege durch Admins: Kategorien und Spiele. Gelöscht wird nur, was keine Ergebnisse hat, alles andere lässt sich ausblenden.
+const gameAdmin = [gamesOnly, adminOnly, jsonOnly];
+const swapUp = (table, list, id) => db.transaction(() => {
+  const i = list.indexOf(id); if (i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  list.forEach((x, n) => db.prepare(`UPDATE ${table} SET pos = ? WHERE id = ?`).run(n + 1, x));
+})();
+const ownGroup = (cid, id) => db.prepare('SELECT * FROM game_groups WHERE id = ? AND club_id = ?').get(Number(id) || 0, cid);
+const gameLog = (req, action, name) => logEvent(req.club.id, action, mName(req.club.id, req.user.id), { type_name: name });
+club.post('/game-groups', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, bad = (k, p) => res.status(400).json({ error: M(req, k, p) });
+  if (gameGroups(cid).length >= 30) return bad('e_game_many');
+  if (Object.hasOwn(GAME_KITS, String(req.body.kit))) {
+    const more = kitNew(cid, String(req.body.kit), langOf(req)).length;
+    if (!more) return res.json({ ok: true });
+    if (gameTypes(cid).length + more > 200) return bad('e_game_many');
+    const name = db.transaction(() => addGameKit(cid, String(req.body.kit), langOf(req)))();
+    gameLog(req, 'game_group_add', name); return res.json({ ok: true });
+  }
+  const name = clean(req.body.name, 40);
+  if (!name) return bad('e_name_empty');
+  if (groupNamed(cid, name)) return bad('e_game_name', { name });
+  const id = addGroup(cid, name, GAME_ICONS.includes(req.body.icon) ? req.body.icon : 'games');
+  gameLog(req, 'game_group_add', name);
+  res.json({ ok: true, id });
+});
+club.put('/game-groups/:id', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, g = ownGroup(cid, req.params.id);
+  if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (req.body.up === true) { swapUp('game_groups', gameGroups(cid).map((x) => x.id), g.id); return res.json({ ok: true }); }
+  const name = 'name' in req.body ? clean(req.body.name, 40) : g.name, icon = GAME_ICONS.includes(req.body.icon) ? req.body.icon : g.icon;
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
-  db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(req.club.id, name, req.body.x01 ? 1 : 0);
-  logEvent(req.club.id, 'game_type_add', mName(req.club.id, req.user.id), { type_name: name });
+  if (groupNamed(cid, name, g.id)) return res.status(400).json({ error: M(req, 'e_game_name', { name }) });
+  db.prepare('UPDATE game_groups SET name = ?, icon = ? WHERE id = ?').run(name, icon, g.id);
+  if (name !== g.name) gameLog(req, 'game_group_edit', `${g.name} → ${name}`);
   res.json({ ok: true });
 });
-club.put('/game-types/:id', gamesOnly, adminOnly, jsonOnly, (req, res) => {
-  const g = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+club.delete('/game-groups/:id', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, g = ownGroup(cid, req.params.id);
   if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
-  const active = req.body.active === false ? 0 : 1;
-  db.prepare('UPDATE game_types SET active = ? WHERE id = ?').run(active, g.id);
-  if (active !== g.active) logEvent(req.club.id, active ? 'game_type_show' : 'game_type_hide', mName(req.club.id, req.user.id), { type_name: g.name });
+  if (db.prepare('SELECT 1 FROM game_types WHERE group_id = ?').get(g.id)) return res.status(400).json({ error: M(req, 'e_game_group_full') });
+  db.prepare('DELETE FROM game_groups WHERE id = ?').run(g.id);
+  gameLog(req, 'game_group_delete', g.name);
+  res.json({ ok: true });
+});
+club.post('/game-types', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, name = clean(req.body.name, 40), bad = (k, p) => res.status(400).json({ error: M(req, k, p) });
+  if (!name) return bad('e_name_empty');
+  const same = typeNamed(cid, name); if (same) return bad('e_game_name', { name: same.name });
+  if (gameTypes(cid).length >= 200) return bad('e_game_many');
+  const kind = req.body.kind === undefined ? 'side' : req.body.kind, first = gameGroups(cid)[0];
+  if (!GAME_KINDS.includes(kind)) return bad('e_game_kind');
+  const g = req.body.group_id === undefined ? first || { id: addGroup(cid, 'Dart', 'target') } : ownGroup(cid, req.body.group_id);
+  if (!g) return bad('e_game_group');
+  const id = addGameType(cid, g.id, name, kind, kind === 'side' && req.body.x01 === true);
+  gameLog(req, 'game_type_add', name);
+  res.json({ ok: true, id });
+});
+club.put('/game-types/:id', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, b = req.body, bad = (k, p) => res.status(400).json({ error: M(req, k, p) });
+  const g = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), cid);
+  if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (b.up === true) { swapUp('game_types', db.prepare('SELECT id FROM game_types WHERE club_id = ? AND group_id = ? ORDER BY pos, id').all(cid, g.group_id).map((x) => x.id), g.id); return res.json({ ok: true }); }
+  const name = 'name' in b ? clean(b.name, 40) : g.name, kind = 'kind' in b ? b.kind : g.kind;
+  if (!name) return bad('e_name_empty');
+  const same = name !== g.name && typeNamed(cid, name, g.id); if (same) return bad('e_game_name', { name: same.name });
+  if (!GAME_KINDS.includes(kind)) return bad('e_game_kind');
+  // Mit anderer Wertung wären die bisherigen Ergebnisse falsch
+  if (kind !== g.kind && typeUsed(cid, g.id)) return bad('e_game_kind_used');
+  const gr = 'group_id' in b ? ownGroup(cid, b.group_id) : { id: g.group_id };
+  if (!gr) return bad('e_game_group');
+  const active = 'active' in b ? (b.active === false ? 0 : 1) : g.active, x01 = kind !== 'side' ? 0 : 'x01' in b ? (b.x01 === true ? 1 : 0) : g.x01;
+  db.prepare('UPDATE game_types SET name = ?, kind = ?, group_id = ?, x01 = ?, active = ?, pos = ? WHERE id = ?').run(name, kind, gr.id, x01, active, gr.id === g.group_id ? g.pos : nextPos('game_types', cid), g.id);
+  if (active !== g.active) gameLog(req, active ? 'game_type_show' : 'game_type_hide', name);
+  if (name !== g.name || kind !== g.kind || gr.id !== g.group_id || x01 !== g.x01) gameLog(req, 'game_type_edit', name !== g.name ? `${g.name} → ${name}` : name);
+  res.json({ ok: true });
+});
+club.delete('/game-types/:id', ...gameAdmin, (req, res) => {
+  const cid = req.club.id, g = db.prepare('SELECT * FROM game_types WHERE id = ? AND club_id = ?').get(Number(req.params.id), cid);
+  if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
+  if (typeUsed(cid, g.id)) return res.status(400).json({ error: M(req, 'e_game_used') });
+  db.prepare('DELETE FROM game_types WHERE id = ?').run(g.id);
+  gameLog(req, 'game_type_delete', g.name);
   res.json({ ok: true });
 });
 
@@ -1954,20 +2095,28 @@ tablet.use((req, res, next) => {
   next();
 });
 const tabletTypes = (c) => (c.games && !c.tablet_drinks ? [] : db.prepare(`SELECT id, name, amount_cents FROM penalty_types WHERE club_id = ? AND active = 1 ${c.games ? "AND kind = 'drink'" : ''} ORDER BY name COLLATE NOCASE`).all(c.id));
-// Tabelle des laufenden Jahres, gleich gerechnet und sortiert wie in der App, dazu die letzten Spiele
+// Tabelle des laufenden Jahres je Kategorie, gleich gerechnet und sortiert wie in der App, dazu die letzten Spiele
 function tabletGames(c) {
-  const from = yearStart(), st = new Map(), side = new Map();
-  for (const p of db.prepare('SELECT p.game_id, p.user_id, p.side, g.score_a, g.score_b FROM game_players p JOIN games g ON g.id = p.game_id WHERE p.club_id = ? AND g.created_at >= ?').all(c.id, from)) {
-    const x = st.get(p.user_id) || st.set(p.user_id, { n: 0, w: 0, lf: 0, la: 0 }).get(p.user_id), [f, a] = p.side === 'a' ? [p.score_a, p.score_b] : [p.score_b, p.score_a];
-    x.n++; x.w += f > a ? 1 : 0; x.lf += f; x.la += a;
+  const from = yearStart(), types = gameTypes(c.id), groupOf = new Map(types.map((x) => [x.id, x.group_id])), title = new Map(types.map((x) => [x.id, x.name]));
+  const st = new Map(), rounds = new Map(); // Kategorie -> Person -> Werte; Runden gibt es nur, wenn alle Spiele zwei Seiten haben
+  for (const p of db.prepare('SELECT p.user_id, p.side, g.type_id, g.kind, g.score_a, g.score_b FROM game_players p JOIN games g ON g.id = p.game_id WHERE p.club_id = ? AND g.created_at >= ?').all(c.id, from)) {
+    const gid = groupOf.get(p.type_id), G = st.get(gid) || st.set(gid, new Map()).get(gid);
+    const x = G.get(p.user_id) || G.set(p.user_id, { n: 0, w: 0, lf: 0, la: 0 }).get(p.user_id), [f, a] = p.side === 'a' ? [p.score_a, p.score_b] : [p.score_b, p.score_a];
+    x.n++; x.w += f > a ? 1 : 0;
+    if (p.kind === 'side') { x.lf += f; x.la += a; }
+    rounds.set(gid, rounds.get(gid) !== false && p.kind === 'side');
   }
-  const last = db.prepare('SELECT * FROM games WHERE club_id = ? ORDER BY id DESC LIMIT 5').all(c.id);
-  const ps = db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY rowid');
-  const q = (x) => Math.round(x.w / x.n * 100);
+  const last = db.prepare('SELECT g.* FROM games g JOIN game_types t ON t.id = g.type_id WHERE g.club_id = ? AND t.group_id = ? ORDER BY g.id DESC LIMIT 5');
+  const ps = db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY place, rowid');
+  const q = (x) => Math.round(x.w / x.n * 100), latest = db.prepare('SELECT type_id FROM games WHERE club_id = ? ORDER BY id DESC LIMIT 1').get(c.id);
   return {
-    types: db.prepare('SELECT id, name, x01 FROM game_types WHERE club_id = ? AND active = 1 ORDER BY id').all(c.id).map((x) => ({ ...x, x01: !!x.x01 })),
-    table: [...st].map(([id, x]) => ({ name: mName(c.id, id), ...x, pts: x.w * c.win_points })).sort((a, b) => b.pts - a.pts || q(b) - q(a) || (b.lf - b.la) - (a.lf - a.la)),
-    recent: last.map((g) => ({ type: g.type_name, at: g.created_at, a: ps.all(g.id, 'a').map((p) => mName(c.id, p.user_id)), b: ps.all(g.id, 'b').map((p) => mName(c.id, p.user_id)), la: g.score_a, lb: g.score_b })),
+    types: types.filter((x) => x.active).map(({ active, ...x }) => x),
+    group: latest ? groupOf.get(latest.type_id) : undefined,
+    groups: gameGroups(c.id).filter((g) => types.some((x) => x.group_id === g.id && (x.active || st.has(g.id)))).map((g) => ({
+      id: g.id, name: g.name, rounds: rounds.get(g.id) !== false,
+      table: [...(st.get(g.id) || [])].map(([id, x]) => ({ name: mName(c.id, id), ...x, pts: x.w * c.win_points })).sort((a, b) => b.pts - a.pts || q(b) - q(a) || (b.lf - b.la) - (a.lf - a.la)),
+      recent: last.all(c.id, g.id).map((x) => ({ type: title.get(x.type_id) || x.type_name, kind: x.kind, at: x.created_at, a: ps.all(x.id, 'a').map((p) => mName(c.id, p.user_id)), b: ps.all(x.id, 'b').map((p) => mName(c.id, p.user_id)), la: x.score_a, lb: x.score_b })),
+    })),
   };
 }
 const tabletManage = (c) => !!(c.games && c.tablet_people);
@@ -2030,12 +2179,12 @@ tablet.post('/games', jsonOnly, (req, res) => {
   if (!req.club.games) return res.status(404).json({ error: M(req, 'e_nf') });
   const key = tabletKey(req), seen = knownKey('games', req, key);
   if (seen) return res.json({ ok: true, id: seen.id });
-  const b = { type_id: req.body.type_id, a: req.body.a, b: req.body.b, la: req.body.la, lb: req.body.lb, extra: req.body.extra }, g = parseGame(cid, b);
+  const { type_id, a, b, la, lb, extra, order } = req.body, g = parseGame(cid, { type_id, a, b, la, lb, extra, order });
   if (g.error) return res.status(400).json({ error: M(req, g.error) });
   if (tooFast(req.tablet.id)) return res.status(429).json({ error: M(req, 'e_tablet_fast') });
   const id = db.transaction(() => {
-    logEvent(cid, 'game_add', 'Tablet', { detail: gameText(cid, g.type.name, g.A, g.B, b.la, b.lb) });
-    const gid = insertGame(cid, b, g, { by: 0, tablet: req.tablet.id, at: tabletAt(req) });
+    logEvent(cid, 'game_add', 'Tablet', { detail: gameText(cid, g.type.name, g.A, g.B, g.la, g.lb, g.type.kind) });
+    const gid = insertGame(cid, g, { by: 0, tablet: req.tablet.id, at: tabletAt(req) });
     if (key) db.prepare('UPDATE games SET client_key = ? WHERE id = ?').run(key, gid);
     return gid;
   })();

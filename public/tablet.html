@@ -52,6 +52,14 @@ footer.big{min-height:76px;font-size:clamp(18px,2.2vw,26px)}footer.big button{mi
 @media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.acts{width:100%}.acts button{flex:1}}
 @media (max-width:560px){.board .r{display:none}.duel{grid-template-columns:minmax(0,1fr);align-content:start}.btns{width:100%}.btns button{flex:1 1 100%;min-height:60px}}
 footer .grow{flex:1 1 auto;min-width:0}footer .lost{max-height:18vh;overflow-y:auto}
+/* Kategorien und Spielauswahl */
+.tabs{flex:none;overflow-x:auto;scrollbar-width:none}.tabs>div{flex-wrap:nowrap}.tabs button{flex:none;white-space:nowrap}
+.fl{max-height:min(5.6em,20vh);overflow-y:auto}footer.big{flex:none}
+.gm{display:flex;align-items:center;gap:12px}.gm b{overflow-wrap:anywhere;text-align:left}
+#q{font:inherit;font-size:clamp(18px,2.2vw,24px);width:100%;padding:14px 20px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);user-select:text;-webkit-user-select:text}#q:focus{outline:0;border-color:var(--accent)}
+.pick{flex:1;min-height:0;overflow-y:auto}.pick h2{margin:18px 0 10px;font-size:clamp(18px,2vw,24px);color:var(--mute)}.pick h2:first-child{margin-top:0}
+.pg{display:grid;gap:clamp(8px,1.4vw,14px);grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,24vw,270px)),1fr))}.pg button{min-height:78px;font-size:clamp(18px,2.2vw,26px);font-weight:600;overflow-wrap:anywhere}.pg button[aria-pressed=true]{border:2px solid var(--accent);color:var(--accent)}
+.last.m{text-align:left}.last.m>div:first-child{display:flex;flex-wrap:wrap;gap:2px 14px}
 /* Spieler verwalten */
 .hb{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .people .new{background:none;border:2px dashed var(--mute);color:var(--accent)}
@@ -68,7 +76,7 @@ footer .grow{flex:1 1 auto;min-width:0}footer .lost{max-height:18vh;overflow-y:a
 [data-design] .people button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 [data-design] .people button::before{content:attr(data-i);width:46px;height:46px;border-radius:23px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--ink);flex:none}
 [data-design] .people button small{margin-top:-6px}[data-design] .people .new,[data-design] .edit .off{border:2px dashed var(--line)}[data-design] #nf input{border-radius:20px}
-[data-design] .side{border:0;border-radius:32px}[data-design] .step.xl button{border-radius:50%}[data-design] .opts button,[data-design] footer.big button{border-radius:99px}
+[data-design] .pg button{border-radius:28px}[data-design] .pg button:not([aria-pressed=true]){border-color:transparent}[data-design] #q{border-radius:99px}[data-design] .side{border:0;border-radius:32px}[data-design] .step.xl button{border-radius:50%}[data-design] .opts button,[data-design] footer.big button{border-radius:99px}
 [data-design] .board>div{background:var(--card);border-radius:28px;padding:clamp(14px,2vw,24px)}[data-design] .board>div:empty{display:none}[data-design] .board{align-items:start}
 @media (max-height:700px){[data-design] .people button::before{width:34px;height:34px;font-size:16px}}
 </style>

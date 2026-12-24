@@ -72,6 +72,33 @@ mit('Spiele: Einsatz und Runde, Gäste zahlen nichts', async (s, { chef, hans, e
   eq((await s.api('hans', 'DELETE', `${C}/games/${id}`)).s, 403); eq((await s.api('chef', 'DELETE', `${C}/games/${id}`)).s, 200); eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 0);
 });
 
+mit('Spiele mit einem Sieger und mit Reihenfolge', async (s, { chef, hans, eva }) => {
+  const C = await s.club('dart', ['hans', 'eva']), g = (await s.api('chef', 'GET', C + '/games')).d, T = (n) => g.types.find((x) => x.name === n).id, dr = (await s.api('chef', 'GET', C + '/penalty-types')).d.find((x) => x.kind === 'drink');
+  eq(g.groups.length, 3); const add = (b) => s.api('hans', 'POST', C + '/games', b), last = () => s.db.prepare('SELECT receiver_id r, amount_cents c FROM penalties ORDER BY id DESC').all();
+  for (const o of [[], [chef], [chef, chef], [chef, 999], 'x', null, [chef, '2']]) eq((await add({ type_id: T('Uno'), order: o })).s, 400, JSON.stringify(o));
+  for (const p of [undefined, eva, 999]) eq((await add({ type_id: T('Uno'), order: [eva, chef, hans], round_type_id: dr.id, payer: p })).s, 400, 'Zahler ' + p);
+  eq(last().length, 0); eq(s.db.prepare('SELECT COUNT(*) n FROM games').get().n, 0);
+  await add({ type_id: T('Uno'), order: [eva, chef, hans], round_type_id: dr.id, payer: chef }); assert.deepEqual(last(), [{ r: chef, c: dr.amount_cents }]);
+  const r = await add({ type_id: T('Kniffel'), order: [hans, eva, chef], round_type_id: dr.id, round_all: true, stake: true }); eq(last().length, 5); assert.deepEqual(last()[0], { r: chef, c: 2 * dr.amount_cents });
+  const tom = (await s.api('hans', 'POST', C + '/guests', { name: 'Tom' })).d.id; await add({ type_id: T('Kniffel'), order: [hans, eva, tom], round_type_id: dr.id }); eq(last().length, 5, 'Gast zahlt nichts');
+  const l = (await s.api('eva', 'GET', C + '/games')).d.list; assert.deepEqual([...l[1].a, ...l[1].b], [hans, eva, chef]); eq(l[1].kind, 'rank'); eq(l[1].payer, chef);
+  eq((await s.api('hans', 'DELETE', `${C}/games/${r.d.id}`)).s, 200); eq(last().length, 1);
+});
+
+mit('Spiele verwalten: anlegen, ändern, entfernen', async (s, { chef, hans }) => {
+  const C = await s.club('dart', ['hans']), D = await s.club('dart'), G = async (c = C) => (await s.api('chef', 'GET', c + '/games')).d, A = (m, p, b) => s.api('chef', m, C + p, b);
+  let g = await G(); const uno = g.types.find((x) => x.name === 'Uno'), fremd = (await G(D)).groups[0].id;
+  for (const [m, p] of [['POST', '/game-types'], ['PUT', '/game-types/' + uno.id], ['DELETE', '/game-types/' + uno.id], ['POST', '/game-groups'], ['PUT', '/game-groups/' + g.groups[0].id], ['DELETE', '/game-groups/' + g.groups[0].id]]) eq((await s.api('hans', m, C + p, {})).s, 403, m + p);
+  for (const b of [{ name: '' }, { name: 'uno' }, { name: 'X', kind: 'x' }, { name: 'X', group_id: fremd }, { name: 'X', group_id: null }]) eq((await A('POST', '/game-types', b)).s, 400, JSON.stringify(b));
+  const id = (await A('POST', '/game-types', { name: 'Skat', kind: 'one', group_id: g.groups[2].id })).d.id;
+  eq((await A('PUT', '/game-types/' + id, { name: 'Skat 2', kind: 'rank', group_id: g.groups[1].id })).s, 200); g = await G(); assert.deepEqual((({ name, kind, group_id, active }) => ({ name, kind, group_id, active }))(g.types.find((x) => x.id === id)), { name: 'Skat 2', kind: 'rank', group_id: g.groups[1].id, active: true });
+  await A('POST', '/games', { type_id: id, order: [chef, hans] }); eq((await A('PUT', '/game-types/' + id, { kind: 'one' })).s, 400, 'Wertung bleibt'); eq((await A('DELETE', '/game-types/' + id)).s, 400, 'hat Ergebnisse');
+  await A('PUT', '/game-types/' + id, { name: 'Skat 3', active: false }); g = await G(); eq(g.list[0].type_name, 'Skat 3'); eq((await A('POST', '/games', { type_id: id, order: [chef, hans] })).s, 400, 'ausgeblendet');
+  eq((await A('DELETE', '/game-types/' + uno.id)).s, 200); eq((await A('DELETE', '/game-groups/' + g.groups[0].id)).s, 400, 'nicht leer');
+  const k = (await A('POST', '/game-groups', { name: 'Outdoor', icon: '<x>' })).d.id; eq((await A('POST', '/game-groups', { name: 'outdoor' })).s, 400); await A('PUT', '/game-groups/' + k, { up: true }); g = await G(); eq(g.groups[2].id, k); eq(g.groups[2].icon, 'games'); eq((await A('DELETE', '/game-groups/' + k)).s, 200);
+  eq((await s.api('chef', 'PUT', `${D}/game-types/${id}`, { name: 'Y' })).s, 404, 'andere Gruppe');
+});
+
 mit('Anmeldung: Einladung, falscher Code, persönlicher Link, Sitzung verlängert sich', async (s) => {
   const C = await s.club('kaffee'), code = (await s.api('chef', 'GET', C)).d.invite_code, L = (b) => s.api('', 'POST', '/api/login', b);
   eq((await L({ email: 'neu@x.at', invite: 'falsch' })).s, 400); eq((await L({ email: 'neu@x.at', invite: code })).s, 200, 'gleich nochmal'); eq((await L({ email: 'neu@x.at', invite: code })).s, 429);
@@ -120,6 +147,9 @@ mit('Update einer alten Datenbank verändert keine Daten', async (s) => {
     assert.deepEqual(s.db.prepare(`SELECT ${cols} FROM ${name}`).all(), alt.prepare(`SELECT ${cols} FROM ${name}`).all(), name);
   }
   eq(s.db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok'); eq(fs.readdirSync(path.join(s.dir, 'pre-update')).length, 1, 'Sicherung vor dem Update');
+  // Alte Spieltypen landen in „Dart“, fertige Kategorien lassen sich dazuholen
+  const dc = s.db.prepare('SELECT id FROM clubs WHERE games = 1').get().id, g = (await s.api('chef', 'GET', `/api/clubs/${dc}/games`)).d; assert.deepEqual(g.groups.map((x) => x.name), ['Dart']); assert.ok(g.types.every((x) => x.group_id === g.groups[0].id && x.kind === 'side')); eq(g.list[0].kind, 'side');
+  eq(g.kits.length, 2); eq((await s.api('chef', 'POST', `/api/clubs/${dc}/game-groups`, { kit: 'board' })).s, 200); eq((await s.api('chef', 'GET', `/api/clubs/${dc}/games`)).d.groups.length, 2);
   const clubs = (await s.api('chef', 'GET', '/api/me')).d.clubs; eq(clubs.length, 3);
   for (const c of clubs) for (const p of ['', '/users', '/penalties', '/seasons', '/cash', '/log', '/stats']) eq((await s.api('anna', 'GET', `/api/clubs/${c.id}${p}`)).s, 200, c.name + p);
 }, { sql: fs.readFileSync(path.join(__dirname, 'alt.sql'), 'utf8') });

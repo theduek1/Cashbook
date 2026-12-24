@@ -52,11 +52,21 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();
     });
+    await t.test('Uno eintragen, Spiel anlegen und entfernen', async () => {
+      const g = await open('chef', 'green'), zu = () => g.waitForFunction(() => !document.querySelector('dialog[open]')); await go(g, 'dart'); await g.click('.mnav [data-tab=games]'); const n = count('games');
+      await g.click('#gadd'); await g.click('#gpk .pkb'); await g.fill('#gpk input', 'uno'); await g.click('#gpk .pko'); await g.click(`[data-s=m][data-u="${hans}"]`); await g.click(`#gwin [data-v="${hans}"]`); await g.click('#dok'); await zu(); eq(count('games'), n + 1);
+      await g.click('.mnav [data-tab=more]'); await g.click('[data-tab=gadmin]'); await g.click('[data-gnew] >> nth=1'); await g.click('[data-idea=Skat]'); await g.click('#dok'); await zu(); await g.waitForSelector('text=Skat'); const id = s.db.prepare("SELECT id FROM game_types WHERE name = 'Skat'").get().id;
+      await g.click(`[data-grm="${id}"]`); await g.click('#dok'); await zu(); await g.waitForSelector(`[data-grm="${id}"]`, { state: 'detached' }); eq(s.db.prepare('SELECT COUNT(*) n FROM game_types WHERE id = ?').get(id).n, 0); await g.context().close();
+    });
     await t.test('Tablet: Spiel ohne Verbindung wird nachgetragen', async () => {
       const g = await (await b.newContext({ locale: 'de', viewport: { width: 1180, height: 760 } })).newPage(); g.on('pageerror', (e) => errors.push(String(e)));
       await g.goto((await s.api('chef', 'POST', C.dart + '/tablets')).d.link); await g.click('#set'); await g.waitForSelector('#add'); const n = count('games');
-      await g.route('**/api/**', (r) => r.abort()); await g.click('#add'); await g.click(`[data-p="${chef}"]`); await g.click(`[data-p="${hans}"]`); await g.click('#next'); await g.click('[data-s=la][data-d="1"]'); await g.click('#save'); await g.click('#ok'); await g.waitForSelector('#queue'); eq(count('games'), n);
-      await g.unroute('**/api/**'); await g.evaluate(() => window.dispatchEvent(new Event('online'))); await g.waitForFunction(() => !document.querySelector('#queue')); eq(count('games'), n + 1); await g.context().close();
+      await g.route('**/api/**', (r) => r.abort()); await g.click('#add'); await g.click('#game'); await g.click('[data-ty]:has-text("501")'); await g.click(`[data-p="${chef}"]`); await g.click(`[data-p="${hans}"]`); await g.click('#next'); await g.click('[data-s=la][data-d="1"]'); await g.click('#save'); await g.click('#ok'); await g.waitForSelector('#queue'); eq(count('games'), n);
+      await g.unroute('**/api/**'); await g.evaluate(() => window.dispatchEvent(new Event('online'))); await g.waitForFunction(() => !document.querySelector('#queue')); eq(count('games'), n + 1);
+      // Revanche mit einem inzwischen entfernten Spiel darf das Tablet nicht blockieren
+      const uno = s.db.prepare("SELECT id FROM game_types WHERE name = 'Uno'").get().id, wahl = async (x) => { await g.click('#add'); await g.click('#game'); await g.click(`[data-ty]:has-text("${x}")`); await g.click(`[data-p="${chef}"]`); await g.click(`[data-p="${hans}"]`); await g.click('#next'); };
+      await wahl('Uno'); await g.click(`[data-w="${hans}"]`); await g.click('#save'); await g.waitForSelector('#again'); await s.api('chef', 'PUT', `${C.dart}/game-types/${uno}`, { active: false });
+      await g.click('#again'); await g.waitForTimeout(400); await g.click(`[data-w="${hans}"]`); await g.waitForSelector('#add'); await wahl('Kniffel'); await g.waitForSelector('#undo'); eq(count('games'), n + 3); await g.context().close();
     });
     assert.deepEqual(errors, []);
   } finally { await b.close(); await s.stop(); }

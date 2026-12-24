@@ -105,42 +105,97 @@ function dayText(at) {
   const diff = Math.round((day(n) - day(d)) / 864e5);
   return diff === 0 ? t('today', { t: d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) }) : diff === 1 ? t('yesterday') : d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
+// Gezeigte Kategorie: die zuletzt angetippte oder gespielte, nach einer Weile wieder die des letzten Spiels
+let shown = null, shownAt = 0;
+const showGroup = (id) => { shown = id; shownAt = Date.now(); };
+const typeOf = (id) => data.games.types.find((x) => x.id === id);
+const many = () => data.games.types.length > 4 || new Set(data.games.types.map((x) => x.group_id)).size > 1; // sonst reichen Knöpfe
 function table() {
   clearTimeout(timer); screen = 'table';
-  const top = $('.board') ? $('.board').scrollTop : 0, g = data.games;
+  const G = data.games, pick = (id) => G.groups.find((x) => x.id === id);
+  const g = (Date.now() - shownAt < 5 * 60000 && pick(shown)) || pick(G.group) || G.groups[0] || { table: [], recent: [], rounds: true };
+  const top = $('.board') && $('.board').dataset.g === String(g.id) ? $('.board').scrollTop : 0;
   app.innerHTML = `<header class="wrap"><div><h1>${esc(data.club)}</h1><div class="sub">${esc(t('g_sub'))}</div></div>
       <div class="acts">${data.drinks ? `<button type="button" id="drk">${esc(t('g_drink'))}</button>` : ''}<button type="button" class="go" id="add">${esc(t('g_add'))}</button></div></header>
-    <div class="board"><div>${g.table.length ? `<table><thead><tr><th></th><th class="l">${esc(t('g_person'))}</th><th>${esc(t('g_n'))}</th><th>${esc(t('g_w'))}</th><th class="r">${esc(t('g_r'))}</th><th>${esc(t('g_p'))}</th></tr></thead><tbody>
-      ${g.table.map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.name)}</td><td>${x.n}</td><td>${x.w}</td><td class="r">${x.lf}:${x.la}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>` : `<p class="sub">${esc(t('g_none'))}</p>`}</div>
-      <div>${g.recent.length ? `<div class="sub h">${esc(t('g_recent'))}</div>${g.recent.map((x) => `<div class="last"><div><span class="${x.la > x.lb ? 'w' : ''}">${esc(names(x.a))}</span><b>${x.la} : ${x.lb}</b><span class="${x.lb > x.la ? 'w' : ''}">${esc(names(x.b))}</span></div><div class="sub">${esc(x.type)}, ${esc(dayText(x.at))}</div></div>`).join('')}` : ''}</div></div>
+    ${G.groups.length > 1 ? `<div class="opts tabs"><div>${G.groups.map((x) => `<button type="button" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
+    <div class="board" data-g="${g.id}"><div>${g.table.length ? `<table><thead><tr><th></th><th class="l">${esc(t('g_person'))}</th><th>${esc(t('g_n'))}</th><th>${esc(t('g_w'))}</th>${g.rounds ? `<th class="r">${esc(t('g_r'))}</th>` : ''}<th>${esc(t('g_p'))}</th></tr></thead><tbody>
+      ${g.table.map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.name)}</td><td>${x.n}</td><td>${x.w}</td>${g.rounds ? `<td class="r">${x.lf}:${x.la}</td>` : ''}<td>${x.pts}</td></tr>`).join('')}</tbody></table>` : `<p class="sub">${esc(t('g_none'))}</p>`}</div>
+      <div>${g.recent.length ? `<div class="sub h">${esc(t('g_recent'))}</div>${g.recent.map((x) => x.kind !== 'side' ? `<div class="last m"><div>${x.kind === 'rank' ? [...x.a, ...x.b].map((n, i) => `<span class="${i ? '' : 'w'}">${i + 1}. ${esc(n)}</span>`).join(' ') : `<span class="w">${esc(names(x.a))}</span> <span>${esc(t('g_beat', { l: x.b.join(', ') }))}</span>`}</div><div class="sub">${esc(x.type)}, ${esc(dayText(x.at))}</div></div>` : `<div class="last"><div><span class="${x.la > x.lb ? 'w' : ''}">${esc(names(x.a))}</span><b>${x.la} : ${x.lb}</b><span class="${x.lb > x.la ? 'w' : ''}">${esc(names(x.b))}</span></div><div class="sub">${esc(x.type)}, ${esc(dayText(x.at))}</div></div>`).join('')}` : ''}</div></div>
     ${footer(fullBtn())}`;
   $('.board').scrollTop = top; bindFull();
-  $('#add').onclick = () => { note = ''; noteErr = false; if (!g.types.length) return message(t('g_notypes'), true); players({ type: g.types.some((x) => x.id === lastType) ? lastType : g.types[0].id, size: 1, a: [], b: [] }); };
+  const on = $('.tabs [aria-pressed=true]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#add').onclick = () => { note = ''; noteErr = false; if (!G.types.length) return message(t('g_notypes'), true);
+    // Vorschlag: das zuletzt eingetragene Spiel, sonst das erste der gezeigten Kategorie
+    const l = typeOf(lastType), ty = l && (l.group_id === g.id || !G.types.some((x) => x.group_id === g.id)) ? l : G.types.find((x) => x.group_id === g.id) || G.types[0];
+    players({ type: ty.id, size: 1, a: [], b: [], o: [] }); };
+  app.querySelectorAll('[data-g]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => { showGroup(Number(b.dataset.g)); table(); }; });
   if ($('#drk')) $('#drk').onclick = () => { note = ''; noteErr = false; who(); };
 }
 let lastType = null;
 const pName = (id) => (data.people.find((p) => p.id === id) || {}).name || '?';
 const pSide = (ids) => names(ids.map(pName));
+// Spiel wählen, nach Kategorien, mit Suche
+function choose(m, q = '') {
+  screen = 'choose'; after(60000, home);
+  const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+  app.innerHTML = `<header><h1>${esc(t('g_choose'))}</h1><button type="button" id="back">${esc(t('back'))}</button></header>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="done" placeholder="${esc(t('g_find'))}" aria-label="${esc(t('g_find'))}"><div class="pick" id="list"></div>`;
+  const fill = () => {
+    const w = norm($('#q').value);
+    $('#list').innerHTML = data.games.groups.map((c) => { const l = data.games.types.filter((x) => x.group_id === c.id && (!w || norm(c.name).includes(w) || norm(x.name).includes(w)));
+      return l.length ? `<h2>${esc(c.name)}</h2><div class="pg">${l.map((x) => `<button type="button" data-ty="${x.id}" aria-pressed="${x.id === m.type}">${esc(x.name)}</button>`).join('')}</div>` : ''; }).join('') || `<p class="sub">${esc(t('g_nofind'))}</p>`;
+    app.querySelectorAll('[data-ty]').forEach((b) => { b.onclick = () => players({ ...m, type: Number(b.dataset.ty) }); });
+  };
+  $('#q').value = q; fill(); $('#q').oninput = () => { after(60000, home); fill(); }; $('#back').onclick = () => players(m);
+}
 function players(m) {
+  if (!typeOf(m.type)) return gone();
+  const kind = typeOf(m.type).kind || 'side', solo = kind !== 'side';
   screen = 'players'; after(60000, home);
-  const full = () => m.a.length === m.size && m.b.length === m.size, chip = (k, v, on, l) => `<button type="button" data-${k}="${v}" aria-pressed="${on}">${esc(l)}</button>`;
+  const full = () => (solo ? m.o.length > 1 : m.a.length === m.size && m.b.length === m.size), chip = (k, v, on, l) => `<button type="button" data-${k}="${v}" aria-pressed="${on}">${esc(l)}</button>`;
   const top = $('.people') ? $('.people').scrollTop : 0;
   app.innerHTML = `<header><h1>${esc(t('g_who'))}</h1><div class="hb">${data.manage ? `<button type="button" id="edit">${esc(t('p_edit'))}</button>` : ''}<button type="button" id="back">${esc(t('cancel'))}</button></div></header>
-    <div class="opts"><div>${data.games.types.map((x) => chip('ty', x.id, x.id === m.type, x.name)).join('')}</div><div>${chip('sz', 1, m.size === 1, t('g_single'))}${chip('sz', 2, m.size === 2, t('g_team'))}</div></div>
-    <div class="grid people">${data.people.filter((p) => !p.hidden).map((p) => { const s = m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s || p.guest ? `<small>${esc(t(s === 'a' ? 'g_s1' : s ? 'g_s2' : 'p_guest'))}</small>` : ''}</button>`; }).join('')}${data.manage ? `<button type="button" class="new" id="new" data-i="+">${esc(t('p_add'))}</button>` : ''}</div>
-    <footer class="big"><div class="sub">${esc(full() ? t('g_vs', { a: pSide(m.a), b: pSide(m.b) }) : t(m.a.length < m.size ? 'g_h1' : 'g_h2'))}</div><button type="button" class="go" id="next" ${full() ? '' : 'disabled'}>${esc(t('g_next'))}</button></footer>`;
+    <div class="opts"><div>${many() ? `<button type="button" id="game" class="gm" aria-label="${esc(typeOf(m.type).name + ', ' + t('g_change'))}"><b>${esc(typeOf(m.type).name)}</b><span aria-hidden="true">▾</span></button>` : data.games.types.map((x) => chip('ty', x.id, x.id === m.type, x.name)).join('')}</div>${solo ? '' : `<div>${chip('sz', 1, m.size === 1, t('g_single'))}${chip('sz', 2, m.size === 2, t('g_team'))}</div>`}</div>
+    <div class="grid people">${data.people.filter((p) => !p.hidden).map((p) => { const at = m.o.indexOf(p.id), s = solo ? (at >= 0 ? 'a' : '') : m.a.includes(p.id) ? 'a' : m.b.includes(p.id) ? 'b' : ''; return `<button type="button" data-p="${p.id}" data-i="${esc([...p.name][0])}" class="${s && 's' + s}" aria-pressed="${!!s}">${esc(p.name)}${s || p.guest ? `<small>${esc(solo && s ? (kind === 'rank' ? at + 1 + '.' : t('g_in')) : t(s === 'a' ? 'g_s1' : s ? 'g_s2' : 'p_guest'))}</small>` : ''}</button>`; }).join('')}${data.manage ? `<button type="button" class="new" id="new" data-i="+">${esc(t('p_add'))}</button>` : ''}</div>
+    <footer class="big"><div class="sub fl">${esc(solo ? (kind === 'rank' && full() ? m.o.map((u, i) => `${i + 1}. ${pName(u)}`).join('  ') : t(kind === 'rank' ? 'g_hr' : 'g_hm')) : full() ? t('g_vs', { a: pSide(m.a), b: pSide(m.b) }) : t(m.a.length < m.size ? 'g_h1' : 'g_h2'))}</div><button type="button" class="go" id="next" ${full() ? '' : 'disabled'}>${esc(t(kind === 'rank' ? 'g_save' : 'g_next'))}</button></footer>`;
   $('.people').scrollTop = top;
   $('#back').onclick = home;
   if ($('#new')) $('#new').onclick = () => newPlayer(m);
   if ($('#edit')) $('#edit').onclick = () => { note = ''; noteErr = false; editPlayers(m); };
-  $('#next').onclick = () => result({ la: 0, lb: 0, x: {}, ...m });
+  $('#next').onclick = () => (kind === 'rank' ? saveOrder(m, m.o, $('#next')) : kind === 'one' ? winner(m) : result({ la: 0, lb: 0, x: {}, ...m }));
+  if ($('#game')) $('#game').onclick = () => choose(m);
   app.querySelectorAll('[data-ty]').forEach((b) => { b.onclick = () => players({ ...m, type: Number(b.dataset.ty) }); });
   app.querySelectorAll('[data-sz]').forEach((b) => { b.onclick = () => { const z = Number(b.dataset.sz); players({ ...m, size: z, a: m.a.slice(0, z), b: m.b.slice(0, z) }); }; });
   app.querySelectorAll('[data-p]').forEach((el) => { el.onclick = () => {
-    const id = Number(el.dataset.p), a = m.a.filter((x) => x !== id), b = m.b.filter((x) => x !== id);
+    const id = Number(el.dataset.p);
+    if (solo) return players({ ...m, o: m.o.includes(id) ? m.o.filter((x) => x !== id) : [...m.o, id] });
+    const a = m.a.filter((x) => x !== id), b = m.b.filter((x) => x !== id);
     if (a.length === m.a.length && b.length === m.b.length) { if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id); else return; }
     players({ ...m, a, b });
   }; });
+}
+// Ein Sieger: Mitspieler stehen fest, jetzt den Sieger antippen
+function winner(m) {
+  if (!typeOf(m.type)) return gone();
+  screen = 'winner'; after(45 * 60000, home); // darf während des Spiels offen bleiben
+  const w = m.o.includes(m.win) ? m.win : null;
+  app.innerHTML = `<header><div><h1>${esc(t('g_whowon'))}</h1><div class="sub">${esc(typeOf(m.type).name)}</div></div><button type="button" id="back">${esc(t('back'))}</button></header>
+    <div class="grid people">${m.o.map((u) => `<button type="button" data-w="${u}" data-i="${esc([...pName(u)][0])}" class="${u === w ? 'sa' : ''}" aria-pressed="${u === w}">${esc(pName(u))}${u === w ? `<small>${esc(t('g_won'))}</small>` : ''}</button>`).join('')}</div>
+    <footer class="big"><div id="note" role="status">${esc(w === null ? '' : t('g_win', { name: pName(w) }))}</div><button type="button" class="go" id="save" ${w === null ? 'disabled' : ''}>${esc(t('g_save'))}</button></footer>`;
+  $('#back').onclick = () => players(m);
+  app.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { winner({ ...m, win: Number(b.dataset.w) }); const n = $(`[data-w="${b.dataset.w}"]`); if (n) n.focus({ preventScroll: true }); }; });
+  $('#save').onclick = () => saveOrder(m, [w, ...m.o.filter((u) => u !== w)], $('#save'));
+}
+// Das Spiel wurde inzwischen in der App entfernt
+function gone() { note = t('g_gone'); noteErr = true; home(); }
+async function saveOrder(m, order, btn) {
+  if (busy) return;
+  const type = typeOf(m.type); if (!type) return gone();
+  busy = true; clearTimeout(timer); btn.disabled = true;
+  const what = `${type.name}: ${order.map((u, i) => (type.kind === 'rank' || !i ? `${i + 1}. ` : '') + pName(u)).join(', ')}`;
+  try { const r = await submit('/games', { type_id: m.type, order }, what); lastType = m.type; showGroup(type.group_id); saved({ ...m, order }, type, r, [order[0]]); }
+  catch (e) { if (e.status === 401) locked(); else { btn.disabled = false; const el = $('#note') || $('footer .sub'); if (el) { el.textContent = e.message; el.className = 'err'; } after(60000, home); } }
+  busy = false;
 }
 // Gast anlegen: er ist danach gleich ausgewählt, wenn noch ein Platz frei ist
 function newPlayer(m) {
@@ -157,8 +212,8 @@ function newPlayer(m) {
     try {
       const { id } = await api('POST', '/people', { name }); await load().catch(() => {});
       if (!data.people.some((p) => p.id === id)) data.people.push({ id, name, guest: true, removable: true });
-      const a = [...m.a], b = [...m.b]; if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id);
-      players({ ...m, a, b });
+      const a = [...m.a], b = [...m.b], o = [...m.o]; if ((typeOf(m.type) || {}).kind !== 'side') o.push(id); else if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id);
+      players({ ...m, a, b, o });
     } catch (er) { if (er.status === 401) locked(); else { $('#ns').disabled = false; message(isNet(er) ? t('offline_try') : er.message, true); } }
     busy = false;
   };
@@ -178,7 +233,7 @@ function editPlayers(m) {
     catch (e) { if (e.status === 401) { busy = false; return locked(); } note = isNet(e) ? t('offline_try') : e.message; noteErr = true; }
     busy = false;
     const gone = (u) => { const p = data.people.find((x) => x.id === u); return !p || p.hidden; };
-    if (screen === 'edit') editPlayers({ ...m, a: m.a.filter((u) => !gone(u)), b: m.b.filter((u) => !gone(u)) });
+    if (screen === 'edit') editPlayers({ ...m, a: m.a.filter((u) => !gone(u)), b: m.b.filter((u) => !gone(u)), o: m.o.filter((u) => !gone(u)) });
   }; });
 }
 function result(m) {
@@ -196,25 +251,25 @@ function result(m) {
   app.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { const k = b.dataset.s; result({ ...m, [k]: lim(m[k] + Number(b.dataset.d)) }); keep(`[data-s="${k}"][data-d="${b.dataset.d}"]`); }; });
   app.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { const u = b.dataset.x; result({ ...m, x: { ...m.x, [u]: lim((m.x[u] || 0) + Number(b.dataset.d)) } }); keep(`[data-x="${u}"][data-d="${b.dataset.d}"]`); }; });
   $('#save').onclick = async () => {
-    if (busy) return; busy = true; clearTimeout(timer); $('#save').disabled = true;
+    if (busy) return; if (!typeOf(m.type)) return gone(); busy = true; clearTimeout(timer); $('#save').disabled = true;
     const extra = {}; if (type.x01) for (const u of [...m.a, ...m.b]) if (m.x[u]) extra[u] = { n180: m.x[u] };
-    try { const r = await submit('/games', { type_id: m.type, a: m.a, b: m.b, la: m.la, lb: m.lb, extra }, `${pSide(m.a)} ${m.la}:${m.lb} ${pSide(m.b)}`); lastType = m.type; saved(m, type, r, won); }
+    try { const r = await submit('/games', { type_id: m.type, a: m.a, b: m.b, la: m.la, lb: m.lb, extra }, `${pSide(m.a)} ${m.la}:${m.lb} ${pSide(m.b)}`); lastType = m.type; showGroup(type.group_id); saved(m, type, r, won); }
     catch (e) { if (e.status === 401) locked(); else { $('#save').disabled = false; message(e.message, true); after(45 * 60000, home); } }
     busy = false;
   };
 }
 function saved(m, type, r, won) {
   screen = 'done';
-  app.innerHTML = `<div class="mid"><div class="sub">${esc(t('g_saved', { type: type.name }))}</div><div class="final">${m.la} : ${m.lb}</div><h1 role="status">${esc(t(won.length > 1 ? 'g_wins' : 'g_win', { name: pSide(won) }))}</h1>
+  app.innerHTML = `<div class="mid"><div class="sub">${esc(t('g_saved', { type: type.name }))}</div>${m.order ? '' : `<div class="final">${m.la} : ${m.lb}</div>`}<h1 role="status">${esc(t(won.length > 1 ? 'g_wins' : 'g_win', { name: pSide(won) }))}</h1>${m.order ? `<div class="sub">${esc(type.kind === 'rank' ? m.order.map((u, i) => `${i + 1}. ${pName(u)}`).join('  ') : t('g_beat', { l: m.order.slice(1).map(pName).join(', ') }))}</div>` : ''}
     <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" id="ok">${esc(t('g_table'))}</button><button type="button" class="go" id="again">${esc(t('g_again'))}</button></div></div>
     <footer style="justify-content:center"><div id="note" class="sub" role="status">${esc(t(r.queued ? 'queued' : 'g_auto'))}</div></footer>`;
   const back = () => { home(); refresh(); };
   after(15000, back);
   $('#ok').onclick = back;
-  $('#again').onclick = () => { load().catch(() => {}); result({ ...m, la: 0, lb: 0, x: {} }); };
+  $('#again').onclick = () => { load().catch(() => {}); if (!m.order) return result({ ...m, la: 0, lb: 0, x: {} }); const { order, win, ...n } = m; if (type.kind === 'one') winner(n); else players({ ...n, o: [] }); };
   $('#undo').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); app.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-    try { await revoke('/games', r); result(m); }
+    try { await revoke('/games', r); if (!m.order) result(m); else if (type.kind === 'one') winner(m); else players(m); }
     catch (e) { if (e.status === 401) locked(); else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(isNet(e) ? t('offline_try') : e.message, true); after(8000, back); } }
     busy = false;
   };
