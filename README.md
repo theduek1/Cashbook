@@ -70,7 +70,7 @@ Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen).
 
 ## Abrechnung und Archiv
 Admins rechnen im Tab „Archiv" den laufenden Zeitraum ab. Er wird mit Start und Ende archiviert, ein neuer beginnt mit leerer Rangliste. Archivierte Einträge sind schreibgeschützt.
-- **Bezahlt:** In der Detailansicht eines Zeitraums markieren Admins pro Person „Bezahlt" (mit Datum) oder setzen es zurück. Alle sehen den Status und den noch offenen Betrag, die Liste zeigt z. B. „3 von 5 bezahlt".
+- **Bezahlt:** In der Detailansicht eines abgerechneten Zeitraums (im laufenden noch nicht, sonst gälten spätere Einträge als bezahlt) markieren Admins pro Person „Bezahlt" (mit Datum) oder setzen es zurück. Alle sehen den Status und den noch offenen Betrag, die Liste zeigt z. B. „3 von 5 bezahlt".
 - **Rückgängig:** „Letzte Abrechnung rückgängig" öffnet den zuletzt archivierten Zeitraum wieder (mit seinem Namen vor der Abrechnung), Einträge des inzwischen begonnenen Zeitraums wandern dorthin. Bezahlt-Markierungen der beiden betroffenen Zeiträume werden dabei zurückgesetzt, weil sich die Beträge ändern.
 
 ## Hinweise
@@ -95,7 +95,7 @@ Der App-Name kommt aus `APP_NAME`. Offline wird nur die zuletzt geladene Oberfl�
 In der Gefahrenzone (Reiter „Gruppe“, nur Admins) löscht „Gruppe löschen“ die ganze Gruppe: Einträge, Katalog, Zeiträume, Konten und Einzahlungen, Einladung, Protokoll und Mitgliedschaften. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher entsteht automatisch eine Sicherung der Datenbank (`pre-update/vor-loeschen-*.sqlite`, die letzten fünf bleiben). Die Konten der Mitglieder bleiben bestehen; nicht angemeldete Personen, die nur in dieser Gruppe waren, werden mit gelöscht.
 
 ## Gruppe leeren
-Admins finden im Tab „Gruppe“ unter „Gefahrenzone“ die Funktion „Gruppe leeren“. Sie löscht alle Einträge, das Archiv mit den Bezahlt-Markierungen und das Protokoll. Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher wird automatisch eine Sicherung der Datenbank im Ordner `pre-update` neben der Datenbank angelegt (`vor-leeren-….sqlite`, die letzten 5 bleiben).
+Admins finden im Tab „Gruppe“ unter „Gefahrenzone“ die Funktion „Gruppe leeren“. Sie löscht alle Einträge, das Archiv mit den Bezahlt-Markierungen und das Protokoll. Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Klappt die Sicherung davor nicht, wird nichts gelöscht (gilt auch für „Gruppe löschen“). Zur Bestätigung muss der Gruppenname eingegeben werden. Vorher wird automatisch eine Sicherung der Datenbank im Ordner `pre-update` neben der Datenbank angelegt (`vor-leeren-….sqlite`, die letzten 5 bleiben).
 
 ## Personen ohne Anmeldung
 Admins können im Tab „Gruppe“ unter „Person ohne Anmeldung hinzufügen“ eine Person nur mit Namen eintragen. Für sie lassen sich sofort Einträge erfassen, auch in Gruppen mit „nur eigene Einträge“. Jede Person bekommt einen persönlichen Link (`/?claim=…`), den der Admin kopiert oder teilt. Wer ihn öffnet, gibt seine E-Mail-Adresse ein, bekommt den Login-Link und ist danach mit dem Namen und allen Einträgen verknüpft. Der Link gilt nur einmal und umgeht die Einladungspflicht nur für diese Person. Hat die Adresse schon ein Konto, werden die Einträge diesem Konto zugeordnet. „Neuer Link“ macht den alten ungültig.

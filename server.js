@@ -58,6 +58,7 @@ const MSG = {
     e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
+    e_server: 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.', e_backup_fail: 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts gelöscht. Bitte den Betreiber informieren.', e_season_open: 'Als bezahlt markieren geht erst, wenn der Zeitraum abgerechnet ist.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
     e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
@@ -90,6 +91,7 @@ const MSG = {
     e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
+    e_server: 'Something went wrong. Please try again.', e_backup_fail: 'The backup beforehand failed, so nothing was deleted. Please inform the operator.', e_season_open: 'Marking as paid is only possible once the period has been settled.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
     e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
@@ -122,6 +124,7 @@ const MSG = {
     e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
+    e_server: 'Qualcosa è andato storto. Riprova.', e_backup_fail: 'Il backup preliminare non è riuscito, quindi non è stato eliminato nulla. Informa il gestore.', e_season_open: 'Si può segnare come pagato solo dopo aver chiuso il periodo.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
     e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
@@ -154,6 +157,14 @@ const M = (req, key, p = {}) => String(TEXT_OVR[langOf(req)][msgName(key)] ?? (M
 const hasTable = (t) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
 const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
 const iso = () => new Date().toISOString();
+// Jahreswechsel nach österreichischer Zeit; der Container selbst läuft in UTC
+const TZ = 'Europe/Vienna';
+const thisYear = () => Number(new Intl.DateTimeFormat('en', { timeZone: TZ, year: 'numeric' }).format(new Date()));
+const yearStart = () => {
+  const utc = Date.UTC(thisYear(), 0, 1);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, Number(x.value)]));
+  return new Date(utc - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - utc)).toISOString();
+};
 
 // Vor einer Strukturänderung: Sicherung neben der Datenbank (Ordner pre-update, die letzten 5 bleiben erhalten)
 if (hasTable('users') && db.pragma('user_version', { simple: true }) < SCHEMA_VERSION) {
@@ -243,7 +254,7 @@ function ensureOpenSeason(clubId, name) {
   if (db.prepare('SELECT 1 FROM seasons WHERE club_id = ? AND closed_at IS NULL').get(clubId)) return;
   const first = db.prepare('SELECT MIN(created_at) m FROM penalties WHERE club_id = ? AND season_id IS NULL').get(clubId).m || iso();
   const sid = db.prepare('INSERT INTO seasons (club_id, name, started_at) VALUES (?, ?, ?)')
-    .run(clubId, name || `Strafenjahr ${new Date().getFullYear()}`, first).lastInsertRowid;
+    .run(clubId, name || `Strafenjahr ${thisYear()}`, first).lastInsertRowid;
   db.prepare('UPDATE penalties SET season_id = ? WHERE club_id = ? AND season_id IS NULL').run(sid, clubId);
 }
 
@@ -476,7 +487,7 @@ function createClub(name, userId, presetKey, lang) {
     const ins = db.prepare('INSERT INTO penalty_types (club_id, name, amount_cents, kind) VALUES (?, ?, ?, ?)');
     for (const [n, c, kind] of pr.types) ins.run(id, n, c, kind || null);
     if (set.games) { db.prepare('UPDATE clubs SET games = 1, cashbook = 1, cashbook_since = ? WHERE id = ?').run(iso(), id); defaultGameTypes(id); }
-    ensureOpenSeason(id, `${pr.season} ${new Date().getFullYear()}`);
+    ensureOpenSeason(id, `${pr.season} ${thisYear()}`);
     return Number(id);
   })();
 }
@@ -509,6 +520,12 @@ app.disable('x-powered-by');
 const smallJson = express.json({ limit: '10kb' });
 app.use((req, res, next) => (req.path.startsWith('/api/texts') ? next() : smallJson(req, res, next)));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+// Objekte, die sich nicht in Text umwandeln lassen ({"toString":1}), gleich ablehnen: kein echter Aufruf enthält so etwas
+const badKeys = (v, depth = 0) => !!v && typeof v === 'object' && (depth > 20 || Object.keys(v).some((k) => k === 'toString' || k === 'valueOf' || k === '__proto__' || badKeys(v[k], depth + 1)));
+app.use((req, res, next) => (badKeys(req.body) || badKeys(req.query) ? res.status(400).json({ error: M(req, 'e_bad') }) : next()));
+// Express 4 fängt Fehler in async-Funktionen nicht ab, sie würden den ganzen Server beenden
+const wrap = (fn) => (req, res, next) => { Promise.resolve().then(() => fn(req, res, next)).catch(next); };
+process.on('unhandledRejection', (e) => console.error('[Fehler] Nicht abgefangen:', (e && e.stack) || e));
 // Content-Security-Policy: nur eigene Skripte; das eingebettete Skript der Oberfläche ist per Prüfsumme freigegeben
 const INLINE_SCRIPT_HASHES = (() => {
   try {
@@ -572,7 +589,7 @@ app.get('/api/claim/:code', (req, res) => {
   res.json({ name: r.name, group: r.club });
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200)
     return res.status(400).json({ error: M(req, 'e_email') });
@@ -656,7 +673,7 @@ app.post('/api/login', async (req, res) => {
     return res.status(500).json({ error: M(req, 'e_mail_fail') });
   }
   res.json({ ok: true });
-});
+}));
 
 // Seiten rund um den Anmelde-Link: gleiche Farben wie die App, im Design des Kontos, zu dem der Link gehört
 const AUTH_COLORS = { // [Hintergrund, Karte, Text, Nebentext, Linie, Akzent, Schrift auf Akzent]
@@ -829,7 +846,7 @@ const emailCheck = (req, user, email) => {
   if (db.prepare('SELECT 1 FROM users WHERE email = ? AND id != ?').get(email, user.id)) return M(req, 'e_email_taken');
   return null;
 };
-app.post('/api/me/email', auth, jsonOnly, async (req, res) => {
+app.post('/api/me/email', auth, jsonOnly, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const err = emailCheck(req, req.user, email);
   if (err) return res.status(400).json({ error: err });
@@ -852,7 +869,7 @@ app.post('/api/me/email', auth, jsonOnly, async (req, res) => {
     return res.status(500).json({ error: M(req, 'e_mail_fail') });
   }
   res.json({ ok: true });
-});
+}));
 const emailPage = (req, email, body) => authPage(req, email, body, 'email_page_title');
 const emailNote = (req, email, text) => emailPage(req, email, `<p>${esc(text)}</p><a class="b" href="/">${esc(M(req, 'email_page_open'))}</a>`);
 // Bestätigungsseite (GET verändert nichts, damit Mail-Scanner den Link nicht verbrauchen)
@@ -862,7 +879,7 @@ app.get('/auth/email', (req, res) => {
 <input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
 <button class="b">${esc(M(req, 'email_page_btn'))}</button></form>`));
 });
-app.post('/auth/email', async (req, res) => {
+app.post('/auth/email', wrap(async (req, res) => {
   const bad = () => res.status(400).type('html').send(emailNote(req, null, M(req, 'email_page_bad')));
   if (crossSite(req)) return bad();
   const row = db.prepare('SELECT * FROM email_changes WHERE token_hash = ?').get(sha(String(req.body.token || '')));
@@ -886,7 +903,7 @@ app.post('/auth/email', async (req, res) => {
     subject: M(req, 'email_old_subject', { app: APP_NAME }), text: M(req, 'email_old_text', { app: APP_NAME, masked: maskMail(row.new_email) }) })
     .catch((e) => console.error('Benachrichtigung an alte Adresse fehlgeschlagen:', e.message));
   res.type('html').send(emailNote(req, row.new_email, M(req, 'email_page_done', { email: row.new_email })));
-});
+}));
 
 // Eigenes Konto löschen (Datenschutz): Mailadresse und Name werden entfernt, Mitgliedschaften und Sitzungen gelöscht.
 // Einträge bleiben für die Abrechnung der Gruppen erhalten, erscheinen aber als „Gelöschtes Konto“.
@@ -1262,7 +1279,7 @@ club.get('/cash', cashOnly, (req, res) => res.json(cashState(req.club.id)));
 club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
   const kind = ['expense', 'opening', 'count'].includes(req.body.kind) ? req.body.kind : null;
   if (!kind) return res.status(400).json({ error: M(req, 'e_bad') });
-  const c = Math.round(Number(req.body.amount_cents));
+  const c = typeof req.body.amount_cents === 'number' ? Math.round(req.body.amount_cents) : NaN; // fehlender Betrag ist nicht 0
   if (!(Number.isInteger(c) && c >= (kind === 'expense' ? 1 : 0) && c <= 10000000)) return res.status(400).json({ error: M(req, 'e_amount') });
   const note = clean(req.body.note, 80) || null;
   if (kind === 'expense' && !note) return res.status(400).json({ error: M(req, 'e_cash_note') });
@@ -1479,7 +1496,7 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
 const tabletOk = (c) => !!(c.self_only || c.games);
 club.get('/tablets', adminOnly, (req, res) => res.json(db.prepare('SELECT id, device, created_at, last_seen, code_expires, token_hash FROM tablets WHERE club_id = ? AND (token_hash IS NOT NULL OR code_expires > ?) ORDER BY id').all(req.club.id, now())
   .map((x) => ({ id: x.id, device: x.device, created_at: x.created_at, last_seen: x.last_seen ? new Date(x.last_seen).toISOString() : null, active: !!x.token_hash, expires_at: x.token_hash ? null : new Date(x.code_expires).toISOString() }))));
-club.post('/tablets', adminOnly, jsonOnly, async (req, res) => {
+club.post('/tablets', adminOnly, jsonOnly, wrap(async (req, res) => {
   if (!tabletOk(req.club)) return res.status(400).json({ error: M(req, 'e_tablet_group') });
   db.prepare('DELETE FROM tablets WHERE token_hash IS NULL AND code_expires <= ?').run(now());
   if (db.prepare('SELECT COUNT(*) n FROM tablets WHERE club_id = ?').get(req.club.id).n >= 10) return res.status(400).json({ error: M(req, 'e_tablet_limit') });
@@ -1490,7 +1507,7 @@ club.post('/tablets', adminOnly, jsonOnly, async (req, res) => {
   db.prepare('INSERT INTO tablets (club_id, code_hash, code_expires, created_at) VALUES (?, ?, ?, ?)').run(req.club.id, sha(code), now() + 24 * 3600 * 1000, iso());
   logEvent(req.club.id, 'tablet_add', mName(req.club.id, req.user.id));
   res.json({ link, qr });
-});
+}));
 club.delete('/tablets/:id', adminOnly, jsonOnly, (req, res) => {
   if (!db.prepare('DELETE FROM tablets WHERE id = ? AND club_id = ?').run(Number(req.params.id), req.club.id).changes) return res.status(404).json({ error: M(req, 'e_nf') });
   logEvent(req.club.id, 'tablet_remove', mName(req.club.id, req.user.id));
@@ -1690,8 +1707,10 @@ club.get('/seasons/:id', (req, res) => {
 // Bezahlt-Markierung je Person und Zeitraum (nur Admins)
 club.put('/seasons/:id/payments/:uid', adminOnly, jsonOnly, (req, res) => {
   const sid = Number(req.params.id), uid = Number(req.params.uid);
-  const season = db.prepare('SELECT id FROM seasons WHERE id = ? AND club_id = ?').get(sid, req.club.id);
+  const season = db.prepare('SELECT id, closed_at FROM seasons WHERE id = ? AND club_id = ?').get(sid, req.club.id);
   if (!season) return res.status(404).json({ error: M(req, 'e_season_nf') });
+  // Im laufenden Zeitraum kämen später noch Einträge dazu, die dann fälschlich als bezahlt gälten
+  if (req.body.paid && !season.closed_at) return res.status(400).json({ error: M(req, 'e_season_open') });
   if (!db.prepare('SELECT 1 FROM penalties WHERE season_id = ? AND receiver_id = ?').get(sid, uid))
     return res.status(404).json({ error: M(req, 'e_no_entries') });
   const was = !!db.prepare('SELECT 1 FROM season_payments WHERE season_id = ? AND user_id = ?').get(sid, uid);
@@ -1712,25 +1731,32 @@ club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
     const cur = currentSeason(req.club.id);
     db.prepare('UPDATE seasons SET name_before_close = name, name = ?, closed_at = ? WHERE id = ?').run(clean(req.body.closed_name, 60) || cur.name, ts, cur.id);
     db.prepare('INSERT INTO seasons (club_id, name, started_at) VALUES (?, ?, ?)')
-      .run(req.club.id, clean(req.body.new_name, 60) || `${req.club.term_period} ${new Date().getFullYear() + 1}`, ts);
+      .run(req.club.id, clean(req.body.new_name, 60) || `${req.club.term_period} ${thisYear() + 1}`, ts);
   })();
   logEvent(req.club.id, 'close', mName(req.club.id, req.user.id), { detail: clean(req.body.closed_name, 60) || null });
   res.json({ ok: true });
 });
 
+// Sicherung der ganzen Datenbank vor dem Leeren oder Löschen einer Gruppe (die letzten 5 bleiben). Ohne Sicherung wird nichts gelöscht.
+function safetyCopy(prefix, label) {
+  try {
+    const fs = require('fs');
+    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
+    fs.mkdirSync(dir, { recursive: true });
+    db.prepare('VACUUM INTO ?').run(path.join(dir, `${prefix}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
+    try {
+      const old = fs.readdirSync(dir).filter((f) => f.startsWith(prefix + '-') && f.endsWith('.sqlite')).sort();
+      for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
+    } catch (e) { console.error(`[${label}] Alte Sicherungen nicht aufgeräumt:`, e.message); }
+    return true;
+  } catch (e) { console.error(`[${label}] Sicherung fehlgeschlagen, nichts gelöscht:`, e.message); return false; }
+}
 // Gruppe komplett leeren: alle Einträge, Abrechnungen/Archiv und das Protokoll werden gelöscht.
 // Mitglieder, Katalog, Begriffe und Einstellungen bleiben. Zur Sicherheit: Gruppenname bestätigen + automatische Sicherung.
 club.post('/reset', adminOnly, jsonOnly, (req, res) => {
   const norm = (x) => String(x || '').trim().toLowerCase();
   if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
-  try {
-    const fs = require('fs');
-    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
-    fs.mkdirSync(dir, { recursive: true });
-    db.prepare('VACUUM INTO ?').run(path.join(dir, `vor-leeren-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
-    const old = fs.readdirSync(dir).filter((f) => /^vor-leeren-.*\.sqlite$/.test(f)).sort();
-    for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
-  } catch (e) { console.error('[Leeren] Sicherung fehlgeschlagen:', e.message); }
+  if (!safetyCopy('vor-leeren', 'Leeren')) return res.status(500).json({ error: M(req, 'e_backup_fail') });
   const cid = req.club.id;
   db.transaction(() => {
     const cur = currentSeason(cid);
@@ -1752,14 +1778,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
 club.delete('/', adminOnly, jsonOnly, (req, res) => {
   const norm = (x) => String(x || '').trim().toLowerCase();
   if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
-  try {
-    const fs = require('fs');
-    const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
-    fs.mkdirSync(dir, { recursive: true });
-    db.prepare('VACUUM INTO ?').run(path.join(dir, `vor-loeschen-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
-    const old = fs.readdirSync(dir).filter((f) => /^vor-loeschen-.*\.sqlite$/.test(f)).sort();
-    for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
-  } catch (e) { console.error('[Löschen] Sicherung fehlgeschlagen:', e.message); }
+  if (!safetyCopy('vor-loeschen', 'Löschen')) return res.status(500).json({ error: M(req, 'e_backup_fail') });
   const cid = req.club.id, name = req.club.name;
   // Alle Tabellen mit club_id (außer clubs), Einträge zuerst, Zeiträume und Katalog zuletzt (Fremdschlüssel)
   const order = ['season_payments', 'penalties', 'deposits', 'audit_log', 'memberships'];
@@ -1821,7 +1840,7 @@ tablet.use((req, res, next) => {
 const tabletTypes = (c) => (c.games && !c.tablet_drinks ? [] : db.prepare(`SELECT id, name, amount_cents FROM penalty_types WHERE club_id = ? AND active = 1 ${c.games ? "AND kind = 'drink'" : ''} ORDER BY name COLLATE NOCASE`).all(c.id));
 // Tabelle des laufenden Jahres, gleich gerechnet und sortiert wie in der App, dazu die letzten Spiele
 function tabletGames(c) {
-  const from = new Date(new Date().getFullYear(), 0, 1).toISOString(), st = new Map(), side = new Map();
+  const from = yearStart(), st = new Map(), side = new Map();
   for (const p of db.prepare('SELECT p.game_id, p.user_id, p.side, g.score_a, g.score_b FROM game_players p JOIN games g ON g.id = p.game_id WHERE p.club_id = ? AND g.created_at >= ?').all(c.id, from)) {
     const x = st.get(p.user_id) || st.set(p.user_id, { n: 0, w: 0, lf: 0, la: 0 }).get(p.user_id), [f, a] = p.side === 'a' ? [p.score_a, p.score_b] : [p.score_b, p.score_a];
     x.n++; x.w += f > a ? 1 : 0; x.lf += f; x.la += a;
@@ -2049,7 +2068,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: M(req, 'e_nf') }));
 // Web-App-Manifest (Installation auf Startbildschirm/Desktop); Name aus APP_NAME
 // Mit ?n=<Gruppenname>&c=<Gruppen-ID> heißt die installierte App wie die gewählte Gruppe und startet direkt dort
 // Druckseite für die Einladung: Gruppenname, darunter der QR-Code mit dem Einladungslink (nur für Admins der Gruppe)
-app.get('/print/invite/:cid', async (req, res) => {
+app.get('/print/invite/:cid', wrap(async (req, res) => {
   const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
   const s = m && db.prepare('SELECT user_id FROM sessions WHERE id_hash = ? AND expires_at > ?').get(sha(m[1]), now());
   if (!s) return res.redirect(302, '/');
@@ -2078,7 +2097,7 @@ app.get('/print/invite/:cid', async (req, res) => {
 <div class="screen"><button id="pr" type="button">${esc(M(req, 'print_btn'))}</button><p>${esc(M(req, 'print_hint'))}</p></div>
 <script src="/print.js"></script>
 </body></html>`);
-});
+}));
 
 app.get('/manifest.webmanifest', (req, res) => {
   const gn = typeof req.query.n === 'string' ? req.query.n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
@@ -2125,7 +2144,14 @@ app.get(['/', '/index.html', /^\/g\/\d{1,9}\/$/], (req, res) => {
   res.set('Cache-Control', 'no-cache').type('html').send(INDEX_HTML.replace(/<title>[^<]*<\/title>/, () => meta));
 });
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
-app.use((err, req, res, next) => res.status(err.status || 400).json({ error: M(req, 'e_bad') }));
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  // Fehlerhafte Anfragen (z. B. kaputtes JSON) sind kein Serverfehler
+  if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: M(req, 'e_bad') });
+  // Ohne Anfragewerte ins Log: Adressen können Anmeldecodes enthalten
+  console.error(`[Fehler] ${iso()} ${req.method} ${req.originalUrl.split('?')[0].replace(/(\/api\/claim\/).*/, '$1…')}:`, err.stack || err);
+  res.status(500).json({ error: M(req, 'e_server') });
+});
 if (!SECURE && !/\/\/(localhost|127\.0\.0\.1)(:|$)/.test(BASE_URL))
   console.warn(`[Hinweis] BASE_URL (${BASE_URL}) beginnt nicht mit https://. Für den Betrieb im Internet BASE_URL=https://… setzen, sonst fehlt dem Anmelde-Cookie der Secure-Schutz.`);
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
