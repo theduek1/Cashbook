@@ -1074,6 +1074,15 @@ async function renderLogin() {
   };
 }
 
+// Zurück zur Gruppe: sofort aus den schon geladenen Daten, ohne auf den Server zu warten
+function leaveWelcome() {
+  if (state.club && state.club.id === state.clubId && state.me.clubs.some(c => c.id === state.clubId)) { render(); scrollTo(0, 0); } else enter();
+}
+// Zurück-Taste des Handys: von „Gruppe anlegen“ in die Gruppe statt aus der App hinaus
+addEventListener('popstate', () => {
+  if (state.screen === 'welcome' && state.me && state.me.clubs.length) leaveWelcome();
+  else if (state.screen === 'app' && state.club) applyBrand(myClub().name); // Adresse passend zur angezeigten Gruppe
+});
 function renderWelcome() {
   applyBrand();
   state.screen = 'welcome';
@@ -1086,9 +1095,9 @@ function renderWelcome() {
       <p class="sub">${esc(t('terms_hint'))}</p><button class="btn">${esc(t('create_group'))}</button></form>` : ''}
     <h2>${esc(t('join_group'))}</h2>
     <form id="jf"><label for="jc">${esc(t('invite_code_or_link'))}</label><input id="jc" required maxlength="200" autocomplete="off"><p></p><button class="btn">${esc(t('join'))}</button></form>
-    <p><button class="ghost" id="lo">${esc(t('logout'))}</button></p>${state.me.is_operator ? `<p class="sub"><a href="#" data-texts>${esc(t('tx_title'))}</a></p>` : ''}</div>`;
+    <p><button class="ghost" id="lo">${esc(t('logout'))}</button></p></div>`;
   bindLang();
-  if (has) $('#wb').onclick = () => enter();
+  if (has) $('#wb').onclick = () => { leaveWelcome(); if (history.state && history.state.sub) history.back(); };
   $('#lo').onclick = doLogout;
   if ($('#cf')) $('#cf').onsubmit = (e) => { e.preventDefault(); once('newgroup', '#cf button', async () => {
     try { const r = await api('POST', '/api/clubs', { name: $('#cvn').value, preset: $('#cvp').value }); state.me = await api('GET', '/api/me'); state.clubId = r.id; await enter(); }
@@ -1123,7 +1132,7 @@ function render() {
   applyBrand(myClub().name);
   installHint();
   bindLang();
-  $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') return renderWelcome(); state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
+  $('#clubsel').onchange = (e) => { if (!e.target.value) return; if (e.target.value === 'new') { history.pushState({ sub: 1 }, ''); renderWelcome(); scrollTo(0, 0); return; } state.clubId = Number(e.target.value); LS.set('club', state.clubId); enter(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.seasonView = null; render(); });
   if ($('#logout')) $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;

@@ -41,6 +41,13 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       await g.route('**/deposits', (r) => r.abort()); await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', '5'); await g.click('#dok'); await g.waitForFunction(() => document.querySelector('#dce').textContent); eq(await g.inputValue('#da'), '5', 'Eingabe bleibt');
       await g.context().close();
     });
+    for (const design of ['', 'green']) await t.test(`Gruppe anlegen: Zurück, ${design || 'Standard'}`, async () => {
+      const g = await open('chef', design); await go(g, 'kaffee'); const url = g.url(), da = () => g.waitForSelector('#wb', { state: 'detached', timeout: 1000 });
+      await g.selectOption('#clubsel', 'new'); await g.waitForSelector('#wb'); eq(await g.$('[data-texts]'), null);
+      await g.route('**/api/**', () => {}); await g.click('#wb'); await da(); await g.waitForSelector('[data-tab]'); eq(g.url(), url, 'auch ohne Antwort vom Server'); await g.unroute('**/api/**');
+      await g.selectOption('#clubsel', 'new'); await g.waitForSelector('#wb'); await g.goBack(); await da(); await g.waitForSelector('[data-tab]'); eq(g.url(), url, 'Zurück-Taste'); await g.waitForTimeout(200); eq(g.url(), url);
+      await g.context().close();
+    });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();
