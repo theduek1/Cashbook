@@ -194,3 +194,11 @@ Technisch: `users.design` und `clubs.tablet_design`, in der Oberfläche `data-de
 
 ### Gäste und Spieler am Darten-Tablet
 In der App legt jedes Mitglied beim Eintragen eines Spiels mit „+ Gast“ einen Gast an, Admins auch unter „Gruppe“. Mit „Spieler am Tablet verwalten“ (anfangs aus) lassen sich am Tablet Gäste anlegen und Personen ausblenden. Gäste (`memberships.guest`) zahlen weder Einsatz noch Runde und erscheinen nicht bei den Getränken. Ein Gast ohne Spiele wird ganz gelöscht, sonst nur ausgeblendet (`memberships.tablet_hidden`). Meldet sich ein Gast über seinen persönlichen Link an, wird er normales Mitglied.
+
+## Geld klären, Verbindung und Nachtragen
+- **Auszahlung:** In Gruppen mit Konto pro Person zahlt ein Admin Guthaben im Konto der Person aus (höchstens das vorhandene). Gespeichert wird eine Einzahlung mit negativem Betrag, im Kassenbuch steht sie als Ausgabe.
+- **Entfernen oder verlassen:** Ist noch Geld offen oder wartet eine Einzahlung, fragt die App nach. Der Betrag steht danach im Protokoll.
+- **Konto pro Person ausschalten** geht nicht mehr, sobald es Einzahlungen gibt. Beim Einschalten bleibt das Geld aus bezahlten Zeiträumen in der Kasse. Gibt es dann noch Bezahlt-Markierungen, sehen Admins weiter das Archiv, um sie zurückzusetzen.
+- **Abrechnung rückgängig** geht mit Kassenbuch erst, wenn die Bezahlt-Markierungen zurückgesetzt sind.
+- **Zusammenführen** einer angelegten Person mit einem bestehenden Konto wird abgelehnt, wenn beide im selben Spiel vorkommen oder in einem Zeitraum nur eine Seite bezahlt ist.
+- **Tablet ohne Verbindung:** Spiele und Getränke bleiben am Tablet gespeichert und werden mit der ursprünglichen Zeit nachgetragen (`client_key` verhindert Doppeltes). Wurde inzwischen abgerechnet, zählen nachgetragene Getränke zum neuen Zeitraum. Es gilt der Preis zum Zeitpunkt des Nachtragens. Seite neu laden geht nur mit Verbindung, die Warteliste bleibt dabei erhalten.

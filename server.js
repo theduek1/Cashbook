@@ -31,7 +31,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -58,7 +58,16 @@ const MSG = {
     e_nf: 'Nicht gefunden.', e_person_type: 'Person oder Katalogeintrag ungültig.', e_self_only: 'Es darf jede Person nur eigene {items} eintragen.',
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
-    e_server: 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.', e_backup_fail: 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts gelöscht. Bitte den Betreiber informieren.', e_season_open: 'Als bezahlt markieren geht erst, wenn der Zeitraum abgerechnet ist.',
+    e_server: 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.', e_backup_fail: 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts gelöscht. Bitte den Betreiber informieren.', e_open_balance: '{name} hat noch Guthaben, offene Beträge oder eine wartende Einzahlung. Bitte die App neu laden, dann lässt sich das vor dem Entfernen klären.',
+    e_payout_max: 'So viel Guthaben ist nicht da. Höchstens das vorhandene Guthaben lässt sich auszahlen.',
+    e_account_keep: 'Das Konto pro Person lässt sich nicht mehr ausschalten, weil es schon Einzahlungen gibt. Ohne Konten würden bezahlte Beträge wieder als offen gelten.',
+    e_reopen_paid: 'In „{season}“ sind schon Personen als bezahlt markiert, das Geld steht in der Kasse. Setze diese Markierungen zuerst zurück, dann lässt sich die Abrechnung rückgängig machen.',
+    e_guest_pay: '{name} ist Gast und zahlt nichts. Mach die Person unter „Gruppe“ zuerst zum Mitglied.',
+    e_merge_game: 'Das geht noch nicht: „{name}“ und dein Konto haben im selben Spiel gespielt ({game}). Ist das Spiel falsch eingetragen, kann ein Admin es löschen, solange der Zeitraum nicht abgerechnet ist. Sonst sind es zwei verschiedene Personen.',
+    e_merge_season: 'Das geht noch nicht: In „{season}“ ist nur eine der beiden Personen („{name}“ und dein Konto) als bezahlt markiert. Bitte einen Admin, das im Archiv zu klären.',
+    e_account_open_paid: 'Im laufenden Zeitraum ist schon jemand als bezahlt markiert. Bitte zuerst abrechnen oder die Markierung im Archiv zurücksetzen.',
+    e_account_both: 'In dieser Gruppe gibt es schon Einzahlungen und außerdem als bezahlt markierte Zeiträume. Damit nichts doppelt zählt: Setze zuerst im Archiv die Bezahlt-Markierungen zurück, dann lässt sich das Konto einschalten.',
+    e_season_open: 'Als bezahlt markieren geht erst, wenn der Zeitraum abgerechnet ist.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
     e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
@@ -91,7 +100,16 @@ const MSG = {
     e_nf: 'Not found.', e_person_type: 'The person or catalog entry is invalid.', e_self_only: 'Everyone may only enter their own {items}.',
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
-    e_server: 'Something went wrong. Please try again.', e_backup_fail: 'The backup beforehand failed, so nothing was deleted. Please inform the operator.', e_season_open: 'Marking as paid is only possible once the period has been settled.',
+    e_server: 'Something went wrong. Please try again.', e_backup_fail: 'The backup beforehand failed, so nothing was deleted. Please inform the operator.', e_open_balance: '{name} still has credit, open amounts or a waiting deposit. Please reload the app to settle this before removing.',
+    e_payout_max: 'There isn’t that much credit. At most the existing credit can be paid out.',
+    e_account_keep: 'The account per person can no longer be switched off because there are already deposits. Without accounts, paid amounts would count as open again.',
+    e_reopen_paid: 'In “{season}” people are already marked as paid and the money is in the cash book. Reset these marks first, then the settlement can be undone.',
+    e_guest_pay: '{name} is a guest and pays nothing. Make this person a member under “Group” first.',
+    e_merge_game: 'Not possible yet: “{name}” and your account played in the same game ({game}). If the game was entered wrongly, an administrator can delete it as long as the period has not been settled. Otherwise these are two different people.',
+    e_merge_season: 'Not possible yet: in “{season}” only one of the two (“{name}” and your account) is marked as paid. Please ask an administrator to sort this out in the archive.',
+    e_account_open_paid: 'Someone is already marked as paid in the current period. Please settle first or reset the mark in the archive.',
+    e_account_both: 'This group already has deposits and also periods marked as paid. To avoid counting anything twice, first reset the paid marks in the archive, then accounts can be switched on.',
+    e_season_open: 'Marking as paid is only possible once the period has been settled.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
     e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
@@ -124,7 +142,16 @@ const MSG = {
     e_nf: 'Non trovato.', e_person_type: 'Persona o voce del catalogo non valida.', e_self_only: 'Ognuno può registrare solo i propri {items}.',
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
-    e_server: 'Qualcosa è andato storto. Riprova.', e_backup_fail: 'Il backup preliminare non è riuscito, quindi non è stato eliminato nulla. Informa il gestore.', e_season_open: 'Si può segnare come pagato solo dopo aver chiuso il periodo.',
+    e_server: 'Qualcosa è andato storto. Riprova.', e_backup_fail: 'Il backup preliminare non è riuscito, quindi non è stato eliminato nulla. Informa il gestore.', e_open_balance: '{name} ha ancora un credito, importi aperti o un versamento in attesa. Ricarica l’app per chiarirlo prima di rimuovere.',
+    e_payout_max: 'Il credito non basta. Si può pagare al massimo il credito disponibile.',
+    e_account_keep: 'Il conto per persona non si può più disattivare perché ci sono già dei versamenti. Senza conti, gli importi pagati risulterebbero di nuovo aperti.',
+    e_reopen_paid: 'In «{season}» ci sono già persone segnate come pagate e il denaro è nel libro cassa. Annulla prima questi segni, poi si può annullare la chiusura.',
+    e_guest_pay: '{name} è ospite e non paga nulla. Rendi prima la persona membro in «Gruppo».',
+    e_merge_game: 'Non è ancora possibile: «{name}» e il tuo account hanno giocato nella stessa partita ({game}). Se la partita è sbagliata, un amministratore può eliminarla finché il periodo non è chiuso. Altrimenti sono due persone diverse.',
+    e_merge_season: 'Non è ancora possibile: in «{season}» solo uno dei due («{name}» e il tuo account) è segnato come pagato. Chiedi a un amministratore di chiarirlo nell’archivio.',
+    e_account_open_paid: 'Nel periodo in corso qualcuno è già segnato come pagato. Chiudi prima il periodo o annulla il segno nell’archivio.',
+    e_account_both: 'Questo gruppo ha già versamenti e anche periodi segnati come pagati. Per non contare nulla due volte, annulla prima i segni di pagamento nell’archivio, poi si possono attivare i conti.',
+    e_season_open: 'Si può segnare come pagato solo dopo aver chiuso il periodo.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
     e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
@@ -417,6 +444,13 @@ addCol('clubs', 'tablet_design', "TEXT NOT NULL DEFAULT ''");
 addCol('clubs', 'tablet_people', 'INTEGER NOT NULL DEFAULT 0');
 addCol('memberships', 'guest', 'INTEGER NOT NULL DEFAULT 0');
 addCol('memberships', 'tablet_hidden', 'INTEGER NOT NULL DEFAULT 0');
+// Kasse nach dem Umschalten auf Konten: früher bezahlte Zeiträume zählen weiter mit (nur Gruppen, die ab dieser Version umschalten)
+addCol('clubs', 'cash_both', 'INTEGER NOT NULL DEFAULT 0');
+// Kennung vom Tablet: wird ein Eintrag nach einem Verbindungsabbruch nochmal geschickt, entsteht kein zweiter
+for (const x of ['games', 'penalties']) {
+  addCol(x, 'client_key', 'TEXT');
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS ${x}_client_key ON ${x} (tablet_id, client_key) WHERE client_key IS NOT NULL`);
+}
 const defaultGameTypes = (cid) => {
   if (db.prepare('SELECT 1 FROM game_types WHERE club_id = ?').get(cid)) return;
   for (const [n, x] of [['501', 1], ['301', 1], ['Cricket', 0]]) db.prepare('INSERT INTO game_types (club_id, name, x01) VALUES (?, ?, ?)').run(cid, n, x);
@@ -427,6 +461,18 @@ const moveGames = (from, to) => {
   db.prepare('UPDATE OR IGNORE game_players SET user_id = ? WHERE user_id = ?').run(to, from);
   db.prepare('DELETE FROM game_players WHERE user_id = ?').run(from);
 };
+// Darf eine angelegte Person mit einem Konto zusammengeführt werden? Liefert { key, … } mit dem Hindernis oder null.
+// Sonst fehlte einem gemeinsamen Spiel danach eine Seite, oder offene Beträge gälten als bezahlt.
+function mergeConflict(from, to) {
+  const name = (db.prepare('SELECT name FROM users WHERE id = ?').get(from) || {}).name || '';
+  const g = db.prepare('SELECT g.* FROM game_players a JOIN game_players b ON b.game_id = a.game_id AND b.user_id = ? JOIN games g ON g.id = a.game_id WHERE a.user_id = ? ORDER BY g.id LIMIT 1').get(to, from);
+  if (g) return { key: 'e_merge_game', name, game: `${g.type_name} ${g.score_a}:${g.score_b}, ${new Date(g.created_at).toLocaleDateString('de-AT', { timeZone: TZ })}` };
+  const s = db.prepare(`SELECT s.name, (SELECT COUNT(*) FROM penalties p WHERE p.season_id = s.id AND p.receiver_id = @from) pf, (SELECT COUNT(*) FROM penalties p WHERE p.season_id = s.id AND p.receiver_id = @to) pt,
+      (SELECT COUNT(*) FROM season_payments x WHERE x.season_id = s.id AND x.user_id = @from) bf, (SELECT COUNT(*) FROM season_payments x WHERE x.season_id = s.id AND x.user_id = @to) bt
+    FROM seasons s WHERE s.id IN (SELECT season_id FROM penalties WHERE receiver_id = @from UNION SELECT season_id FROM season_payments WHERE user_id = @from) ORDER BY s.id`)
+    .all({ from, to }).find((x) => (x.pf || x.bf) && (x.pt || x.bt) && !!x.bf !== !!x.bt);
+  return s ? { key: 'e_merge_season', name, season: s.name } : null;
+}
 // Texte pflegen: nur Abweichungen vom Text im Code. *_base = Text im Code zum Zeitpunkt der Änderung.
 db.exec(`
 CREATE TABLE IF NOT EXISTS texts (
@@ -721,6 +767,13 @@ app.post('/auth/verify', (req, res) => {
   if (!row || row.expires_at < now()) {
     return authError(req, res, 400, 'page_bad_link', row && row.email);
   }
+  // Lässt sich die Person nicht mit dem Konto zusammenführen, bleibt der Link gültig, bis ein Admin das Hindernis beseitigt hat
+  {
+    const p = row.claim_code && db.prepare('SELECT id FROM users WHERE claim_code = ? AND pending = 1').get(row.claim_code), u = p && db.prepare('SELECT id FROM users WHERE email = ?').get(row.email);
+    const c = u && u.id !== p.id && mergeConflict(p.id, u.id);
+    // „/?claim=“ vergisst den persönlichen Link, damit die normale Anmeldung wieder geht
+    if (c) return res.status(409).type('html').send(authPage(req, row.email, `<p>${esc(M(req, c.key, c))}</p><a class="b" href="/?claim=">${esc(M(req, 'page_new_link'))}</a>`));
+  }
   db.prepare('DELETE FROM login_tokens WHERE token_hash = ?').run(row.token_hash);
   // Der Code wird beim Einlösen erneut geprüft: wurde er inzwischen erneuert, ist die Einladung ungültig
   const inviteClub = row.invite_code ? db.prepare('SELECT id FROM clubs WHERE invite_code = ?').get(row.invite_code) : null;
@@ -916,8 +969,10 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
   if (sole) return res.status(400).json({ error: M(req, 'e_delete_admin', { group: sole.name }) });
   const uid = req.user.id, email = req.user.email;
   db.transaction(() => {
-    for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(uid))
-      logEvent(m.club_id, 'account_delete', mName(m.club_id, uid));
+    for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(uid)) {
+      const o = openMoney(m.club_id, uid);
+      logEvent(m.club_id, 'account_delete', mName(m.club_id, uid), { ...(o.balance_cents ? { amount_cents: o.balance_cents } : {}), ...(o.waiting_cents ? { detail: String(o.waiting_cents) } : {}) });
+    }
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM login_tokens WHERE email = ?').run(email);
@@ -1016,6 +1071,8 @@ club.post('/self-claim', jsonOnly, (req, res) => {
   const uid = req.user.id, cid = req.club.id;
   // Nur Personen, die ausschließlich in dieser Gruppe angelegt sind, damit keine fremden Gruppendaten übernommen werden
   if (db.prepare('SELECT COUNT(*) n FROM memberships WHERE user_id = ?').get(p.id).n !== 1) return res.status(400).json({ error: M(req, 'e_nf') });
+  const conflict = mergeConflict(p.id, uid);
+  if (conflict) return res.status(409).json({ error: M(req, conflict.key, { ...conflict, name: p.name }) });
   db.transaction(() => {
     db.prepare('UPDATE penalties SET receiver_id = ? WHERE receiver_id = ?').run(uid, p.id);
     db.prepare('UPDATE penalties SET giver_id = ? WHERE giver_id = ?').run(uid, p.id);
@@ -1126,8 +1183,19 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
+  if (up.account_mode === 0 && req.club.account_mode && db.prepare("SELECT 1 FROM deposits WHERE club_id = ? AND status IN ('confirmed', 'pending')").get(req.club.id))
+    return res.status(400).json({ error: M(req, 'e_account_keep') });
+  // Eine Markierung im laufenden Zeitraum würde sonst auch alle künftigen Einträge dieser Person verdecken
+  if (up.account_mode && !req.club.account_mode && db.prepare('SELECT 1 FROM season_payments WHERE season_id = ?').get(currentSeason(req.club.id).id))
+    return res.status(400).json({ error: M(req, 'e_account_open_paid') });
+  // Frühere Konto-Zeit: Einzahlungen und Bezahlt-Markierungen können dasselbe Geld meinen
+  if (up.account_mode && !req.club.account_mode && db.prepare("SELECT 1 FROM deposits WHERE club_id = ? AND status = 'confirmed'").get(req.club.id)
+    && db.prepare('SELECT 1 FROM season_payments sp JOIN seasons s ON s.id = sp.season_id WHERE s.club_id = ?').get(req.club.id))
+    return res.status(400).json({ error: M(req, 'e_account_both') });
   const before = db.prepare('SELECT name, term_item, term_items, term_period, self_only, self_claim, account_mode, cashbook, games, win_points, stake_cents, tablet_balance, tablet_drinks, tablet_design, tablet_people FROM clubs WHERE id = ?').get(req.club.id);
   db.prepare(`UPDATE clubs SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), req.club.id);
+  // Beim Umschalten auf Konten bleibt das Geld aus bezahlten Zeiträumen in der Kasse
+  if (up.account_mode && !before.account_mode) db.prepare('UPDATE clubs SET cash_both = 1 WHERE id = ?').run(req.club.id);
   if (up.games && !before.games) {
     defaultGameTypes(req.club.id);
     // Ein Tablet, das hier bisher Getränke eingetragen hat, soll das weiter können
@@ -1190,6 +1258,11 @@ function accounts(cid) {
   for (const a of m.values()) a.open_count = a.open_count || 0;
   return m;
 }
+// Was zwischen Person und Gruppe noch offen ist: Guthaben positiv, Schulden negativ, dazu noch nicht bestätigte Einzahlungen
+function openMoney(cid, uid) {
+  if (db.prepare('SELECT account_mode a FROM clubs WHERE id = ?').get(cid).a) { const a = accounts(cid).get(uid); return { balance_cents: a ? a.balance_cents : 0, waiting_cents: a ? a.waiting_cents : 0 }; }
+  return { balance_cents: 0 - db.prepare(`SELECT COALESCE(SUM(p.amount_cents), 0) c ${OPEN_PEN} AND p.receiver_id = ?`).get(cid, uid).c, waiting_cents: 0 };
+}
 const accountOnly = (req, res, next) => req.club.account_mode ? next() : res.status(400).json({ error: M(req, 'e_account_off') });
 const centsOf = (v) => { const c = Math.round(Number(v)); return Number.isInteger(c) && c >= 1 && c <= 1000000 ? c : null; };
 const depRow = (d) => ({ id: d.id, user_id: d.user_id, amount_cents: d.amount_cents, note: d.note, status: d.status,
@@ -1225,6 +1298,18 @@ club.post('/deposits', accountOnly, jsonOnly, (req, res) => {
   logEvent(req.club.id, admin ? 'deposit_add' : 'deposit_report', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, uid), amount_cents: cents, detail: note });
   res.json({ ok: true, id: info.lastInsertRowid, status: admin ? 'confirmed' : 'pending' });
 });
+// Guthaben auszahlen (nur Admins, höchstens das vorhandene Guthaben): gespeichert als Einzahlung mit negativem Betrag
+club.post('/accounts/:uid/payout', accountOnly, adminOnly, jsonOnly, (req, res) => {
+  const uid = Number(req.params.uid), cents = centsOf(req.body.amount_cents), t = iso();
+  if (!cents) return res.status(400).json({ error: M(req, 'e_amount') });
+  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (cents > (accounts(req.club.id).get(uid) || { balance_cents: 0 }).balance_cents) return res.status(400).json({ error: M(req, 'e_payout_max') });
+  const note = clean(req.body.note, 80) || null;
+  const info = db.prepare("INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_by, created_at, decided_by, decided_at) VALUES (?, ?, ?, ?, 'confirmed', ?, ?, ?, ?)")
+    .run(req.club.id, uid, -cents, note, req.user.id, t, req.user.id, t);
+  logEvent(req.club.id, 'payout_add', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, uid), amount_cents: cents, detail: note });
+  res.json({ ok: true, id: info.lastInsertRowid });
+});
 // Admin: gemeldete Einzahlung bestätigen oder ablehnen
 club.post('/deposits/:id/:decision(confirm|reject)', accountOnly, adminOnly, jsonOnly, (req, res) => {
   const d = db.prepare('SELECT * FROM deposits WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
@@ -1241,7 +1326,7 @@ club.delete('/deposits/:id', accountOnly, jsonOnly, (req, res) => {
   if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
   if (!req.club.is_admin && !(d.status === 'pending' && d.created_by === req.user.id)) return res.status(403).json({ error: M(req, 'e_admin_only') });
   db.prepare('DELETE FROM deposits WHERE id = ?').run(d.id);
-  logEvent(req.club.id, 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: d.amount_cents, detail: d.status });
+  logEvent(req.club.id, d.amount_cents < 0 ? 'payout_delete' : 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: Math.abs(d.amount_cents), detail: d.status });
   res.json({ ok: true });
 });
 
@@ -1249,28 +1334,34 @@ club.delete('/deposits/:id', accountOnly, jsonOnly, (req, res) => {
 const cashOnly = (req, res, next) => req.club.cashbook ? next() : res.status(400).json({ error: M(req, 'e_cash_off') });
 const cashEdit = (req, res, next) => req.club.is_admin || req.club.is_treasurer ? next() : res.status(403).json({ error: M(req, 'e_cash_perm') });
 function cashState(cid) {
-  const c = db.prepare('SELECT account_mode, cashbook_since FROM clubs WHERE id = ?').get(cid);
+  const c = db.prepare('SELECT account_mode, cashbook_since, cash_both FROM clubs WHERE id = ?').get(cid);
   const since = c.cashbook_since || '1970-01-01';
+  // Einzahlungen mit negativem Betrag sind Auszahlungen von Guthaben.
   // Einnahmen: bestätigte Einzahlungen (Konto-Modus) bzw. als bezahlt markierte Zeiträume (Zeitraum-Modus), jeweils ab Start
-  const income = c.account_mode
+  const deposits = c.account_mode
     ? db.prepare(`SELECT d.id, 'deposit' kind, d.amount_cents, COALESCE(d.decided_at, d.created_at) at, COALESCE(m.display_name, u.name) who, d.note
         FROM deposits d JOIN users u ON u.id = d.user_id LEFT JOIN memberships m ON m.club_id = d.club_id AND m.user_id = d.user_id
         WHERE d.club_id = ? AND d.status = 'confirmed' AND COALESCE(d.decided_at, d.created_at) >= ?`).all(cid, since)
-    : db.prepare(`SELECT sp.season_id * 1000000 + sp.user_id id, 'payment' kind, (SELECT COALESCE(SUM(p.amount_cents), 0) FROM penalties p WHERE p.season_id = sp.season_id AND p.receiver_id = sp.user_id) amount_cents,
+    : [];
+  const payments = !c.account_mode || c.cash_both
+    ? db.prepare(`SELECT sp.season_id * 1000000 + sp.user_id id, 'payment' kind, (SELECT COALESCE(SUM(p.amount_cents), 0) FROM penalties p WHERE p.season_id = sp.season_id AND p.receiver_id = sp.user_id) amount_cents,
         sp.paid_at at, COALESCE(m.display_name, u.name) who, s.name note
         FROM season_payments sp JOIN seasons s ON s.id = sp.season_id JOIN users u ON u.id = sp.user_id
-        LEFT JOIN memberships m ON m.club_id = s.club_id AND m.user_id = sp.user_id WHERE s.club_id = ? AND sp.paid_at >= ?`).all(cid, since);
+        LEFT JOIN memberships m ON m.club_id = s.club_id AND m.user_id = sp.user_id WHERE s.club_id = ? AND sp.paid_at >= ?`).all(cid, since)
+    : [];
+  const income = [...deposits.filter((d) => d.amount_cents >= 0), ...payments];
+  const payouts = deposits.filter((d) => d.amount_cents < 0).map((d) => ({ ...d, kind: 'payout', amount_cents: -d.amount_cents }));
   const manual = db.prepare(`SELECT e.*, COALESCE(m.display_name, u.name) who FROM cash_entries e LEFT JOIN users u ON u.id = e.created_by
     LEFT JOIN memberships m ON m.club_id = e.club_id AND m.user_id = e.created_by WHERE e.club_id = ?`).all(cid);
   const sum = (a) => a.reduce((x, y) => x + y.amount_cents, 0);
-  const opening = sum(manual.filter((e) => e.kind === 'opening')), expenses = sum(manual.filter((e) => e.kind === 'expense')), inc = sum(income);
+  const opening = sum(manual.filter((e) => e.kind === 'opening')), expenses = sum(manual.filter((e) => e.kind === 'expense')) + sum(payouts), inc = sum(income);
   const consumed = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) c FROM penalties WHERE club_id = ? AND created_at >= ?').get(cid, since).c;
   const counts = manual.filter((e) => e.kind === 'count').sort((a, b) => b.created_at.localeCompare(a.created_at));
   const entries = [
-    ...income.map((i) => ({ id: null, kind: i.kind, amount_cents: i.amount_cents, date: i.at, who: i.who, note: i.note })),
+    ...[...income, ...payouts].map((i) => ({ id: null, kind: i.kind, amount_cents: i.amount_cents, date: i.at, who: i.who, note: i.note })),
     ...manual.map((e) => ({ id: e.id, kind: e.kind, amount_cents: e.amount_cents, expected_cents: e.expected_cents, date: e.entry_date, at: e.created_at, who: e.who, note: e.note })),
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || '').localeCompare(String(a.at || '')));
-  return { since: c.cashbook_since, balance_cents: opening + inc - expenses, opening_cents: opening, income_cents: inc, expense_cents: expenses,
+  return { since: c.cashbook_since, balance_cents: opening + inc - expenses, opening_cents: opening, income_cents: inc, expense_cents: expenses, payout_cents: sum(payouts),
     consumed_cents: consumed, last_count: counts[0] ? { counted_cents: counts[0].amount_cents, expected_cents: counts[0].expected_cents, date: counts[0].entry_date, who: counts[0].who } : null,
     entries: entries.slice(0, 300) };
 }
@@ -1286,6 +1377,11 @@ club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
   const date = String(req.body.date || '').slice(0, 10) || iso().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return res.status(400).json({ error: M(req, 'e_date') });
   const expected = kind === 'count' ? cashState(req.club.id).balance_cents : null;
+  // Es gibt nur einen Anfangsbestand: ein neuer ersetzt den bisherigen
+  if (kind === 'opening') for (const e of db.prepare("SELECT * FROM cash_entries WHERE club_id = ? AND kind = 'opening'").all(req.club.id)) {
+    db.prepare('DELETE FROM cash_entries WHERE id = ?').run(e.id);
+    logEvent(req.club.id, 'cash_delete', mName(req.club.id, req.user.id), { amount_cents: e.amount_cents, detail: JSON.stringify({ kind: e.kind, note: e.note }) });
+  }
   const info = db.prepare('INSERT INTO cash_entries (club_id, kind, amount_cents, expected_cents, note, entry_date, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .run(req.club.id, kind, c, expected, note, date, req.user.id, iso());
   logEvent(req.club.id, 'cash_' + kind, mName(req.club.id, req.user.id), { amount_cents: c, detail: kind === 'count' ? JSON.stringify({ expected }) : note });
@@ -1324,7 +1420,10 @@ club.delete('/users/:id', jsonOnly, (req, res) => {
   const m = db.prepare('SELECT is_admin FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id);
   if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
   if (m.is_admin && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
-  logEvent(req.club.id, id === req.user.id ? 'member_leave' : 'member_remove', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id) });
+  // Offenes Geld nicht stillschweigend verschwinden lassen: erst nach ausdrücklicher Bestätigung, der Betrag steht dann im Protokoll
+  const open = openMoney(req.club.id, id);
+  if ((open.balance_cents || open.waiting_cents) && req.body.force !== true) return res.status(409).json({ error: M(req, 'e_open_balance', { name: mName(req.club.id, id) }), ...open });
+  logEvent(req.club.id, id === req.user.id ? 'member_leave' : 'member_remove', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id), ...(open.balance_cents ? { amount_cents: open.balance_cents } : {}), ...(open.waiting_cents ? { detail: String(open.waiting_cents) } : {}) });
   db.prepare('DELETE FROM memberships WHERE club_id = ? AND user_id = ?').run(req.club.id, id);
   // Eine nicht angemeldete Person ohne weitere Mitgliedschaft: der persönliche Link wird ungültig
   const u = db.prepare('SELECT pending FROM users WHERE id = ?').get(id);
@@ -1437,6 +1536,7 @@ club.post('/penalties', jsonOnly, (req, res) => {
   const receiver = db.prepare('SELECT user_id FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, Number(req.body.receiver_id));
   const type = db.prepare('SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1').get(Number(req.body.type_id), req.club.id);
   if (!receiver || !type) return res.status(400).json({ error: M(req, 'e_person_type') });
+  if (isGuest(req.club.id, receiver.user_id)) return res.status(400).json({ error: M(req, 'e_guest_pay', { name: mName(req.club.id, receiver.user_id) }) });
   const recvPending = !!db.prepare('SELECT 1 FROM users WHERE id = ? AND pending = 1').get(receiver.user_id);
   if (req.club.self_only && receiver.user_id !== req.user.id && !(recvPending && req.club.is_admin))
     return res.status(403).json({ error: M(req, 'e_self_only', { items: req.club.term_items }) });
@@ -1804,6 +1904,9 @@ club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
   const cur = currentSeason(req.club.id);
   const last = db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NOT NULL ORDER BY id DESC LIMIT 1').get(req.club.id);
   if (!last) return res.status(400).json({ error: M(req, 'e_no_undo') });
+  // Mit Kassenbuch: bezahlte Beträge stehen in der Kasse und dürfen nicht nebenbei verschwinden
+  if (req.club.cashbook && db.prepare(`SELECT 1 FROM season_payments sp WHERE sp.season_id IN (?, ?) AND EXISTS (SELECT 1 FROM penalties p WHERE p.season_id = sp.season_id AND p.receiver_id = sp.user_id AND p.amount_cents > 0)`).get(last.id, cur.id))
+    return res.status(409).json({ error: M(req, 'e_reopen_paid', { season: last.name }) });
   db.transaction(() => {
     db.prepare('UPDATE penalties SET season_id = ? WHERE season_id = ?').run(last.id, cur.id);
     // Beträge ändern sich durch das Zusammenführen, daher werden Bezahlt-Markierungen beider Zeiträume zurückgesetzt
@@ -1903,16 +2006,25 @@ tablet.delete('/people/:id', jsonOnly, manageOnly, (req, res) => {
   })();
   res.json({ ok: true });
 });
+// War die Verbindung weg, schickt das Tablet später nach: key verhindert Doppeltes, late_ms ist die Verspätung
+const tabletKey = (req) => (/^[\w-]{8,40}$/.test(String(req.body.key || '')) ? String(req.body.key) : null);
+const tabletAt = (req) => new Date(now() - Math.min(7 * 864e5, Math.max(0, Math.round(Number(req.body.late_ms)) || 0))).toISOString();
+// Pro Gruppe gesucht, nicht pro Tablet: ein neu verbundenes Tablet schickt seine Warteliste mit denselben Kennungen
+const knownKey = (table, req, key) => key && db.prepare(`SELECT id FROM ${table} WHERE club_id = ? AND client_key = ?`).get(req.club.id, key);
 // Spiele am Tablet: nur das Ergebnis, ohne Buchungen. Löschen können danach nur Admins (oder das Tablet selbst 2 Minuten lang).
 tablet.post('/games', jsonOnly, (req, res) => {
   const cid = req.club.id;
   if (!req.club.games) return res.status(404).json({ error: M(req, 'e_nf') });
+  const key = tabletKey(req), seen = knownKey('games', req, key);
+  if (seen) return res.json({ ok: true, id: seen.id });
   const b = { type_id: req.body.type_id, a: req.body.a, b: req.body.b, la: req.body.la, lb: req.body.lb, extra: req.body.extra }, g = parseGame(cid, b);
   if (g.error) return res.status(400).json({ error: M(req, g.error) });
   if (tooFast(req.tablet.id)) return res.status(429).json({ error: M(req, 'e_tablet_fast') });
   const id = db.transaction(() => {
     logEvent(cid, 'game_add', 'Tablet', { detail: gameText(cid, g.type.name, g.A, g.B, b.la, b.lb) });
-    return insertGame(cid, b, g, { by: 0, tablet: req.tablet.id, at: iso() });
+    const gid = insertGame(cid, b, g, { by: 0, tablet: req.tablet.id, at: tabletAt(req) });
+    if (key) db.prepare('UPDATE games SET client_key = ? WHERE id = ?').run(key, gid);
+    return gid;
   })();
   res.json({ ok: true, id });
 });
@@ -1923,12 +2035,15 @@ tablet.delete('/games/:id', jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 tablet.post('/entries', jsonOnly, (req, res) => {
+  const key = tabletKey(req), seen = knownKey('penalties', req, key);
+  if (seen) return res.json({ ok: true, id: seen.id, balance_cents: tabletBalance(req.club, Number(req.body.person_id)) });
   const c = req.club, uid = Number(req.body.person_id), type = tabletTypes(c).find((x) => x.id === Number(req.body.type_id));
   if (!type || isGuest(c.id, uid) || !db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(c.id, uid)) return res.status(400).json({ error: M(req, 'e_person_type') });
   if (tooFast(req.tablet.id)) return res.status(429).json({ error: M(req, 'e_tablet_fast') });
   // Zählt als eigener Eintrag der Person, damit sie ihn in ihrer App selbst löschen kann
-  const id = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, created_at, tablet_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`)
-    .run(c.id, currentSeason(c.id).id, uid, uid, type.id, type.name, type.amount_cents, iso(), req.tablet.id).lastInsertRowid;
+  const season = currentSeason(c.id), late = tabletAt(req), at = late < season.started_at ? iso() : late; // nie vor Beginn des laufenden Zeitraums
+  const id = db.prepare(`INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_id, type_name, amount_cents, quantity, created_at, tablet_id, client_key) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`)
+    .run(c.id, season.id, uid, uid, type.id, type.name, type.amount_cents, at, req.tablet.id, key).lastInsertRowid;
   const n = mName(c.id, uid);
   logEvent(c.id, 'add', n, { receiver_name: n, giver_name: n, type_name: type.name, quantity: 1, amount_cents: type.amount_cents, detail: 'tablet' });
   if (c.self_only) learnQuick(c.id, uid, type.id);
@@ -1940,6 +2055,23 @@ tablet.delete('/entries/:id', jsonOnly, (req, res) => {
   db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
   const n = mName(req.club.id, p.receiver_id);
   logEvent(req.club.id, 'delete', n, { receiver_name: n, giver_name: n, type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, detail: 'tablet' });
+  res.json({ ok: true });
+});
+// Zurückgenommen, bevor klar war, ob der Eintrag angekommen ist: anhand der Kennung löschen. Gibt es ihn nicht, ist auch gut.
+tablet.delete('/games/key/:key', jsonOnly, (req, res) => {
+  const x = knownKey('games', req, req.params.key), g = x && db.prepare('SELECT * FROM games WHERE id = ?').get(x.id);
+  if (g && db.prepare('SELECT 1 FROM penalties WHERE game_id = ? AND season_id != ?').get(g.id, currentSeason(req.club.id).id)) return res.status(400).json({ error: M(req, 'e_tablet_undo') });
+  if (g) removeGame(g, 'Tablet');
+  res.json({ ok: true });
+});
+tablet.delete('/entries/key/:key', jsonOnly, (req, res) => {
+  const x = knownKey('penalties', req, req.params.key), p = x && db.prepare('SELECT * FROM penalties WHERE id = ?').get(x.id);
+  if (p && p.season_id !== currentSeason(req.club.id).id) return res.status(400).json({ error: M(req, 'e_tablet_undo') });
+  if (p) {
+    db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
+    const n = mName(req.club.id, p.receiver_id);
+    logEvent(req.club.id, 'delete', n, { receiver_name: n, giver_name: n, type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, detail: 'tablet' });
+  }
   res.json({ ok: true });
 });
 // Das Skript bekommt eine Prüfsumme in die Adresse: Zwischenspeicher (Browser, Cloudflare) liefern nach einem Update sonst noch das alte

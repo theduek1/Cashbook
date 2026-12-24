@@ -21,12 +21,67 @@ let data = null, texts = {}, screen = '', timer = null, busy = false, note = '',
 const t = (k, p = {}) => String(texts['tb_' + k] ?? '').replace(/\{(\w+)\}/g, (m, n) => p[n] ?? m);
 
 async function api(method, path, body) {
-  const r = await fetch('/api/tablet' + path, { method, cache: 'no-store', headers: { 'X-Lang': LANG, ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
-  const d = await r.json().catch(() => ({}));
+  // Nach 15 Sekunden gilt der Server als nicht erreichbar
+  const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), 15000);
+  const r = await fetch('/api/tablet' + path, { method, cache: 'no-store', signal: ctl.signal, headers: { 'X-Lang': LANG, ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => null).finally(() => clearTimeout(h));
+  if (d === null) throw new Error('net'); // Fehlerseite statt Antwort, z. B. vom vorgeschalteten Dienst
   if (d.texts) texts = d.texts;
   if (!r.ok) { const e = new Error(d.error || String(r.status)); e.status = r.status; throw e; }
   return d;
 }
+// ---- Einträge ohne Verbindung ----
+// Bleiben am Tablet gespeichert und werden nachgeschickt. Die Kennung (key) sorgt dafür, dass nichts doppelt ankommt.
+const isNet = (e) => !e.status || e.status >= 500;
+const readList = (k) => { try { const l = JSON.parse(store.get(k) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+let queue = readList('tabletQueue'), lost = readList('tabletLost'), flushing = null;
+const putQueue = () => { store.set('tabletQueue', JSON.stringify(queue)); store.set('tabletLost', JSON.stringify(lost)); };
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''));
+const sent = new Map(); // key -> id, damit „Rückgängig“ auch nach dem Nachtragen geht
+// Speichern: liefert { id } oder, ohne Verbindung, { key, queued: true }
+async function submit(path, body, what) {
+  const key = newKey();
+  try { return { ...(await api('POST', path, { ...body, key })), key }; }
+  catch (e) { if (!isNet(e) && e.status !== 429) throw e; queue.push({ key, path, body, what, at: Date.now() }); putQueue(); return { key, queued: true }; }
+}
+// Rückgängig. Liegt der Eintrag noch in der Warteliste, kann er trotzdem schon angekommen sein (nur die Antwort ging verloren):
+// statt ihn nur zu streichen, wird die Rücknahme mit derselben Kennung nachgeschickt.
+async function revoke(path, r) {
+  if (flushing) await flushing;
+  const x = queue.find((y) => y.key === r.key);
+  if (x) { x.cancel = true; putQueue(); sync(); return; }
+  await api('DELETE', path + '/' + (r.id || sent.get(r.key)));
+}
+function flush() {
+  if (!flushing && queue.length) flushing = flushNow().finally(() => { flushing = null; });
+  return flushing;
+}
+// Höchstens 30 pro Minute, damit neue Eingaben nicht an der Grenze des Servers (40 pro Minute) scheitern
+let pause = 0;
+async function flushNow() {
+  let n = 0;
+  if (Date.now() < pause) return 0;
+  for (const x of [...queue]) {
+    if (n >= 30) { pause = Date.now() + 60000; break; }
+    if (x.cancel) {
+      try { await api('DELETE', x.path + '/key/' + x.key); }
+      catch (e) { if (e.status === 429) pause = Date.now() + 30000; if (!e.status || e.status === 401 || e.status === 429) break; if (e.status >= 500) continue; lost.push({ what: x.what, why: e.message, undo: true }); }
+      queue = queue.filter((y) => y.key !== x.key); putQueue(); n++; continue;
+    }
+    try { const r = await api('POST', x.path, { ...x.body, key: x.key, late_ms: Math.max(0, Date.now() - x.at) }); sent.set(x.key, r.id); }
+    catch (e) {
+      if (e.status === 429) pause = Date.now() + 30000;
+      if (!e.status || e.status === 401 || e.status === 429) break; // später weiter
+      if (e.status >= 500) continue;
+      lost.push({ what: x.what, why: e.message }); // vom Server abgelehnt, z. B. Person inzwischen entfernt
+    }
+    queue = queue.filter((y) => y.key !== x.key); putQueue(); n++;
+  }
+  return n;
+}
+const sync = async () => { if (!queue.length || !data) return; const n = await flush(); if (n && idle()) { try { await load(); if (noteErr) { note = ''; noteErr = false; } } catch {} if (idle()) home(); } };
+const waiting = () => queue.filter((x) => !x.cancel).length;
+const queueText = () => t(waiting() === 1 ? 'queue1' : 'queue', { n: waiting() });
 const after = (ms, f) => { clearTimeout(timer); timer = setTimeout(f, ms); };
 const balance = (c) => (c === undefined ? '' : `<div class="sub">${esc(c < 0 ? t('debt', { a: eur(-c) }) : t('balance', { a: eur(c) }))}</div>`);
 const message = (m, err) => { note = m; noteErr = !!err; const el = $('#note'); if (el) { el.textContent = m; el.className = err ? 'err' : 'sub'; } };
@@ -36,14 +91,14 @@ const idle = () => screen === 'who' || screen === 'table';
 async function load() {
   const d = await api('GET', '');
   // Nach einem Update die neue Oberfläche holen, aber nur, wenn gerade niemand etwas auswählt
-  if (data && d.version !== data.version && idle()) return location.reload();
+  if (data && d.version !== data.version && idle() && !(queue.length && !store.get('tabletQueue'))) return location.reload();
   data = d; document.title = d.club; setDesign(d.design);
 }
 // Startseite: mit Spielen die Tabelle, sonst die Namensauswahl für Getränke
 const home = () => (data.games ? table() : who());
-const footer = (extra = '') => `<footer><div id="note" class="${noteErr ? 'err' : 'sub'}" role="status">${esc(note)}</div>${extra}</footer>`;
+const footer = (extra = '') => `<footer><div class="grow"><div id="note" class="${noteErr ? 'err' : 'sub'}" role="status">${esc(note)}</div>${waiting() ? `<div class="sub" id="queue">${esc(queueText())}</div>` : ''}${lost.length ? `<div class="lost">${lost.map((x) => `<div class="err">${esc(t(x.undo ? 'lost_undo' : 'lost', x))}</div>`).join('')}</div>` : ''}</div>${lost.length ? `<button type="button" id="lostok">${esc(t('ok'))}</button>` : ''}${extra}</footer>`;
 const fullBtn = () => (document.fullscreenEnabled && !document.fullscreenElement ? `<button type="button" id="full">${esc(t('full'))}</button>` : '');
-const bindFull = () => { if ($('#full')) $('#full').onclick = () => document.documentElement.requestFullscreen().catch(() => {}); };
+const bindFull = () => { if ($('#lostok')) $('#lostok').onclick = () => { lost = []; putQueue(); home(); }; if ($('#full')) $('#full').onclick = () => document.documentElement.requestFullscreen().catch(() => {}); };
 const names = (l) => l.join(' & ');
 function dayText(at) {
   const d = new Date(at), n = new Date(), loc = { de: 'de-DE', en: 'en-GB', it: 'it-IT' }[LANG], day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -104,7 +159,7 @@ function newPlayer(m) {
       if (!data.people.some((p) => p.id === id)) data.people.push({ id, name, guest: true, removable: true });
       const a = [...m.a], b = [...m.b]; if (a.length < m.size) a.push(id); else if (b.length < m.size) b.push(id);
       players({ ...m, a, b });
-    } catch (er) { if (er.status === 401) locked(); else { $('#ns').disabled = false; message(er.status ? er.message : t('offline'), true); } }
+    } catch (er) { if (er.status === 401) locked(); else { $('#ns').disabled = false; message(isNet(er) ? t('offline_try') : er.message, true); } }
     busy = false;
   };
 }
@@ -120,7 +175,7 @@ function editPlayers(m) {
     if (busy) return; busy = true;
     const id = Number(el.dataset.e), k = el.dataset.k; note = ''; noteErr = false;
     try { await (k === 'del' ? api('DELETE', '/people/' + id) : api('PATCH', '/people/' + id, { hidden: k === 'hide' })); await load(); }
-    catch (e) { if (e.status === 401) { busy = false; return locked(); } note = e.status ? e.message : t('offline'); noteErr = true; }
+    catch (e) { if (e.status === 401) { busy = false; return locked(); } note = isNet(e) ? t('offline_try') : e.message; noteErr = true; }
     busy = false;
     const gone = (u) => { const p = data.people.find((x) => x.id === u); return !p || p.hidden; };
     if (screen === 'edit') editPlayers({ ...m, a: m.a.filter((u) => !gone(u)), b: m.b.filter((u) => !gone(u)) });
@@ -143,24 +198,24 @@ function result(m) {
   $('#save').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); $('#save').disabled = true;
     const extra = {}; if (type.x01) for (const u of [...m.a, ...m.b]) if (m.x[u]) extra[u] = { n180: m.x[u] };
-    try { const r = await api('POST', '/games', { type_id: m.type, a: m.a, b: m.b, la: m.la, lb: m.lb, extra }); lastType = m.type; saved(m, type, r.id, won); }
-    catch (e) { if (e.status === 401) locked(); else { $('#save').disabled = false; message(e.status ? e.message : t('offline'), true); after(45 * 60000, home); } }
+    try { const r = await submit('/games', { type_id: m.type, a: m.a, b: m.b, la: m.la, lb: m.lb, extra }, `${pSide(m.a)} ${m.la}:${m.lb} ${pSide(m.b)}`); lastType = m.type; saved(m, type, r, won); }
+    catch (e) { if (e.status === 401) locked(); else { $('#save').disabled = false; message(e.message, true); after(45 * 60000, home); } }
     busy = false;
   };
 }
-function saved(m, type, id, won) {
+function saved(m, type, r, won) {
   screen = 'done';
   app.innerHTML = `<div class="mid"><div class="sub">${esc(t('g_saved', { type: type.name }))}</div><div class="final">${m.la} : ${m.lb}</div><h1 role="status">${esc(t(won.length > 1 ? 'g_wins' : 'g_win', { name: pSide(won) }))}</h1>
     <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" id="ok">${esc(t('g_table'))}</button><button type="button" class="go" id="again">${esc(t('g_again'))}</button></div></div>
-    <footer style="justify-content:center"><div id="note" class="sub">${esc(t('g_auto'))}</div></footer>`;
+    <footer style="justify-content:center"><div id="note" class="sub" role="status">${esc(t(r.queued ? 'queued' : 'g_auto'))}</div></footer>`;
   const back = () => { home(); refresh(); };
   after(15000, back);
   $('#ok').onclick = back;
   $('#again').onclick = () => { load().catch(() => {}); result({ ...m, la: 0, lb: 0, x: {} }); };
   $('#undo').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); app.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-    try { await api('DELETE', '/games/' + id); result(m); }
-    catch (e) { if (e.status === 401) locked(); else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.status ? e.message : t('offline'), true); after(8000, back); } }
+    try { await revoke('/games', r); result(m); }
+    catch (e) { if (e.status === 401) locked(); else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(isNet(e) ? t('offline_try') : e.message, true); after(8000, back); } }
     busy = false;
   };
 }
@@ -186,10 +241,10 @@ function drink(p) {
   after(30000, home); // niemand tippt weiter: zurück zur Auswahl
   app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); app.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-    try { done(p, data.types.find((x) => x.id === Number(b.dataset.t)), await api('POST', '/entries', { person_id: p.id, type_id: Number(b.dataset.t) })); }
+    try { done(p, data.types.find((x) => x.id === Number(b.dataset.t)), await submit('/entries', { person_id: p.id, type_id: Number(b.dataset.t) }, `${p.name}, ${data.types.find((x) => x.id === Number(b.dataset.t)).name}`)); }
     catch (e) {
       if (e.status === 401) locked();
-      else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.status ? e.message : t('offline'), true); after(30000, home); }
+      else { app.querySelectorAll('button').forEach((x) => { x.disabled = false; }); message(e.message, true); after(30000, home); }
     }
     busy = false;
   }; });
@@ -199,14 +254,14 @@ function done(p, type, r) {
   app.innerHTML = `<div class="mid"><svg viewBox="0 0 112 112" fill="none" aria-hidden="true"><circle cx="56" cy="56" r="56" fill="var(--accent)"/><path d="M33 58l16 16 31-34" stroke="var(--on-accent)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h1 role="status">${esc(t('done', { item: type.name, name: p.name }))}</h1>${balance(r.balance_cents)}
     <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" class="go" id="ok">${esc(t('ok'))}</button></div></div>
-    <footer style="justify-content:center"><div id="note" class="sub">${esc(t('auto'))}</div></footer>`;
+    <footer style="justify-content:center"><div id="note" class="sub" role="status">${esc(t(r.queued ? 'queued' : 'auto'))}</div></footer>`;
   const back = () => { home(); refresh(); };
-  after(5000, back);
+  after(r.queued ? 9000 : 5000, back);
   $('#ok').onclick = back;
   $('#undo').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); $('#undo').disabled = true;
-    try { await api('DELETE', '/entries/' + r.id); note = t('undone'); noteErr = false; back(); }
-    catch (e) { if (e.status === 401) locked(); else { $('#undo').disabled = false; message(e.status ? e.message : t('offline'), true); after(8000, back); } }
+    try { await revoke('/entries', r); note = t('undone'); noteErr = false; back(); }
+    catch (e) { if (e.status === 401) locked(); else { $('#undo').disabled = false; message(isNet(e) ? t('offline_try') : e.message, true); after(8000, back); } }
     busy = false;
   };
 }
@@ -220,13 +275,14 @@ function setup(code) {
   $('#set').onclick = async () => {
     $('#set').disabled = true;
     try { await api('POST', '/activate', { code }); await start(); }
-    catch (e) { if ($('#set')) $('#set').disabled = false; message(e.status ? e.message : t('offline'), true); }
+    catch (e) { if ($('#set')) $('#set').disabled = false; message(isNet(e) ? t('offline_try') : e.message, true); }
   };
 }
 // Im Hintergrund aktuell halten: neue Personen, Preise, Sperre
 async function refresh() {
   if (!idle() && screen !== 'locked' && screen !== 'offline') return;
   try {
+    if (data) await flush();
     const was = noteErr; await load(); if (was) { note = ''; noteErr = false; }
     if (idle() || screen === 'locked' || screen === 'offline') home();
   } catch (e) {
@@ -235,7 +291,7 @@ async function refresh() {
   }
 }
 async function start() {
-  try { await load(); home(); }
+  try { await load(); home(); sync(); }
   catch (e) {
     if (e.status === 401) return locked();
     screen = 'offline'; app.innerHTML = '<div class="mid"><p class="sub">…</p></div>'; setTimeout(() => { if (screen === 'offline') start(); }, 5000);
@@ -247,5 +303,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('click', awake, { once: true });
 document.addEventListener('fullscreenchange', () => { if (idle()) home(); });
 setInterval(refresh, 60000);
+setInterval(sync, 15000);
+window.addEventListener('online', sync);
 awake();
 if (link) api('GET', '').catch(() => {}).then(() => setup(link[2])); else start();

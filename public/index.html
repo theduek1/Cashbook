@@ -112,6 +112,7 @@ dialog:has(.txform){width:min(680px,94vw)}
 dialog .chips button{background:none;color:var(--ink);border-color:var(--line);border-radius:99px;padding:6px 14px}
 dialog .chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 dialog .chips .addg{border-style:dashed;color:var(--accent)}#ggf[hidden]{display:none}
+#dce:empty{display:none}#dok:disabled,#dc:disabled{opacity:.6;cursor:default}
 [data-quick]:disabled{opacity:.5;cursor:default}
 dialog .chips button:disabled{opacity:.35;cursor:default}
 .legs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
@@ -306,7 +307,37 @@ de: {
   audit_del: '{a} hat einen Eintrag gelöscht: {r}, {what}, eingetragen von {g}', audit_close: '{a} hat abgerechnet{detail}', audit_reopen: '{a} hat die Abrechnung rückgängig gemacht{detail}',
   audit_note: 'Zeigt die letzten 500 Vorgänge, auch gelöschte Einträge. Das Protokoll ist für alle Mitglieder sichtbar.',
   cat_name_ph: 'Name, z. B. Kaffee', cat_amount_ph: 'Betrag in €', add: 'Hinzufügen', name_aria: 'Name', amount_aria: 'Betrag in Euro', hide: 'Ausblenden', show: 'Einblenden',
-  cat_note: 'Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.', paid_later: 'Als bezahlt markieren lässt sich eine Person erst, wenn der Zeitraum abgerechnet ist.', bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
+  cat_note: 'Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.', paid_later: 'Als bezahlt markieren lässt sich eine Person erst, wenn der Zeitraum abgerechnet ist.', net_error: 'Keine Verbindung zum Server.',
+    net_save: 'Keine Verbindung zum Server. Bitte prüfe kurz, ob es gespeichert wurde, bevor du es nochmal versuchst.',
+    net_saved: 'Gespeichert. Die Anzeige konnte aber nicht aktualisiert werden.',
+    pay_btn: 'Guthaben auszahlen',
+    pay_hint: 'Höchstens {amount}. Der Betrag wird vom Guthaben abgezogen, im Kassenbuch erscheint er als Ausgabe.',
+    pay_done: 'Auszahlung erfasst.',
+    acc_payout: 'Auszahlung',
+    pay_del_q: 'Auszahlung über {amount} löschen?',
+    pay_max: 'Höchstens {amount} möglich.',
+    cash_k_payout: 'Auszahlung',
+    rm_warn: 'Es ist noch Geld offen',
+    rm_credit: '{name} hat noch {amount} Guthaben.',
+    rm_debt: 'Bei {name} sind noch {amount} offen.',
+    rm_wait: 'Eine gemeldete Einzahlung über {amount} wartet noch auf Bestätigung.',
+    rm_tip: 'Am besten klärst du das vorher. Danach erscheint der Betrag in keiner Übersicht mehr, er steht nur noch im Protokoll.',
+    rm_tip_pay: 'Zum Auszahlen in der Übersicht auf die Person tippen, dann auf „Guthaben auszahlen“.',
+    rm_force: 'Trotzdem entfernen',
+    leave_force: 'Trotzdem verlassen',
+    cash_opening_replace: 'Bisher eingetragen: {amount}. Der neue Betrag ersetzt ihn.',
+    audit_payout_add: '{a} hat {r} Guthaben ausgezahlt: {amount}',
+    audit_payout_delete: '{a} hat eine Auszahlung an {r} gelöscht: {amount}',
+    tb_offline_try: 'Keine Verbindung. Bitte gleich nochmal versuchen.',
+    tb_queued: 'Am Tablet gespeichert. Wird automatisch nachgetragen, sobald der Server erreichbar ist.',
+    tb_queue1: '1 Eintrag wartet auf die Verbindung.',
+    tb_queue: '{n} Einträge warten auf die Verbindung.',
+    tb_lost_undo: 'Rücknahme hat nicht geklappt, es bleibt eingetragen: {what}. {why}',
+    tb_lost: 'Nicht nachgetragen: {what}. {why}',
+    rm_wait_log: 'wartende Einzahlung',
+    arch_acc: 'Aus der Zeit vor dem Konto pro Person. Setzt du eine Markierung zurück, gilt der Betrag im Konto wieder als offen. Wurde er wirklich bezahlt, erfasse ihn danach als Einzahlung.',
+    done_anyway: 'Der Vorgang wurde ausgeführt.',
+    bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
   back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Bezahlt', reset: 'Zurücksetzen',
   still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
   running: 'laufend', to_today: 'heute', paid_of: '{p} von {n} bezahlt', view: 'Ansehen',
@@ -422,7 +453,37 @@ en: {
   audit_del: '{a} deleted an entry: {r}, {what}, entered by {g}', audit_close: '{a} settled up{detail}', audit_reopen: '{a} undid the settlement{detail}',
   audit_note: 'Shows the last 500 actions, including deleted entries. The log is visible to all members.',
   cat_name_ph: 'Name, e.g. Coffee', cat_amount_ph: 'Amount in €', add: 'Add', name_aria: 'Name', amount_aria: 'Amount in euros', hide: 'Hide', show: 'Show',
-  cat_note: 'Hidden entries can no longer be chosen. Entries already booked keep their original name and amount.', paid_later: 'A person can only be marked as paid once the period has been settled.', bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
+  cat_note: 'Hidden entries can no longer be chosen. Entries already booked keep their original name and amount.', paid_later: 'A person can only be marked as paid once the period has been settled.', net_error: 'No connection to the server.',
+    net_save: 'No connection to the server. Please check whether it was saved before trying again.',
+    net_saved: 'Saved, but the display could not be refreshed.',
+    pay_btn: 'Pay out credit',
+    pay_hint: 'At most {amount}. The amount is deducted from the credit and appears as an expense in the cash book.',
+    pay_done: 'Payout recorded.',
+    acc_payout: 'Payout',
+    pay_del_q: 'Delete payout of {amount}?',
+    pay_max: 'At most {amount} possible.',
+    cash_k_payout: 'Payout',
+    rm_warn: 'There is still money open',
+    rm_credit: '{name} still has a credit of {amount}.',
+    rm_debt: '{name} still owes {amount}.',
+    rm_wait: 'A reported deposit of {amount} is still waiting for confirmation.',
+    rm_tip: 'It is best to settle this first. Afterwards the amount no longer appears in any overview, only in the log.',
+    rm_tip_pay: 'To pay it out, tap the person in the overview, then “Pay out credit”.',
+    rm_force: 'Remove anyway',
+    leave_force: 'Leave anyway',
+    cash_opening_replace: 'Entered so far: {amount}. The new amount replaces it.',
+    audit_payout_add: '{a} paid out credit to {r}: {amount}',
+    audit_payout_delete: '{a} deleted a payout to {r}: {amount}',
+    tb_offline_try: 'No connection. Please try again in a moment.',
+    tb_queued: 'Saved on the tablet. It will be added automatically as soon as the server can be reached.',
+    tb_queue1: '1 entry is waiting for the connection.',
+    tb_queue: '{n} entries are waiting for the connection.',
+    tb_lost_undo: 'Could not be undone, it remains entered: {what}. {why}',
+    tb_lost: 'Not added: {what}. {why}',
+    rm_wait_log: 'waiting deposit',
+    arch_acc: 'From the time before accounts per person. If you reset a mark, the amount counts as open in the account again. If it was really paid, record it as a deposit afterwards.',
+    done_anyway: 'The action was carried out.',
+    bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
   back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Paid', reset: 'Reset',
   still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
   running: 'running', to_today: 'today', paid_of: '{p} of {n} paid', view: 'View',
@@ -538,7 +599,37 @@ it: {
   audit_del: '{a} ha eliminato una voce: {r}, {what}, registrata da {g}', audit_close: '{a} ha chiuso il conteggio{detail}', audit_reopen: '{a} ha annullato il conteggio{detail}',
   audit_note: 'Mostra le ultime 500 operazioni, comprese le voci eliminate. Il registro è visibile a tutti i membri.',
   cat_name_ph: 'Nome, es. Caffè', cat_amount_ph: 'Importo in €', add: 'Aggiungi', name_aria: 'Nome', amount_aria: 'Importo in euro', hide: 'Nascondi', show: 'Mostra',
-  cat_note: 'Le voci nascoste non possono più essere scelte. Le voci già registrate mantengono nome e importo originali.', paid_later: 'Una persona può essere segnata come pagata solo dopo la chiusura del periodo.', bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
+  cat_note: 'Le voci nascoste non possono più essere scelte. Le voci già registrate mantengono nome e importo originali.', paid_later: 'Una persona può essere segnata come pagata solo dopo la chiusura del periodo.', net_error: 'Nessuna connessione al server.',
+    net_save: 'Nessuna connessione al server. Controlla se è stato salvato prima di riprovare.',
+    net_saved: 'Salvato, ma la visualizzazione non è stata aggiornata.',
+    pay_btn: 'Paga il credito',
+    pay_hint: 'Al massimo {amount}. L’importo viene detratto dal credito e compare come spesa nel libro cassa.',
+    pay_done: 'Pagamento registrato.',
+    acc_payout: 'Pagamento del credito',
+    pay_del_q: 'Eliminare il pagamento di {amount}?',
+    pay_max: 'Possibili al massimo {amount}.',
+    cash_k_payout: 'Pagamento del credito',
+    rm_warn: 'Ci sono ancora importi aperti',
+    rm_credit: '{name} ha ancora un credito di {amount}.',
+    rm_debt: '{name} deve ancora {amount}.',
+    rm_wait: 'Un versamento segnalato di {amount} è ancora in attesa di conferma.',
+    rm_tip: 'È meglio chiarirlo prima. Dopo l’importo non compare più in nessuna panoramica, solo nel registro.',
+    rm_tip_pay: 'Per pagarlo, tocca la persona nella panoramica e poi «Paga il credito».',
+    rm_force: 'Rimuovi comunque',
+    leave_force: 'Esci comunque',
+    cash_opening_replace: 'Finora inserito: {amount}. Il nuovo importo lo sostituisce.',
+    audit_payout_add: '{a} ha pagato il credito a {r}: {amount}',
+    audit_payout_delete: '{a} ha eliminato un pagamento a {r}: {amount}',
+    tb_offline_try: 'Nessuna connessione. Riprova tra poco.',
+    tb_queued: 'Salvato sul tablet. Verrà aggiunto automaticamente appena il server è raggiungibile.',
+    tb_queue1: '1 voce attende la connessione.',
+    tb_queue: '{n} voci attendono la connessione.',
+    tb_lost_undo: 'Annullamento non riuscito, resta registrato: {what}. {why}',
+    tb_lost: 'Non aggiunto: {what}. {why}',
+    rm_wait_log: 'versamento in attesa',
+    arch_acc: 'Del periodo prima dei conti per persona. Se annulli un segno, l’importo risulta di nuovo aperto nel conto. Se è stato davvero pagato, registralo poi come versamento.',
+    done_anyway: 'L’operazione è stata eseguita.',
+    bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
   back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Pagato', reset: 'Reimposta',
   still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
   running: 'in corso', to_today: 'oggi', paid_of: '{p} su {n} pagati', view: 'Apri',
@@ -653,7 +744,7 @@ function penIcon(p) {
   const ty = state.types.find(x => x.id === p.type_id), drink = state.club.self_only || (ty && ty.kind === 'drink');
   return ico(drink ? 'cup' : 'fine', drink ? [0, 4, 2, 1][(p.type_id || 0) % 4] : 5);
 }
-const cashIcon = (e) => (modern() ? (e.kind === 'expense' ? ico('bag', 0) : e.kind === 'count' ? ico('check', 1) : ico('plus', 2)) : '');
+const cashIcon = (e) => (modern() ? (e.kind === 'expense' || e.kind === 'payout' ? ico('bag', 0) : e.kind === 'count' ? ico('check', 1) : ico('plus', 2)) : '');
 function dayHead(p, prev) {
   if (!modern()) return '';
   const k = (x) => new Date(x.created_at).toDateString(); if (prev && k(prev) === k(p)) return '';
@@ -712,11 +803,11 @@ function addSheet() {
     $('#mother').onclick = () => { $('#dlg').close(); giveDialog(me); };
     return;
   }
-  openDialog(`<h2 style="margin-top:0">+ ${esc(it.term_item)}</h2><label for="gp">${esc(t('g_player'))}</label><select id="gp">${[...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(u => `<option value="${u.id}" ${u.id === me ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
+  openDialog(`<h2 style="margin-top:0">+ ${esc(it.term_item)}</h2><label for="gp">${esc(t('g_player'))}</label><select id="gp">${state.users.filter(u => !u.guest).sort((a, b) => a.name.localeCompare(b.name)).map(u => `<option value="${u.id}" ${u.id === me ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
     <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(q)}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
-    () => { act(() => capi('POST', '/penalties', { receiver_id: Number($('#gp').value), type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
+    () => dact(() => capi('POST', '/penalties', { receiver_id: Number($('#gp').value), type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
 }
 
 // Als App geöffnet? (vom Startbildschirm bzw. als eigenes Fenster)
@@ -739,14 +830,21 @@ function installHint() {
 
 /*API*/
 async function api(method, url, body) {
-  const r = await fetch(url, { method, headers: { 'X-Lang': LANG, 'X-Mode': isApp() ? 'app' : 'browser', ...(body || method !== 'GET' ? {'Content-Type':'application/json'} : {}) }, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(data.error || t('error')); e.status = r.status; throw e; }
+  // net: Der Server war nicht erreichbar (kein Netz, Zeitüberschreitung, Fehlerseite des vorgeschalteten Dienstes)
+  const net = () => { const e = new Error(t(method === 'GET' ? 'net_error' : 'net_save')); e.net = true; return e; };
+  const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), 30000);
+  let r, data = null;
+  try {
+    r = await fetch(url, { method, signal: ctl.signal, headers: { 'X-Lang': LANG, 'X-Mode': isApp() ? 'app' : 'browser', ...(body || method !== 'GET' ? {'Content-Type':'application/json'} : {}) }, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
+    data = await r.json().catch(() => null);
+  } catch { throw net(); } finally { clearTimeout(h); }
+  if (!r.ok) { if (!data && r.status >= 500) throw net(); const e = new Error((data && data.error) || t('error')); e.status = r.status; e.data = data || {}; throw e; }
+  if (data === null) throw net();
   return data;
 }
 /*END-API*/
 /*LOGOUT*/
-async function doLogout() { await api('POST', '/api/logout'); state.me = null; renderLogin(); }
+async function doLogout() { try { await api('POST', '/api/logout'); } catch (e) { if (e.status !== 401) return toast(e.message); } state.me = null; renderLogin(); }
 /*END-LOGOUT*/
 
 const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login', q: '', sort: (['sum', 'first', 'last'].includes(LS.get('sort')) ? LS.get('sort') : 'sum') };
@@ -773,7 +871,8 @@ async function boot() {
   const jp = qp.get('join'), cp = qp.get('claim');
   if (jp) LS.set('pendingJoin', jp);
   if (cp) { LS.set('pendingClaim', cp); LS.del('pendingJoin'); }
-  if (jp || cp || qp.has('lang')) history.replaceState(null, '', location.pathname);
+  else if (qp.has('claim')) LS.del('pendingClaim'); // „/?claim=“: persönlichen Link vergessen
+  if (jp || qp.has('claim') || qp.has('lang')) history.replaceState(null, '', location.pathname);
   // Nur „nicht angemeldet“ (401) führt zur Anmeldeseite. Ist der Server kurz weg (z. B. Neustart beim Update),
   // bleibt die Anmeldung gültig: Hinweis zeigen und automatisch erneut versuchen.
   try { state.me = await api('GET', '/api/me'); } catch (e) { return e.status === 401 ? renderLogin() : renderOffline(); }
@@ -783,7 +882,7 @@ async function boot() {
   if (pj) {
     LS.del('pendingJoin');
     try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); }
-    catch (e) { toast(e.message); }
+    catch (e) { if (e.net) { LS.set('pendingJoin', pj); return renderOffline(); } toast(e.message); }
   }
   await enter();
 }
@@ -812,7 +911,7 @@ async function enter() {
     state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
   LS.set('club', state.clubId);
   state.tab = 'board'; state.seasonView = null; state.q = '';
-  try { await load(); } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); return; }
+  try { await load(); } catch (e) { if (e.status === 401) return renderLogin(); if (!e.net) toast(e.message); return renderOffline(); }
   if (state.club.claimable && state.club.claimable.length) return renderClaim();
   render();
 }
@@ -828,7 +927,7 @@ function renderClaim() {
     const p = c.claimable.find(x => x.id === Number(b.dataset.pick));
     openDialog(`<h2 style="margin-top:0">${esc(t('claim_confirm_title', { name: p.name }))}</h2><p>${esc(t('claim_confirm_text', { name: p.name }))}</p>`, t('claim_yes'), async () => {
       try { await capi('POST', '/self-claim', { person_id: p.id }); state.me = await api('GET', '/api/me'); toast(t('claim_done', { name: p.name })); enter(); }
-      catch (e) { toast(e.message); }
+      catch (e) { return e.message; }
     });
   });
   $('#nopick').onclick = async () => { try { await capi('POST', '/self-claim', { none: true }); enter(); } catch (e) { toast(e.message); } };
@@ -852,13 +951,42 @@ async function once(key, sel, fn) {
   const h = setTimeout(free, 15000);
   try { return await fn(); } finally { clearTimeout(h); free(); }
 }
-async function act(fn) {
+// Speichern und Anzeige auffrischen. Fehler kommen als Meldung unten; mit inDialog als Rückgabe, dann zeigt sie das offene Fenster.
+async function act(fn, inDialog) {
+  try { await fn(); }
+  catch (e) { if (e.status === 401) { renderLogin(); return; } if (inDialog) return e.message; toast(e.message); return; }
+  // Ab hier ist gespeichert: das Fenster kann schließen, ein Fehler beim Auffrischen darf nicht zum nochmaligen Speichern verleiten
+  if (inDialog) { refreshAll(); return; }
+  await refreshAll();
+}
+async function refreshAll() {
   try {
-    await fn();
     state.me = await api('GET', '/api/me');
-    if (!state.me.clubs.some(c => c.id === state.clubId)) return enter();
+    if (!state.me.clubs.some(c => c.id === state.clubId)) { await enter(); return; }
     await load(); render();
-  } catch (e) { if (e.status === 401) return renderLogin(); toast(e.message); }
+  } catch (e) { if (e.status === 401) { renderLogin(); return; } toast(t('net_saved')); }
+}
+const dact = (fn) => act(fn, true);
+// Laden fehlgeschlagen: Meldung mit „Erneut versuchen“ an Ort und Stelle
+function failBox(el, e, again) {
+  if (e.status === 401) return renderLogin();
+  el.innerHTML = `<p class="err" role="alert">${esc(e.message)}</p><button class="btn" id="vretry">${esc(t('retry'))}</button>`;
+  $('#vretry').onclick = again;
+}
+// Ungespeicherte Eingaben in „Gruppe“ und „Katalog“ überstehen das Neuzeichnen, wenn ein anderer Teil gespeichert wurde
+const EDIT_TABS = ['club', 'catalog'];
+const editFields = () => [...document.querySelectorAll('#view input, #view select')].filter(x => x.type !== 'search' && !x.readOnly && x.id !== 'msort');
+const fieldKey = (x) => x.id || (x.closest('[data-id]') ? x.closest('[data-id]').dataset.id + '|' + x.classList[0] : '');
+const isDirty = (x) => (x.type === 'checkbox' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? [...x.options].some(o => o.selected !== o.defaultSelected) && !(x.selectedIndex === 0 && ![...x.options].some(o => o.defaultSelected)) : x.value !== x.defaultValue);
+const keepFields = () => new Map(editFields().filter(x => fieldKey(x) && isDirty(x)).map(x => [fieldKey(x), x.type === 'checkbox' ? x.checked : x.value]));
+function restoreFields(only) {
+  if (!state.keep || !state.keep.size) return;
+  for (const x of editFields()) { const k = fieldKey(x); if (!state.keep.has(k) || (only && !only.includes(k))) continue;
+    if (x.type === 'checkbox') x.checked = state.keep.get(k); else if (x.tagName !== 'SELECT' || [...x.options].some(o => o.value === state.keep.get(k))) x.value = state.keep.get(k); }
+}
+// Gespeicherte Felder gelten nicht mehr als geändert
+function saved(sel) {
+  for (const x of document.querySelectorAll(sel)) { if (x.type === 'checkbox') x.defaultChecked = x.checked; else if (x.tagName === 'SELECT') [...x.options].forEach(o => { o.defaultSelected = o.selected; }); else x.defaultValue = x.value; }
 }
 
 // Anmeldelink in einem anderen Fenster geöffnet: beim Zurückkehren zur Anmeldeseite direkt weiter
@@ -924,9 +1052,9 @@ function renderWelcome() {
   bindLang();
   if (has) $('#wb').onclick = () => enter();
   $('#lo').onclick = doLogout;
-  if ($('#cf')) $('#cf').onsubmit = async (e) => { e.preventDefault();
+  if ($('#cf')) $('#cf').onsubmit = (e) => { e.preventDefault(); once('newgroup', '#cf button', async () => {
     try { const r = await api('POST', '/api/clubs', { name: $('#cvn').value, preset: $('#cvp').value }); state.me = await api('GET', '/api/me'); state.clubId = r.id; await enter(); }
-    catch (er) { toast(er.message); } };
+    catch (er) { toast(er.message); } }); };
   $('#jf').onsubmit = async (e) => { e.preventDefault();
     const code = $('#jc').value.trim().split('join=').pop().trim();
     try { const r = await api('POST', '/api/join', { code }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); await enter(); }
@@ -934,10 +1062,14 @@ function renderWelcome() {
 }
 
 function render() {
-  state.screen = 'app';
+  const at = `${state.clubId}|${state.tab}`;
+  state.keep = state.screen === 'app' && state.drawn === at && EDIT_TABS.includes(state.tab) && $('#view') ? keepFields() : null;
+  // Wer gerade in „Gruppe“ oder „Katalog“ tippt, behält beim Auffrischen den Cursor
+  const typing = state.keep && $('#view').contains(document.activeElement) ? fieldKey(document.activeElement) : '', caret = typing && document.activeElement.selectionStart;
+  state.drawn = at; state.screen = 'app';
   applyDesign(state.me.design);
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode && !(admin && state.seasons.some(x => x.closed_at && x.paid)) ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more')) state.tab = 'board';
   $('#app').innerHTML = modern() ? modernFrame(tabs) : `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
@@ -959,6 +1091,9 @@ function render() {
   $('#rename').onclick = accountDialog;
   if ($('#madd')) $('#madd').onclick = addSheet;
   ({ more: () => viewMore(tabs), board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames })[state.tab]();
+  restoreFields();
+  const again = typing && !$('#dlg').open && editFields().find(x => fieldKey(x) === typing);
+  if (again) { again.focus({ preventScroll: true }); try { if (caret != null) again.setSelectionRange(caret, caret); } catch {} }
 }
 
 // Suche ohne Groß-/Kleinschreibung und ohne Akzente
@@ -1006,7 +1141,7 @@ function viewBoard() {
     <div class="row">${avatar(u)}<div class="grow">${acc ? `<button class="who-link" data-acc="${u.id}">` : ''}<div class="name">${esc(u.name)}${u.id === me ? ' ' + esc(t('you')) : ''}${u.pending ? `<span class="badge">${esc(t(u.guest ? 'guest' : 'pending_badge'))}</span>` : ''}${acc && u.waiting_cents ? `<span class="badge warn">${esc(t('acc_waiting', { amount: eur(u.waiting_cents) }))}</span>` : ''}</div>
     ${acc ? (u.open_count ? `<div class="sub">${esc(t('acc_open_n', { items: nItems(u.open_count) }))}</div>` : '') : `<div class="sub">${esc(nItems(u.count))}</div>`}${acc ? '</button>' : ''}</div>
     ${acc ? accSum(u) : `<div class="sum">${eur(u.total_cents)}</div>`}
-    ${(() => { const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
+    ${(() => { if (u.guest) return ''; const q = state.club.self_only && quickType() && (u.id === me || (u.pending && isAdmin()));
       const g = !(state.club.self_only && u.id !== me && !(u.pending && isAdmin()));
       return q || g ? `<div class="acts">${q ? `<button class="btn" data-quick="${u.id}">+1 ${esc(quickType().name)}</button>` : ''}${g ? `<button class="btn${q ? ' alt' : ''}" data-give="${u.id}" aria-label="${esc(t('give_aria', { item: it.term_item, name: u.name }))}">+ ${esc(it.term_item)}</button>` : ''}</div>` : ''; })()}</div>`).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`)
       + (state.club.self_only ? `<p class="sub">${esc(t('self_only_note', { items: it.term_items }))}</p>` : '')
@@ -1026,16 +1161,16 @@ const isoDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6000
 async function viewCash() {
   const v = $('#view');
   if (!state.club.cashbook) { state.tab = 'board'; return render(); }
-  let c; try { c = await capi('GET', '/cash'); } catch (e) { v.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  let c; try { c = await capi('GET', '/cash'); } catch (e) { if (state.tab === 'cash') failBox(v, e, viewCash); return; }
   if (state.tab !== 'cash') return;
   const card = (label, val, cls = '') => `<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1 1 140px"><div class="sub">${esc(label)}</div><div class="sum ${cls}" style="font-size:20px">${val}</div></div>`;
   const diff = (d) => d === 0 ? t('cash_diff_ok') : d < 0 ? t('cash_diff_minus', { amount: eur(-d) }) : t('cash_diff_plus', { amount: eur(d) });
-  const sign = (e) => e.kind === 'expense' ? '−' : e.kind === 'count' ? '' : '+';
-  const row = (e) => `<div class="row">${cashIcon(e)}<div class="grow"><div>${esc(t('cash_k_' + e.kind))}${e.note ? ' · ' + esc(e.note) : ''}${e.kind === 'deposit' || e.kind === 'payment' ? ' · ' + esc(e.who || '') : ''}</div>
-    <div class="sub">${esc(day(e.date))}${e.kind !== 'deposit' && e.kind !== 'payment' && e.who ? ' · ' + esc(e.who) : ''}${e.kind === 'count' && e.expected_cents != null ? ' · ' + esc(diff(e.amount_cents - e.expected_cents)) : ''}</div></div>
-    <div class="sum ${e.kind === 'expense' ? '' : e.kind === 'count' ? 'zero' : 'credit'}">${sign(e)}${eur(e.amount_cents)}</div>
+  const sign = (e) => e.kind === 'expense' || e.kind === 'payout' ? '−' : e.kind === 'count' ? '' : '+';
+  const row = (e) => `<div class="row">${cashIcon(e)}<div class="grow"><div>${esc(t('cash_k_' + e.kind))}${e.note ? ' · ' + esc(e.note) : ''}${['deposit', 'payment', 'payout'].includes(e.kind) ? ' · ' + esc(e.who || '') : ''}</div>
+    <div class="sub">${esc(day(e.date))}${!['deposit', 'payment', 'payout'].includes(e.kind) && e.who ? ' · ' + esc(e.who) : ''}${e.kind === 'count' && e.expected_cents != null ? ' · ' + esc(diff(e.amount_cents - e.expected_cents)) : ''}</div></div>
+    <div class="sum ${e.kind === 'expense' || e.kind === 'payout' ? '' : e.kind === 'count' ? 'zero' : 'credit'}">${sign(e)}${eur(e.amount_cents)}</div>
     ${e.id && canCash() ? `<div class="btns"><button type="button" class="ghost small" data-cdel="${e.id}">${esc(t('delete'))}</button></div>` : ''}</div>`;
-  const pct = c.expense_cents ? Math.round(c.consumed_cents / c.expense_cents * 100) : null;
+  const spent = c.expense_cents - (c.payout_cents || 0), pct = spent ? Math.round(c.consumed_cents / spent * 100) : null; // Auszahlungen sind kein Einkauf
   v.innerHTML = `${modern() ? cashCard(c) : `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">${card(t('cash_balance'), (c.balance_cents < 0 ? '−' : '') + eur(Math.abs(c.balance_cents)), c.balance_cents < 0 ? '' : 'credit')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">${card(t('cash_income'), '+' + eur(c.income_cents), 'credit')}${card(t('cash_expenses'), '−' + eur(c.expense_cents))}</div>`}
     <p class="sub">${c.since ? esc(t('cash_since', { date: day(c.since) })) : ''}${c.opening_cents ? ' · ' + esc(t('cash_opening_line', { amount: eur(c.opening_cents) })) : ''}</p>
@@ -1044,14 +1179,14 @@ async function viewCash() {
     ${canCash() ? `<div class="acts" style="margin:10px 0;margin-left:0;flex-wrap:wrap"><button class="btn" id="cexp">${esc(t('cash_add_expense'))}</button><button class="btn alt" id="ccnt">${esc(t('cash_add_count'))}</button><button class="btn alt" id="copn">${esc(t('cash_add_opening'))}</button></div>` : ''}
     <h3>${esc(t('cash_entries'))}</h3>${c.entries.length ? c.entries.map(row).join('') : `<p class="sub">${esc(t('cash_empty'))}</p>`}`;
   if (!canCash()) return;
-  const save = async (body, msg) => { try { const r = await capi('POST', '/cash', body); toast(msg ? msg(r) : t('cash_saved')); viewCash(); } catch (e) { toast(e.message); } };
+  const save = async (body, msg) => { try { const r = await capi('POST', '/cash', body); toast(msg ? msg(r) : t('cash_saved')); viewCash(); } catch (e) { return e.message; } };
   $('#cexp').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_expense'))}</h2><label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off">
     <label for="cn">${esc(t('cash_what'))}</label><input id="cn" maxlength="80" placeholder="${esc(t('cash_what_ph'))}"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}">`, t('save'),
     () => save({ kind: 'expense', amount_cents: toCents($('#ca').value), note: $('#cn').value, date: $('#cd').value }), badAmount('#ca', 1));
   $('#ccnt').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_count'))}</h2><p class="sub">${esc(t('cash_expected', { amount: eur(c.balance_cents) }))}</p>
     <label for="ca">${esc(t('cash_counted'))}</label><input id="ca" inputmode="decimal" autocomplete="off">`, t('save'),
     () => save({ kind: 'count', amount_cents: toCents($('#ca').value), date: isoDay() }, (r) => t('cash_count_saved', { diff: diff(r.diff_cents) })), badAmount('#ca', 0));
-  $('#copn').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_opening'))}</h2><p class="sub">${esc(t('cash_opening_hint'))}</p>
+  $('#copn').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_opening'))}</h2><p class="sub">${esc(t('cash_opening_hint'))}</p>${c.entries.some(e => e.kind === 'opening') ? `<p><b>${esc(t('cash_opening_replace', { amount: eur(c.opening_cents) }))}</b></p>` : ''}
     <label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}">`, t('save'),
     () => save({ kind: 'opening', amount_cents: toCents($('#ca').value), note: null, date: $('#cd').value }), badAmount('#ca', 0));
   document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
@@ -1070,9 +1205,9 @@ async function walletDialog(uid) {
   const items = [...a.entries.map(p => ({ k: 'p', at: p.created_at, p })), ...a.deposits.map(d => ({ k: 'd', at: d.created_at, d }))].sort((x, y) => y.at.localeCompare(x.at));
   const row = (x) => x.k === 'p'
     ? `<div class="row"><div class="grow"><div>${x.p.quantity > 1 ? x.p.quantity + '× ' : ''}${esc(x.p.type_name)}</div><div class="sub">${esc(when(x.at))}</div></div><div class="sum">−${eur(x.p.amount_cents)}</div></div>`
-    : `<div class="row"><div class="grow"><div>${esc(t('acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}${x.d.status !== 'confirmed' ? `<span class="badge${x.d.status === 'pending' ? ' warn' : ''}">${esc(t('acc_' + x.d.status))}</span>` : ''}</div>
+    : `<div class="row"><div class="grow"><div>${esc(t(x.d.amount_cents < 0 ? 'acc_payout' : 'acc_deposit'))}${x.d.note ? ' · ' + esc(x.d.note) : ''}${x.d.status !== 'confirmed' ? `<span class="badge${x.d.status === 'pending' ? ' warn' : ''}">${esc(t('acc_' + x.d.status))}</span>` : ''}</div>
        <div class="sub">${esc(when(x.at))}${x.d.status === 'confirmed' ? ' · ' : ''}${esc(x.d.status !== 'confirmed' ? '' : (x.d.created_by_name && x.d.decided_by_name && x.d.created_by_name !== x.d.decided_by_name ? t('acc_confirmed_by', { name: x.d.decided_by_name }) : t('acc_by', { name: x.d.created_by_name || '' })))}</div></div>
-       <div class="sum ${x.d.status === 'confirmed' ? 'credit' : 'zero'}" ${x.d.status === 'rejected' || x.d.status === 'cancelled' ? 'style="text-decoration:line-through"' : ''}>+${eur(x.d.amount_cents)}</div>
+       <div class="sum ${x.d.amount_cents < 0 ? '' : x.d.status === 'confirmed' ? 'credit' : 'zero'}" ${x.d.status === 'rejected' || x.d.status === 'cancelled' ? 'style="text-decoration:line-through"' : ''}>${x.d.amount_cents < 0 ? '−' : '+'}${eur(Math.abs(x.d.amount_cents))}</div>
        <div class="btns">${x.d.status === 'pending' && admin ? `<button type="button" class="btn small" data-dc="${x.d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${x.d.id}">${esc(t('acc_reject'))}</button>` : ''}
        ${x.d.status === 'pending' && !admin && uid === me ? `<button type="button" class="ghost small" data-dx="${x.d.id}">${esc(t('acc_withdraw'))}</button>` : ''}
        ${x.d.status === 'confirmed' && admin ? `<button type="button" class="ghost small" data-dx="${x.d.id}" data-amt="${x.d.amount_cents}">${esc(t('acc_delete'))}</button>` : ''}</div></div>`;
@@ -1081,17 +1216,26 @@ async function walletDialog(uid) {
     <div class="sub">${esc(t('acc_balance'))}</div><div class="big sum ${b > 0 ? 'credit' : b === 0 ? 'zero' : modern() ? 'debt' : ''}">${b < 0 ? '−' : ''}${eur(Math.abs(b))} <span class="sub">${esc(b > 0 ? t('acc_credit') : b < 0 ? t('acc_debt') : t('acc_even'))}</span></div>
     ${a.open_count ? `<p class="sub" style="margin-top:0">${esc(t('acc_open_n', { items: nItems(a.open_count) }))}</p>` : ''}
     ${a.waiting_cents ? `<p><span class="badge warn" style="margin-left:0">${esc(t('acc_waiting', { amount: eur(a.waiting_cents) }))}</span></p>` : ''}
-    ${admin || uid === me ? `<p><button type="button" class="btn" id="depbtn">${esc(admin ? t('acc_add') : t('acc_report'))}</button></p>` : ''}
+    ${admin || uid === me ? `<p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="depbtn">${esc(admin ? t('acc_add') : t('acc_report'))}</button>${admin && b > 0 ? ` <button type="button" class="ghost" id="paybtn">${esc(t('pay_btn'))}</button>` : ''}</p>` : ''}
     <h3>${esc(t('acc_history'))}</h3>${items.length ? items.map(row).join('') : `<p class="sub">${esc(t('acc_empty'))}</p>`}`, t('close'), () => {});
-  const again = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); walletDialog(uid); } catch (e) { toast(e.message); } };
+  const again = async (fn) => { try { await fn(); } catch (e) { return toast(e.message); } const my = openDialog.cur; $('#dlg').close(); await refreshAll(); if (state.screen === 'app' && openDialog.cur === my && !$('#dlg').open) walletDialog(uid); };
+  if ($('#paybtn')) $('#paybtn').onclick = () => { $('#dlg').close(); payoutDialog(uid, b); };
   if ($('#depbtn')) $('#depbtn').onclick = () => { $('#dlg').close(); depositDialog(uid, Math.max(0, -b)); };
   document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
   document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
   document.querySelectorAll('[data-dx]').forEach(x => x.onclick = () => {
     // Löschen einer gebuchten Einzahlung: erst beim zweiten Klick („Einzahlung über … löschen?“)
-    if (x.dataset.amt && !x.dataset.sure) { x.dataset.sure = '1'; x.className = 'danger small'; x.textContent = t('acc_del_q', { amount: eur(Number(x.dataset.amt)) }); return; }
+    if (x.dataset.amt && !x.dataset.sure) { x.dataset.sure = '1'; x.className = 'danger small'; x.textContent = t(x.dataset.amt < 0 ? 'pay_del_q' : 'acc_del_q', { amount: eur(Math.abs(x.dataset.amt)) }); return; }
     again(() => capi('DELETE', `/deposits/${x.dataset.dx}`, {}));
   });
+}
+function payoutDialog(uid, max) {
+  const u = state.users.find(x => x.id === uid) || { name: '' };
+  openDialog(`<h2 style="margin-top:0">${esc(t('pay_btn'))}</h2><p class="sub">${esc(u.name)} · ${esc(t('pay_hint', { amount: eur(max) }))}</p>
+    <label for="da">${esc(t('acc_amount'))}</label><input id="da" inputmode="decimal" autocomplete="off" value="${money(max)}">
+    <label for="dn">${esc(t('acc_note'))}</label><input id="dn" maxlength="80" placeholder="${esc(t('acc_note_ph'))}">`, t('pay_btn'),
+    () => dact(async () => { await capi('POST', `/accounts/${uid}/payout`, { amount_cents: toCents($('#da').value), note: $('#dn').value }); toast(t('pay_done')); }),
+    () => badAmount('#da', 1)() || (toCents($('#da').value) > max ? t('pay_max', { amount: eur(max) }) : ''));
 }
 function depositDialog(uid, owed) {
   const admin = isAdmin(), u = state.users.find(x => x.id === uid) || { name: '' };
@@ -1103,8 +1247,9 @@ function depositDialog(uid, owed) {
     const cents = toCents($('#da').value);
     try {
       await capi('POST', '/deposits', { amount_cents: cents, note: $('#dn').value, ...(admin ? { user_id: uid } : {}) });
-      toast(admin ? t('acc_added_done') : t('acc_reported_done')); await load(); render();
-    } catch (e) { toast(e.message); }
+      toast(admin ? t('acc_added_done') : t('acc_reported_done'));
+    } catch (e) { return e.message; }
+    try { await load(); render(); } catch { toast(t('net_saved')); }
   }, badAmount('#da', 1));
   document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { $('#da').value = (Number(x.dataset.q) / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ','); });
 }
@@ -1113,7 +1258,7 @@ async function pendingDialog() {
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_pending_title'))}</h2>${list.length ? list.map(d => `<div class="row"><div class="grow"><div class="name">${esc(d.user_name || '')}</div>
     <div class="sub">${esc(when(d.created_at))}${d.note ? ' · ' + esc(d.note) : ''}</div></div><div class="sum credit">+${eur(d.amount_cents)}</div>
     <div class="btns"><button type="button" class="btn small" data-dc="${d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${d.id}">${esc(t('acc_reject'))}</button></div></div>`).join('') : `<p class="sub">${esc(t('acc_none_pending'))}</p>`}`, t('close'), () => {});
-  const go = async (fn) => { try { await fn(); await load(); render(); $('#dlg').close(); pendingDialog(); } catch (e) { toast(e.message); } };
+  const go = async (fn) => { try { await fn(); } catch (e) { return toast(e.message); } const my = openDialog.cur; $('#dlg').close(); await refreshAll(); if (state.screen === 'app' && openDialog.cur === my && !$('#dlg').open) pendingDialog(); };
   document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
   document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
 }
@@ -1142,7 +1287,7 @@ function giveDialog(receiverId) {
     <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(quickType())}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
-    () => { act(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })); });
+    () => dact(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
 }
 
 const penRow = (p, del, byDay) => `<div class="row">${penIcon(p)}<div class="grow">
@@ -1157,7 +1302,7 @@ function editDialog(p) {
     <label for="et">${esc(t('choice'))}</label><select id="et">${opts.map(x => `<option value="${x.id}" ${x.id === p.type_id ? 'selected' : ''}>${esc(x.name)} – ${eur(x.amount_cents)}</option>`).join('')}</select>
     <label for="eq">${esc(t('quantity'))}</label><input id="eq" type="number" inputmode="numeric" min="1" max="99" step="1" value="${p.quantity}">
     <label for="el">${esc(t('place_opt'))}</label><input id="el" maxlength="100" value="${esc(p.location || '')}" placeholder="${esc(t('place_ph'))}">`, t('save'),
-    () => act(async () => { await capi('PUT', '/penalties/' + p.id, { type_id: Number($('#et').value), quantity: Number($('#eq').value) || 1, location: $('#el').value }); toast(t('edit_done')); }));
+    () => dact(async () => { await capi('PUT', '/penalties/' + p.id, { type_id: Number($('#et').value), quantity: Number($('#eq').value) || 1, location: $('#el').value }); toast(t('edit_done')); }));
 }
 function viewLog() {
   if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
@@ -1168,7 +1313,7 @@ function viewLog() {
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDialog(state.penalties.find(x => x.id === Number(b.dataset.edit))));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
       openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
-        () => act(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+        () => dact(() => capi('DELETE', '/penalties/' + b.dataset.del))));
   };
   filterBox(draw); draw();
 }
@@ -1177,7 +1322,7 @@ async function viewAudit() {
   const v = $('#view');
   v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
   let rows;
-  try { rows = await capi('GET', '/log'); } catch (e) { return toast(e.message); }
+  try { rows = await capi('GET', '/log'); } catch (e) { return state.tab === 'audit' && failBox(v, e, viewAudit); }
   if (state.tab !== 'audit') return;
   if (!rows.length) { v.innerHTML = `<p class="sub">${esc(t('audit_empty'))}</p>`; return; }
   const what = (r) => `${r.quantity > 1 ? r.quantity + '× ' : ''}${esc(r.type_name)} (${eur(r.amount_cents)})${r.location ? ', ' + esc(r.location) : ''}`;
@@ -1205,12 +1350,12 @@ async function viewAudit() {
     if (r.action.startsWith('tablet_')) return tHtml('audit_' + r.action, { a });
     if (r.action.startsWith('game_')) return tHtml('audit_' + r.action, { a, what: `<b>${esc(r.type_name || r.detail || '')}</b>` });
     if (r.action === 'treasurer_on' || r.action === 'treasurer_off') return tHtml('audit_' + r.action, { a, r: rn });
-    if (r.action.startsWith('deposit_')) return tHtml('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
+    if (r.action.startsWith('payout_') || r.action.startsWith('deposit_')) return tHtml('audit_' + r.action, { a, r: rn, amount: eur(r.amount_cents || 0) });
     if (r.action === 'unclaim') return tHtml('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
     if (r.action === 'rename') return tHtml('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
     if (r.action === 'pay' || r.action === 'unpay') return tHtml('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
     if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete', 'email_change', 'self_claim'].includes(r.action))
-      return tHtml('audit_' + r.action, { a, r: rn, item });
+      return tHtml('audit_' + r.action, { a, r: rn, item }) + (['member_leave', 'member_remove', 'account_delete'].includes(r.action) && (r.amount_cents || Number(r.detail)) ? ` (${[r.amount_cents && `${esc(r.amount_cents > 0 ? t('acc_credit') : t('acc_debt'))}: ${eur(Math.abs(r.amount_cents))}`, Number(r.detail) && `${esc(t('rm_wait_log'))}: ${eur(Number(r.detail))}`].filter(Boolean).join(', ')})` : '');
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}${(r.action === 'add' || r.action === 'delete') && r.detail === 'tablet' ? ' · ' + esc(t('audit_via')) : ''}</div></div></div>`).join('')
@@ -1231,12 +1376,12 @@ function viewCatalog() {
     <p class="sub">${esc(t('cat_note'))}</p>${state.club.self_only ? `<p class="sub">${esc(t('default_note'))}</p>` : ''}`;
   $('#nt').onsubmit = (e) => { e.preventDefault(); const c = toCents($('#nta').value);
     if (c === null) return toast(t('bad_amount'));
-    once('type', '#nt button', () => act(() => capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c, ...($('#ntk') ? { kind: $('#ntk').value } : {}) }))); };
+    once('type', '#nt button', () => act(async () => { await capi('POST', '/penalty-types', { name: $('#ntn').value, amount_cents: c, ...($('#ntk') ? { kind: $('#ntk').value } : {}) }); saved('#ntn,#nta,#ntk'); })); };
   if (state.club.games) gameTypesEditor();
   document.querySelectorAll('[data-id]').forEach(row => {
     const id = row.dataset.id, ty = state.allTypes.find(x => x.id == id);
     const save = (active) => { const c = toCents($('.ea', row).value); if (c === null) return toast(t('bad_amount_short'));
-      act(() => capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active, ...($('.ek', row) ? { kind: $('.ek', row).value } : {}) })); };
+      act(async () => { await capi('PUT', '/penalty-types/' + id, { name: $('.en', row).value, amount_cents: c, active, ...($('.ek', row) ? { kind: $('.ek', row).value } : {}) }); saved(`[data-id="${id}"] input, [data-id="${id}"] select`); }); };
     $('[data-save]', row).onclick = () => save(!!ty.active);
     $('[data-toggle]', row).onclick = () => save(!ty.active);
     if ($('[data-def]', row)) $('[data-def]', row).onclick = () => act(() => capi('PUT', '/default-type', { type_id: state.club.default_type_id === ty.id ? null : ty.id }));
@@ -1254,7 +1399,7 @@ async function viewStats() {
     <h2>${esc(t('stats_title', { items: it.term_items }))}</h2><div id="slist"><p class="sub">${esc(t('loading'))}</p></div>`;
   $('#ssel').onchange = (e) => { state.statsSeason = e.target.value; viewStats(); };
   let d;
-  try { d = await capi('GET', '/stats?season=' + sel); } catch (e) { $('#slist').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  try { d = await capi('GET', '/stats?season=' + sel); } catch (e) { if (state.tab === 'stats' && $('#slist')) failBox($('#slist'), e, viewStats); return; }
   if (state.tab !== 'stats' || !$('#slist')) return;
   $('#slist').innerHTML = d.givers.length ? d.givers.map((g, i) => `<div class="row"><div class="grow">
       <div class="name">${i + 1}. ${esc(g.name)}${g.id === state.me.id ? ' ' + esc(t('you')) : ''}</div>
@@ -1269,7 +1414,7 @@ async function viewArchive() {
     v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
     let d;
     try { d = await capi('GET', '/seasons/' + state.seasonView); }
-    catch (e) { state.seasonView = null; return viewArchive(); }
+    catch (e) { if (e.net) return state.tab === 'archive' && failBox(v, e, viewArchive); state.seasonView = null; return viewArchive(); }
     if (state.tab !== 'archive') return;
     const s = d.season, total = d.users.reduce((a, u) => a + u.total_cents, 0);
     const open = d.users.filter(u => !u.paid_at).reduce((a, u) => a + u.total_cents, 0);
@@ -1279,7 +1424,7 @@ async function viewArchive() {
       <h2>${esc(t('settlement'))}</h2>
       ${d.users.length ? d.users.map(u => `<div class="row ${u.paid_at ? 'paid' : ''}"><div class="grow"><div class="name">${esc(u.name)}${u.paid_at ? `<span class="badge">${esc(t('paid_on', { d: day(u.paid_at) }))}</span>` : ''}</div>
         <div class="sub">${esc(nItems(u.count))}</div></div><div class="sum">${eur(u.total_cents)}</div>
-        ${admin && (s.closed_at || u.paid_at) ? `<button class="ghost" data-pay="${u.id}" data-to="${u.paid_at ? 0 : 1}">${esc(u.paid_at ? t('reset') : t('mark_paid'))}</button>` : ''}</div>`).join('')
+        ${admin && (u.paid_at || (s.closed_at && !state.club.account_mode)) ? `<button class="ghost" data-pay="${u.id}" data-to="${u.paid_at ? 0 : 1}">${esc(u.paid_at ? t('reset') : t('mark_paid'))}</button>` : ''}</div>`).join('')
         + `<div class="total"><span>${esc(t('total'))}</span><span>${eur(total)}</span></div>
            <div class="total" style="padding-top:0"><span>${esc(t('still_open'))}</span><span>${eur(open)}</span></div>${admin && !s.closed_at ? `<p class="sub">${esc(t('paid_later'))}</p>` : ''}`
         : `<p class="sub">${esc(t('none_in_period', { items: it.term_items }))}</p>`}
@@ -1289,21 +1434,22 @@ async function viewArchive() {
       act(() => capi('PUT', `/seasons/${s.id}/payments/${b.dataset.pay}`, { paid: b.dataset.to === '1' })));
     return;
   }
-  v.innerHTML = (admin ? `<div class="actions" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="settle">${esc(t('settle_btn', { period: it.term_period }))}</button>`
+  const accMode = !!state.club.account_mode; // mit Konten nur noch zum Nachsehen und Zurücksetzen früherer Markierungen
+  v.innerHTML = (accMode ? `<p class="sub">${esc(t('arch_acc'))}</p>` : '') + (admin && !accMode ? `<div class="actions" style="justify-content:flex-start;flex-wrap:wrap;margin:0 0 12px"><button class="btn" id="settle">${esc(t('settle_btn', { period: it.term_period }))}</button>`
       + (state.seasons.some(x => x.closed_at) ? `<button class="ghost" id="undo">${esc(t('undo_btn'))}</button>` : '') + '</div>' : '')
-    + state.seasons.map(s => `<div class="row"><div class="grow">
+    + state.seasons.filter(s => !accMode || s.closed_at).map(s => `<div class="row"><div class="grow">
       <div class="name">${esc(s.name)}${s.closed_at ? '' : `<span class="badge">${esc(t('running'))}</span>`}</div>
       <div class="sub">${esc(t('period_line', { from: day(s.started_at), to: s.closed_at ? day(s.closed_at) : t('to_today') }))} · ${esc(nItems(s.count))}${s.closed_at && s.people ? ` · ${esc(t('paid_of', { p: s.paid, n: s.people }))}` : ''}</div></div>
       <div class="sum">${eur(s.total_cents)}</div><button class="ghost" data-season="${s.id}">${esc(t('view'))}</button></div>`).join('');
   document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { state.seasonView = Number(b.dataset.season); render(); });
-  if (admin) { $('#settle').onclick = settleDialog; if ($('#undo')) $('#undo').onclick = reopenDialog; }
+  if (admin && !accMode) { $('#settle').onclick = settleDialog; if ($('#undo')) $('#undo').onclick = reopenDialog; }
 }
 
 function reopenDialog() {
   const c = curSeason(), last = state.seasons.find(x => x.closed_at);
   openDialog(`<h2 style="margin-top:0">${esc(t('reopen_title'))}</h2>
     <p class="sub">${esc(t('reopen_text', { last: last.name, cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>`, t('reopen_ok'),
-    () => act(async () => { await capi('POST', '/seasons/reopen', {}); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/reopen', {}); state.seasonView = null; }));
 }
 
 function settleDialog() {
@@ -1313,15 +1459,20 @@ function settleDialog() {
     <p class="sub">${esc(t('settle_text', { cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>
     <label for="sc">${esc(t('settle_closed_name'))}</label><input id="sc" maxlength="60" value="${esc(c.name)}">
     <label for="sn">${esc(t('settle_new_name'))}</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="${esc(t('settle_ph', { period: it.term_period, year: new Date().getFullYear() + 1 }))}">`, t('settle_ok'),
-    () => act(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
 }
 
 // Tablets der Gruppe (nur Admins)
 async function tabletSection() {
-  $('#tbg').onchange = (e) => act(() => capi('PATCH', '', { tablet_design: e.target.value }));
-  if ($('#tbp')) $('#tbp').onchange = (e) => act(() => capi('PATCH', '', { tablet_people: e.target.checked }));
-  if ($('#tbk')) $('#tbk').onchange = (e) => act(() => capi('PATCH', '', { tablet_drinks: e.target.checked }));
-  if ($('#tbb')) $('#tbb').onchange = (e) => act(() => capi('PATCH', '', { tablet_balance: e.target.checked }));
+  // Schalter wirken sofort; klappt das Speichern nicht, springt der Schalter zurück
+  const flip = (el, body) => act(async () => {
+    try { await capi('PATCH', '', body); saved('#' + el.id); }
+    catch (e) { if (el.type === 'checkbox') el.checked = el.defaultChecked; else [...el.options].forEach(o => { o.selected = o.defaultSelected; }); throw e; }
+  });
+  $('#tbg').onchange = (e) => flip(e.target, { tablet_design: e.target.value });
+  if ($('#tbp')) $('#tbp').onchange = (e) => flip(e.target, { tablet_people: e.target.checked });
+  if ($('#tbk')) $('#tbk').onchange = (e) => flip(e.target, { tablet_drinks: e.target.checked });
+  if ($('#tbb')) $('#tbb').onchange = (e) => flip(e.target, { tablet_balance: e.target.checked });
   $('#tbadd').onclick = async () => {
     let r; try { r = await capi('POST', '/tablets', {}); } catch (e) { return toast(e.message); }
     openDialog(`<h2 style="margin-top:0">${esc(t('tbl_add'))}</h2><p>${esc(t('tbl_new_text'))}</p><div class="qr">${r.qr}</div>
@@ -1333,7 +1484,7 @@ async function tabletSection() {
     let l; try { l = await capi('GET', '/tablets'); } catch (e) { return toast(e.message); }
     const el = $('#tbls'); if (!el) return;
     el.innerHTML = l.map(x => `<div class="row"><div class="grow"><div class="name">${esc(x.device || t('tbl_title'))}</div><div class="sub">${esc(x.active ? (x.last_seen ? t('last_used', { d: when(x.last_seen) }) : '') : t('tbl_wait', { d: when(x.expires_at) }))}</div></div><button class="danger small" data-tbd="${x.id}">${esc(t('tbl_lock'))}</button></div>`).join('');
-    el.querySelectorAll('[data-tbd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('tbl_lock_t'))}</h2><p>${esc(t('tbl_lock_x'))}</p>`, t('tbl_lock'), async () => { try { await capi('DELETE', '/tablets/' + b.dataset.tbd); } catch (e) { toast(e.message); } list(); }));
+    el.querySelectorAll('[data-tbd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('tbl_lock_t'))}</h2><p>${esc(t('tbl_lock_x'))}</p>`, t('tbl_lock'), async () => { try { await capi('DELETE', '/tablets/' + b.dataset.tbd); } catch (e) { return e.message; } list(); }));
   };
   list();
 }
@@ -1391,9 +1542,9 @@ function viewClub() {
   }
   $('#view').innerHTML = h;
   if (admin) {
-    $('#cns').onclick = () => act(() => capi('PATCH', '', { name: $('#cn').value }));
-    $('#tsave').onclick = () => act(() => capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }));
-    $('#sos').onclick = () => act(() => capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked, games: $('#gms').checked, ...($('#gmp') ? { win_points: Number($('#gmp').value), stake_cents: toCents($('#gmk').value) ?? c.stake_cents } : {}) }));
+    $('#cns').onclick = () => act(async () => { await capi('PATCH', '', { name: $('#cn').value }); saved('#cn'); });
+    $('#tsave').onclick = () => act(async () => { await capi('PATCH', '', { term_item: $('#t1').value, term_items: $('#t2').value, term_period: $('#t3').value }); saved('#t1,#t2,#t3'); });
+    $('#sos').onclick = () => ($('#gmk') && toCents($('#gmk').value) === null ? toast(t('bad_amount')) : act(async () => { await capi('PATCH', '', { self_only: $('#so').checked, self_claim: $('#scl').checked, account_mode: $('#acm').checked, cashbook: $('#cbk').checked, games: $('#gms').checked, ...($('#gmp') ? { win_points: Number($('#gmp').value), stake_cents: toCents($('#gmk').value) } : {}) }); saved('#so,#scl,#acm,#cbk,#gms,#gmp,#gmk'); }));
     if (c.tablet_ok) tabletSection();
     $('#qrp').onclick = () => window.open(`/print/invite/${c.id}?lang=${LANG}`, '_blank', 'noopener');
     $('#cp').onclick = () => {
@@ -1401,17 +1552,18 @@ function viewClub() {
       (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(t('copied')), () => { $('#il').select(); toast(t('copy_manual')); });
     };
     $('#regen').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('regen_title'))}</h2><p class="sub">${esc(t('regen_text'))}</p>`, t('regen'),
-      () => act(() => capi('POST', '/invite', {})));
+      () => dact(() => capi('POST', '/invite', {})));
     $('#reset').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('reset_title'))}</h2><p class="sub">${esc(t('reset_text'))}</p><input id="rc" autocomplete="off" aria-label="${esc(t('group_name'))}" placeholder="${esc(c.name)}">`, t('reset_ok'),
-      () => act(async () => { await capi('POST', '/reset', { confirm: $('#rc').value }); state.seasonView = null; toast(t('reset_done')); }));
+      () => dact(async () => { await capi('POST', '/reset', { confirm: $('#rc').value }); state.seasonView = null; toast(t('reset_done')); }));
     $('#delgrp').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('delgrp_title', { name: c.name }))}</h2><p class="sub">${esc(t('delgrp_text'))}</p><input id="dgc" autocomplete="off" aria-label="${esc(t('group_name'))}" placeholder="${esc(c.name)}">`, t('delgrp_ok'),
-      async () => { try { await capi('DELETE', '', { confirm: $('#dgc').value }); LS.del('club'); state.clubId = null; state.tab = 'board'; toast(t('delgrp_done', { name: c.name })); boot(); } catch (e) { toast(e.message); } });
-    $('#msort').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); viewClub(); };
+      async () => { try { await capi('DELETE', '', { confirm: $('#dgc').value }); LS.del('club'); state.clubId = null; state.tab = 'board'; toast(t('delgrp_done', { name: c.name })); boot(); } catch (e) { return e.message; } });
+    $('#msort').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); state.keep = keepFields(); viewClub(); restoreFields(); };
     const claimLink = (code) => `${location.origin}/?claim=${code}`;
     const codeOf = (id) => state.users.find(x => x.id === Number(id)).claim_code;
     $('#apf').onsubmit = (e) => { e.preventDefault();
       const guest = !!($('#apg') && $('#apg').checked);
       once('person', '#apf button', () => act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value, ...(guest ? { guest } : {}) });
+        saved('#apn,#apg');
         if (guest) return;
         try { await navigator.clipboard.writeText(claimLink(r.claim_code)); } catch {}
         toast(t('person_added')); })); };
@@ -1423,15 +1575,15 @@ function viewClub() {
     document.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
       const u = state.users.find(x => x.id === Number(b.dataset.cn));
       openDialog(`<h2 style="margin-top:0">${esc(t('claim_regen_title'))}</h2><p class="sub">${esc(t('claim_regen_text', { name: u.name }))}</p>`, t('claim_regen'),
-        () => act(() => capi('POST', `/people/${u.id}/claim`, {}))); });
+        () => dact(() => capi('POST', `/people/${u.id}/claim`, {}))); });
     document.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => {
       const u = state.users.find(x => x.id === Number(b.dataset.pn));
       openDialog(`<h2 style="margin-top:0">${esc(t('rename'))}</h2><label for="pnn">${esc(t('rename_here'))}</label><input id="pnn" maxlength="40" value="${esc(u.name)}"><p class="sub">${esc(t('rename_global'))}</p>`, t('save'),
-        () => act(() => capi('PATCH', `/people/${u.id}`, { name: $('#pnn').value }))); });
+        () => dact(() => capi('PATCH', `/people/${u.id}`, { name: $('#pnn').value }))); });
     document.querySelectorAll('[data-uc]').forEach(b => b.onclick = () => {
       const u = state.users.find(x => x.id === Number(b.dataset.uc));
       openDialog(`<h2 style="margin-top:0">${esc(t('unclaim_title', { name: u.name }))}</h2><p>${esc(t('unclaim_text', { name: u.name, from: u.claimed_from }))}</p>`, t('unclaim_btn'),
-        () => act(async () => { await capi('POST', `/people/${u.id}/unclaim`, {}); toast(t('unclaim_done')); })); });
+        () => dact(async () => { await capi('POST', `/people/${u.id}/unclaim`, {}); toast(t('unclaim_done')); })); });
     document.querySelectorAll('[data-tre]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.tre}/treasurer`, { is_treasurer: b.dataset.to === '1' })));
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
@@ -1439,17 +1591,44 @@ function viewClub() {
     const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
     openDialog(self ? `<h2 style="margin-top:0">${esc(t('leave_title'))}</h2><p class="sub">${esc(t('leave_text', { name: c.name }))}</p>`
       : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>`,
-      self ? t('leave') : t('remove'), () => act(() => capi('DELETE', '/users/' + u.id)));
+      self ? t('leave') : t('remove'), async () => {
+        try { await capi('DELETE', '/users/' + u.id); }
+        catch (e) { const d = e.data || {}; if (e.status !== 409 || d.balance_cents === undefined) return e.status === 401 ? renderLogin() : e.message;
+          if (!$('#dlg').open) return t('rm_warn'); // Fenster schon zu: nur melden, keine Rückfrage aufdrängen
+          return openDialog(`<h2 style="margin-top:0">${esc(t('rm_warn'))}</h2>${d.balance_cents ? `<p>${esc(t(d.balance_cents > 0 ? 'rm_credit' : 'rm_debt', { name: u.name, amount: eur(Math.abs(d.balance_cents)) }))}</p>` : ''}${d.waiting_cents ? `<p>${esc(t('rm_wait', { amount: eur(d.waiting_cents) }))}</p>` : ''}
+            <p class="sub">${esc(t('rm_tip'))}${admin && d.balance_cents > 0 ? ' ' + esc(t('rm_tip_pay')) : ''}</p>`, t(self ? 'leave_force' : 'rm_force'), () => dact(() => capi('DELETE', '/users/' + u.id, { force: true }))); }
+        return dact(async () => {});
+      });
   });
 }
 
+// Während des Speicherns sind beide Knöpfe gesperrt
+function dlgBusy(on) { openDialog.cur.busy = on; for (const id of ['#dok', '#dc']) if ($(id)) $(id).disabled = on; }
 function openDialog(html, okLabel, onOk, check) {
   const f = $('#dlgForm');
-  f.innerHTML = html + (check ? '<p class="err" id="dce" role="alert"></p>' : '') + `<div class="actions"><button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button><button id="dok">${esc(okLabel)}</button></div>`;
+  f.innerHTML = html + '<p class="err" id="dce" role="alert"></p>' + `<div class="actions"><button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button><button id="dok">${esc(okLabel)}</button></div>`;
   $('#dc').onclick = () => $('#dlg').close();
   // check: liefert eine Fehlermeldung, dann bleibt das Fenster mit allen Eingaben offen
-  f.onsubmit = (e) => { e.preventDefault(); const er = check && check(); if (er) { $('#dce').textContent = er; return; } $('#dlg').close(); onOk(); };
-  $('#dlg').showModal(); $('#dlg').scrollTop = 0; // lange Fenster oben beginnen, der Fokus liegt sonst auf dem Knopf unten
+  // Liefert onOk ein Versprechen, bleibt das Fenster bis zum Ergebnis offen; eine Fehlermeldung daraus erscheint im Fenster
+  const my = openDialog.cur = {}, dlg = $('#dlg'), here = () => openDialog.cur === my && dlg.open;
+  dlg.oncancel = (e) => { if (my.busy) e.preventDefault(); }; // während des Speicherns ließe sich nichts mehr abbrechen
+  const fail = (m) => { $('#dce').textContent = m; $('#dce').scrollIntoView({ block: 'nearest' }); };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (my.busy) return;
+    const er = check && check(); if (er) return fail(er);
+    const at = document.activeElement, r = onOk();
+    if (!(r instanceof Promise)) { if (here()) dlg.close(); return; }
+    dlgBusy(true); $('#dce').textContent = '';
+    let m; try { m = await r; } catch (x) { m = x.message; }
+    const bad = typeof m === 'string' && m;
+    if (openDialog.cur !== my) { if (bad) toast(bad); return; } // inzwischen steht ein anderes Fenster da, z. B. eine Rückfrage
+    dlgBusy(false);
+    if (!dlg.open) return toast(bad || t('done_anyway')); // mit zweimal Escape doch geschlossen
+    if (!bad) return dlg.close();
+    fail(bad); (at && at.isConnected && dlg.contains(at) ? at : $('#dok')).focus({ preventScroll: true });
+  };
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0; // lange Fenster oben beginnen, der Fokus liegt sonst auf dem Knopf unten
 }
 // Eigenes Konto: Anzeigename und E-Mail-Adresse (Änderung nur mit Bestätigung an die neue Adresse)
 function accountDialog() {
@@ -1460,7 +1639,7 @@ function accountDialog() {
     <h3>${esc(t('email_section'))}</h3><p style="overflow-wrap:anywhere">${esc(me.email)}</p>${note ? `<p class="sub">${esc(note)}</p>` : ''}
     ${me.email_locked || me.email_next_change ? '' : `<p><button type="button" class="ghost small" id="chm">${esc(t('email_change_btn'))}</button></p>`}
     <h3>${esc(t('ds_label'))}</h3><select id="dsg" aria-label="${esc(t('ds_label'))}">${designOptions(me.design)}</select><p class="sub">${esc(t('ds_hint'))}</p>`, t('save'),
-    () => act(() => api('PATCH', '/api/me', { name: $('#nn').value, design: $('#dsg').value })));
+    () => dact(() => api('PATCH', '/api/me', { name: $('#nn').value, design: $('#dsg').value })));
   if ($('#chm')) $('#chm').onclick = () => { $('#dlg').close(); emailDialog(); };
 }
 function emailDialog() {
@@ -1468,12 +1647,12 @@ function emailDialog() {
     <input id="ne" type="email" maxlength="200" required autocomplete="email"><p class="sub">${esc(t('email_change_hint', { days: state.me.email_change_days }))}</p>`, t('email_send'), async () => {
     const email = $('#ne').value.trim();
     try { await api('POST', '/api/me/email', { email }); state.me = await api('GET', '/api/me'); toast(t('email_change_sent', { email })); }
-    catch (e) { toast(e.message); }
+    catch (e) { return e.message; }
   });
 }
 
 // ---------- Änderungsverlauf (public/changelog.json, neueste zuerst; der Eintrag ohne Version ist der laufende Build) ----------
-const getChanges = async () => { const r = await fetch('/changelog.json'); if (!r.ok) throw new Error(t('error')); return r.json(); };
+const getChanges = async () => { let r; try { r = await fetch('/changelog.json'); } catch { throw new Error(t('net_error')); } if (!r.ok) throw new Error(t('error')); return r.json(); };
 async function changesDialog() {
   let l; try { l = await getChanges(); } catch (e) { return toast(e.message); }
   const cur = state.cfg.version || '';
@@ -1508,7 +1687,7 @@ function gStat(uid, games) {
   r.pts = r.w * state.club.win_points; r.q = r.n ? Math.round(r.w / r.n * 100) : 0; return r;
 }
 async function viewGames() {
-  try { state.games = await capi('GET', '/games'); } catch (e) { return toast(e.message); }
+  try { state.games = await capi('GET', '/games'); } catch (e) { return state.tab === 'games' && failBox($('#view'), e, viewGames); }
   if (state.tab !== 'games') return;
   const sel = (id, cur, o, l) => `<select id="${id}" aria-label="${esc(l)}" style="flex:1 1 0;max-width:none">${o.map(([v, x]) => `<option value="${v}" ${String(v) === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   $('#view').innerHTML = `<button class="btn" id="gadd" style="width:100%">${esc(t('g_add'))}</button>
@@ -1532,7 +1711,7 @@ function gBody() {
     el.innerHTML = games.map(g => { const w = g.la > g.lb, note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && t('g_booked_r', { d: g.round })].filter(Boolean).join(' · ');
       return `<div class="row"><div class="match"><span class="${w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>
         <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('');
-    document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => act(async () => { await capi('DELETE', '/games/' + b.dataset.gd); toast(t('g_deleted')); })));
+    document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => dact(async () => { await capi('DELETE', '/games/' + b.dataset.gd); toast(t('g_deleted')); })));
   } else {
     const top = (title, k, f) => { const l = st.filter(x => x[k]).sort((a, b) => b[k] - a[k]).slice(0, 3);
       return `<h2>${esc(t(title))}</h2>${l.length ? l.map((x, i) => `<div class="row"><div class="grow name">${i + 1}. ${esc(gName(x.id))}</div><b>${esc(f(x[k]))}</b></div>`).join('') : `<p class="sub">${esc(t('g_no_val'))}</p>`}`; };
@@ -1610,14 +1789,17 @@ function gameDialog() {
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
   $('#gty').onchange = upd; $('#grd').onchange = upd; upd();
   // Bei fehlenden Angaben bleibt der Dialog offen
+  let sending = false;
   $('#dlgForm').onsubmit = async (e) => {
     e.preventDefault();
     const err = (m) => { $('#gerr').textContent = m; $('#gerr').scrollIntoView({ block: 'nearest' }); };
+    if (sending) return;
     if (!d.a.length || !d.b.length) return err(t('g_pick'));
     if (d.la === d.lb) return err(t('g_tie'));
     const extra = {}; if (x01()) for (const u of [...d.a, ...d.b]) { const x = d.extra[u]; if (!x) continue; if (x.fin && (x.fin < 2 || x.fin > 170 || NO_FINISH.includes(x.fin))) return err(t('g_fin_bad', { n: x.fin })); extra[u] = x; }
-    try { await capi('POST', '/games', { type_id: Number($('#gty').value), a: d.a, b: d.b, la: d.la, lb: d.lb, extra, stake: !!($('#gst') && $('#gst').checked), round_type_id: Number($('#grd').value) || null }); } catch (er) { return err(er.message); }
-    $('#dlg').close(); act(async () => toast(t('g_saved')));
+    const my = openDialog.cur; sending = true; dlgBusy(true);
+    try { await capi('POST', '/games', { type_id: Number($('#gty').value), a: d.a, b: d.b, la: d.la, lb: d.lb, extra, stake: !!($('#gst') && $('#gst').checked), round_type_id: Number($('#grd').value) || null }); } catch (er) { if (openDialog.cur === my && $('#dlg').open) err(er.message); else toast(er.message); return; } finally { sending = false; if (openDialog.cur === my) dlgBusy(false); }
+    if (openDialog.cur === my) $('#dlg').close(); act(async () => toast(t('g_saved')));
   };
 }
 // Im Katalog: Spieltypen
@@ -1627,7 +1809,8 @@ async function gameTypesEditor() {
   $('#view').insertAdjacentHTML('beforeend', `<h2>${esc(t('g_types'))}</h2><form class="inline" id="gnt" style="align-items:center;margin-bottom:12px"><input id="gntn" required maxlength="30" placeholder="${esc(t('g_types_ph'))}" aria-label="${esc(t('g_type'))}">
     <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="gntx" style="width:auto" checked> ${esc(t('g_x01'))}</label><button class="btn">${esc(t('add'))}</button></form>
     ${g.types.map(x => `<div class="row ${x.active ? '' : 'off'}"><div class="grow"><div class="name">${esc(x.name)}</div>${x.x01 ? `<div class="sub">${esc(t('g_x01'))}</div>` : ''}</div><button class="ghost" data-gtt="${x.id}">${esc(x.active ? t('hide') : t('show'))}</button></div>`).join('')}`);
-  $('#gnt').onsubmit = (e) => { e.preventDefault(); once('gtype', '#gnt button', () => act(() => capi('POST', '/game-types', { name: $('#gntn').value, x01: $('#gntx').checked }))); };
+  restoreFields(['gntn', 'gntx']); // nur die eben erst ergänzten Felder
+  $('#gnt').onsubmit = (e) => { e.preventDefault(); once('gtype', '#gnt button', () => act(async () => { await capi('POST', '/game-types', { name: $('#gntn').value, x01: $('#gntx').checked }); saved('#gntn,#gntx'); })); };
   document.querySelectorAll('[data-gtt]').forEach(b => b.onclick = () => act(() => capi('PUT', '/game-types/' + b.dataset.gtt, { active: !g.types.find(x => x.id === Number(b.dataset.gtt)).active })));
 }
 
@@ -1688,10 +1871,13 @@ function txEdit(x) {
     e.preventDefault();
     const values = {};
     for (const l of TXL) { const v = $('#tx_' + l).value; if (v !== txCur(x, l) || x.stale[l]) values[l] = v; }
+    const my = openDialog.cur; if (my.busy) return;
     if (!Object.keys(values).length) return $('#dlg').close();
+    dlgBusy(true);
     try { await api('PUT', '/api/texts/item/' + encodeURIComponent(x.name), { values }); }
-    catch (er) { $('#txe').textContent = er.message; return; }
-    $('#dlg').close(); await txRefresh(); toast(t('tx_saved'));
+    catch (er) { if (openDialog.cur === my && $('#dlg').open) $('#txe').textContent = er.message; else toast(er.message); return; }
+    finally { if (openDialog.cur === my) dlgBusy(false); }
+    if (openDialog.cur === my) $('#dlg').close(); await txRefresh(); toast(t('tx_saved'));
   };
 }
 async function txRefresh() {
@@ -1738,7 +1924,7 @@ async function txImport(buf) {
     ${p.errors.length ? `<p style="color:var(--red)">${esc(t('tx_imp_err', { n: p.errors.length }))}</p>${p.errors.slice(0, MAX).map(x => `<div class="txdiff"><b>${esc(x.name)}</b>\n${esc(x.error)}</div>`).join('')}` : ''}
     ${p.changes.slice(0, MAX).map(txDiff).join('')}${p.count > MAX ? `<p class="sub">${esc(t('tx_imp_more', { n: p.count - MAX }))}</p>` : ''}</div>`, p.count ? t('tx_imp_ok') : t('close'), async () => {
     if (!p.count) return;
-    try { const r = await api('POST', '/api/texts/import', { rows, apply: true }); await txRefresh(); toast(t('tx_imp_done', { n: r.count })); } catch (e) { toast(e.message); }
+    try { const r = await api('POST', '/api/texts/import', { rows, apply: true }); await txRefresh(); toast(t('tx_imp_done', { n: r.count })); } catch (e) { return e.message; }
   });
 }
 const txDiff = (x) => `<div class="txdiff"><b>${esc(x.name)}</b> · ${esc(LANGS[x.lang] || x.lang)}${x.at ? ` · <span class="sub">${esc(when(x.at))}, ${esc(x.actor_name)}</span>` : ''}\n<del>${esc(x.old_text)}</del>\n${esc(x.new_text)}</div>`;
@@ -1757,7 +1943,7 @@ function deleteAccountDialog() {
   openDialog(`<h2 style="margin-top:0">${esc(t('delete_title'))}</h2><p>${esc(t('delete_text'))}</p>
     <label for="dcm">${esc(t('delete_label'))}</label><input id="dcm" type="email" autocomplete="off" required>`, t('delete_btn'), async () => {
     try { await api('DELETE', '/api/me', { confirm: $('#dcm').value }); state.me = null; LS.del('club'); toast(t('delete_done')); renderLogin(); }
-    catch (e) { toast(e.message); }
+    catch (e) { return e.message; }
   });
 }
 // Angemeldete Geräte: einzelne oder alle anderen abmelden
