@@ -49,7 +49,7 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       await g.context().close();
     });
     await t.test('Leere Einträge nennen den richtigen Bereich', async () => {
-      for (const [design, x, name] of [['green', 'dart', 'Übersicht'], ['', 'dart', 'Konten'], ['', 'strafe', 'Rangliste']]) { const g = await open('chef', design); await go(g, x); await g.click('[data-tab=log]'); assert.match(await g.innerText('#view'), new RegExp(`„${name}“`)); eq(await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=board]`).innerText(), name); await g.context().close(); }
+      for (const [design, x, name] of [['green', 'dart', 'Getränke'], ['', 'dart', 'Getränke'], ['green', 'strafe', 'Übersicht'], ['', 'strafe', 'Rangliste']]) { const g = await open('chef', design); await go(g, x); await g.click('[data-tab=log]'); assert.match(await g.innerText('#view'), new RegExp(`„${name}“`)); eq(await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=board]`).innerText(), name); eq((await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=log]`).innerText()) === 'Verlauf', x === 'dart'); await g.context().close(); }
     });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);

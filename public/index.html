@@ -271,7 +271,7 @@ de: {
     tbl_lock: 'Sperren', tbl_lock_t: 'Tablet sperren?', tbl_lock_x: 'Auf diesem Gerät kann danach niemand mehr eintragen. Bisherige Einträge bleiben.', tbl_wait: 'Noch nicht eingerichtet, Link gültig bis {d}', set_tablet_balance: 'Guthaben am Tablet',
     audit_via: 'über Tablet', audit_tablet_add: '{a} hat ein Tablet hinzugefügt', audit_tablet_remove: '{a} hat ein Tablet gesperrt',
     ch_title: 'Änderungsverlauf', ch_this: 'diese Version', ch_older: 'Ältere Versionen ({n})',
-    tab_games: 'Spiele', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
+    tab_games: 'Spiele', tab_drinks: 'Getränke', tab_history: 'Verlauf', tab_accounts: 'Konten', g_add: '+ Spiel eintragen', g_table: 'Tabelle', g_list: 'Spiele', g_best: 'Bestwerte',
     g_time: 'Zeitraum', g_t_all: 'Gesamt', g_t_year: 'Dieses Jahr', g_t_30: 'Letzte 30 Tage', g_type: 'Spieltyp',
     g_player: 'Person', g_n: 'Sp', g_w: 'S', g_legs: 'Runden', g_pts: 'Pkt', g_n_l: 'Spiele',
     g_w_l: 'Siege', g_pts_l: 'Punkte', g_quote: '{p} % gewonnen', g_legend: 'Sp = Spiele, S = Siege, Runden = gewonnen:verloren. {n} Punkte pro Sieg. Tippe auf eine Person für Details.', g_none: 'Noch keine Spiele in dieser Auswahl.', g_new: 'Spiel eintragen',
@@ -428,7 +428,7 @@ en: {
     tbl_lock: 'Block', tbl_lock_t: 'Block tablet?', tbl_lock_x: 'Nobody can add entries on this device any more. Existing entries stay.', tbl_wait: 'Not set up yet, link valid until {d}', set_tablet_balance: 'Credit on tablet',
     audit_via: 'via tablet', audit_tablet_add: '{a} added a tablet', audit_tablet_remove: '{a} blocked a tablet',
     ch_title: 'Change history', ch_this: 'this version', ch_older: 'Older versions ({n})',
-    tab_games: 'Games', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
+    tab_games: 'Games', tab_drinks: 'Drinks', tab_history: 'History', tab_accounts: 'Accounts', g_add: '+ Record game', g_table: 'Table', g_list: 'Games', g_best: 'Records',
     g_time: 'Period', g_t_all: 'All time', g_t_year: 'This year', g_t_30: 'Last 30 days', g_type: 'Game type',
     g_player: 'Person', g_n: 'P', g_w: 'W', g_legs: 'Rounds', g_pts: 'Pts', g_n_l: 'Games',
     g_w_l: 'Wins', g_pts_l: 'Points', g_quote: '{p}% won', g_legend: 'P = games played, W = wins, Rounds = won:lost. {n} points per win. Tap a person for details.', g_none: 'No games in this selection yet.', g_new: 'Record game',
@@ -585,7 +585,7 @@ it: {
     tbl_lock: 'Blocca', tbl_lock_t: 'Bloccare il tablet?', tbl_lock_x: 'Su questo dispositivo nessuno potrà più registrare. Le voci esistenti restano.', tbl_wait: 'Non ancora configurato, link valido fino al {d}', set_tablet_balance: 'Credito sul tablet',
     audit_via: 'tramite tablet', audit_tablet_add: '{a} ha aggiunto un tablet', audit_tablet_remove: '{a} ha bloccato un tablet',
     ch_title: 'Cronologia delle modifiche', ch_this: 'questa versione', ch_older: 'Versioni precedenti ({n})',
-    tab_games: 'Partite', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
+    tab_games: 'Partite', tab_drinks: 'Bevande', tab_history: 'Storico', tab_accounts: 'Conti', g_add: '+ Inserisci partita', g_table: 'Classifica', g_list: 'Partite', g_best: 'Record',
     g_time: 'Periodo', g_t_all: 'Sempre', g_t_year: 'Quest’anno', g_t_30: 'Ultimi 30 giorni', g_type: 'Tipo di partita',
     g_player: 'Persona', g_n: 'G', g_w: 'V', g_legs: 'Round', g_pts: 'Pt', g_n_l: 'Partite',
     g_w_l: 'Vittorie', g_pts_l: 'Punti', g_quote: '{p} % vinte', g_legend: 'G = partite giocate, V = vittorie, Round = vinti:persi. {n} punti per vittoria. Tocca una persona per i dettagli.', g_none: 'Ancora nessuna partita in questa selezione.', g_new: 'Inserisci partita',
@@ -811,14 +811,14 @@ function modernFrame(tabs) {
   const main = tabs.filter(x => ['board', 'games', 'log', 'cash', 'stats'].includes(x[0])).slice(0, 3), inMain = main.some(x => x[0] === state.tab), c = state.club;
   const label = state.tab === 'gadmin' ? t('gm_title') : (tabs.find(x => x[0] === state.tab) || [])[1], h = new Date().getHours(), first = mineUser().name.trim().split(/\s+/)[0];
   const title = state.tab === 'board' ? t(h < 11 ? 'md_morning' : h < 18 ? 'md_day' : 'md_evening', { name: first }) : state.tab === 'more' ? t('md_more') : label;
-  const nav = (k, l) => `<button data-tab="${k}" ${k === state.tab || (k === 'more' && !inMain) ? 'aria-current="page"' : ''}><span class="pill">${icon(k)}</span><span>${esc(l)}</span></button>`;
+  const nav = (k, l) => `<button data-tab="${k}" ${k === state.tab || (k === 'more' && !inMain) ? 'aria-current="page"' : ''}><span class="pill">${icon(k === 'board' && gDrinks() ? 'cup' : k)}</span><span>${esc(l)}</span></button>`;
   return `<div class="mtop"><div><div class="mdate">${esc(new Date().toLocaleDateString(LOCALES[LANG], { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
       <label class="mgroup">${icon(c.games ? 'games' : c.self_only ? 'cup' : 'wallet')}<select id="clubsel" aria-label="${esc(t('group_aria'))}">${state.me.clubs.map(x => `<option value="${x.id}" ${x.id === state.clubId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="new">${esc(state.me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>${icon('down', 'chev')}</label></div>
       <button class="mava" id="rename" aria-label="${esc(t('account_btn'))}">${esc([...state.me.name][0] || '?')}</button></div>
     <div class="mh">${inMain || state.tab === 'more' ? '' : `<button class="mback" data-tab="${state.tab === 'gadmin' ? state.gadminFrom || 'more' : 'more'}" aria-label="${esc(t('back'))}">${icon('left')}</button>`}<h1>${esc(title)}</h1></div>
     ${state.tab === 'board' && !c.account_mode ? `<div class="sub">${esc(t('since', { name: curSeason().name, date: day(curSeason().started_at) }))}</div>` : ''}
     <div id="inst"></div><section id="view"></section>
-    <div class="mnav" role="navigation">${main.map(([k, l]) => nav(k, k === 'board' ? t('md_home') : l)).join('')}${nav('more', t('md_more'))}<button id="madd" aria-label="${esc(t(state.tab === 'games' ? 'g_add' : 'md_add'))}">${icon('plus')}</button></div>`;
+    <div class="mnav" role="navigation">${main.map(([k, l]) => nav(k, l)).join('')}${nav('more', t('md_more'))}<button id="madd" aria-label="${esc(t(state.tab === 'games' ? 'g_add' : 'md_add'))}">${icon('plus')}</button></div>`;
 }
 function mineCard() {
   const u = mineUser(), acc = !!state.club.account_mode, b = u.balance_cents || 0, q = state.club.self_only && quickType(), it = T();
@@ -1142,7 +1142,7 @@ function render() {
   state.drawn = at; state.screen = 'app';
   applyDesign(state.me.design);
   const { me } = state, admin = isAdmin(), cur = curSeason();
-  const tabs = [['board', t(state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board')], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode && !(admin && state.seasons.some(x => x.closed_at && x.paid)) ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
+  const tabs = [['board', boardName()], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', state.club.games ? t('tab_history') : T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode && !(admin && state.seasons.some(x => x.closed_at && x.paid)) ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more') && !(state.tab === 'gadmin' && admin && state.club.games)) state.tab = 'board';
   $('#app').innerHTML = modern() ? modernFrame(tabs) : `
     <header><div class="hl"><h1>${esc(myClub().name)}</h1>
@@ -1387,8 +1387,9 @@ function editDialog(p) {
     <label for="el">${esc(t('place_opt'))}</label><input id="el" maxlength="100" value="${esc(p.location || '')}" placeholder="${esc(t('place_ph'))}">`, t('save'),
     () => dact(async () => { await capi('PUT', '/penalties/' + p.id, { type_id: Number($('#et').value), quantity: Number($('#eq').value) || 1, location: $('#el').value }); toast(t('edit_done')); }));
 }
-// So heißt der erste Bereich gerade: Übersicht (Modern), Konten oder Rangliste
-const boardName = () => t(modern() ? 'md_home' : state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board');
+// So heißt der erste Bereich: Getränke in Gruppen mit Spielen und Getränken, sonst Übersicht (Modern), Konten oder Rangliste
+const gDrinks = () => !!state.club.games && state.types.some(x => x.kind === 'drink');
+const boardName = () => t(gDrinks() ? 'tab_drinks' : modern() ? 'md_home' : state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board');
 function viewLog() {
   if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items, tab: boardName() }))}</p>`; return; }
   const more = state.penalties.length >= (state.penN || 1000) && state.penN < 20000;
