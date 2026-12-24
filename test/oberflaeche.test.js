@@ -48,6 +48,9 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       await g.selectOption('#clubsel', 'new'); await g.waitForSelector('#wb'); await g.goBack(); await da(); await g.waitForSelector('[data-tab]'); eq(g.url(), url, 'Zurück-Taste'); await g.waitForTimeout(200); eq(g.url(), url);
       await g.context().close();
     });
+    await t.test('Leere Einträge nennen den richtigen Bereich', async () => {
+      for (const [design, x, name] of [['green', 'dart', 'Übersicht'], ['', 'dart', 'Konten'], ['', 'strafe', 'Rangliste']]) { const g = await open('chef', design); await go(g, x); await g.click('[data-tab=log]'); assert.match(await g.innerText('#view'), new RegExp(`„${name}“`)); eq(await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=board]`).innerText(), name); await g.context().close(); }
+    });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();

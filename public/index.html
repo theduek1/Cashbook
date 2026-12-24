@@ -323,7 +323,7 @@ de: {
   sel_create: '+ Gruppe anlegen oder beitreten', sel_join: '+ Gruppe beitreten', since: '{name}, seit {date}', rename: 'Name ändern', rename_label: 'Anzeigename (in allen Gruppen)', version: 'Version {v}',
   give_aria: '{item} für {name} eintragen', self_only_note: 'Es trägt jede Person nur ihre eigenen {items} ein.', catalog_empty: 'Der Katalog ist noch leer. Ein Administrator muss zuerst Einträge anlegen.',
   give_title: '{item} für {name}', choice: 'Auswahl', quantity: 'Anzahl', place_opt: 'Ort (optional)', place_ph: 'z. B. Küche', enter: 'Eintragen',
-  by_line: 'von {name} · {when}', del_aria: 'Eintrag löschen', none_yet: 'Noch keine {items} eingetragen. Auf der Rangliste kannst du den ersten Eintrag machen.',
+  by_line: 'von {name} · {when}', del_aria: 'Eintrag löschen', none_yet: 'Noch keine {items} vorhanden. Den ersten Eintrag machst du unter „{tab}“.',
   del_title: 'Eintrag löschen?', del_text: 'Der Eintrag wird entfernt und die Summe angepasst.',
   audit_empty: 'Noch keine Einträge im Protokoll.', audit_self: '{a} hat sich selbst eingetragen: {what}', audit_add: '{a} hat {r} eingetragen: {what}',
   audit_del: '{a} hat einen Eintrag gelöscht: {r}, {what}, eingetragen von {g}', audit_close: '{a} hat abgerechnet{detail}', audit_reopen: '{a} hat die Abrechnung rückgängig gemacht{detail}',
@@ -375,7 +375,7 @@ de: {
   still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
   running: 'laufend', to_today: 'heute', paid_of: '{p} von {n} bezahlt', view: 'Ansehen',
   reopen_title: 'Abrechnung rückgängig machen', reopen_text: '„{last}“ wird wieder der laufende Zeitraum, mit dem Namen vor der Abrechnung. Der aktuelle Zeitraum „{cur}“ wird aufgelöst. Seine Einträge ({n}, zusammen {sum}) wandern in den wieder geöffneten Zeitraum. Bezahlt-Markierungen beider Zeiträume werden zurückgesetzt, weil sich die Beträge ändern.', reopen_ok: 'Rückgängig machen',
-  settle_title: '{period} abrechnen', settle_text: '„{cur}“ wird mit allen Einträgen ({n}, zusammen {sum}) archiviert. Danach beginnt ein neuer Zeitraum mit leerer Rangliste. Im Archiv kannst du pro Person markieren, wer bezahlt hat. Die Abrechnung lässt sich über „Letzte Abrechnung rückgängig“ zurücknehmen.',
+  settle_title: '{period} abrechnen', settle_text: '„{cur}“ wird mit allen Einträgen ({n}, zusammen {sum}) archiviert. Danach beginnt ein neuer Zeitraum bei null. Im Archiv kannst du pro Person markieren, wer bezahlt hat. Die Abrechnung lässt sich über „Letzte Abrechnung rückgängig“ zurücknehmen.',
   settle_closed_name: 'Name des abgeschlossenen Zeitraums', settle_new_name: 'Name des neuen Zeitraums', settle_ph: 'z. B. {period} {year}', settle_ok: 'Jetzt abrechnen',
   group_name: 'Gruppenname', terms: 'Begriffe', terms_text: 'So heißen die Einträge in dieser Gruppe, zum Beispiel Strafe, Kaffee oder Buchung.', singular: 'Einzahl', plural: 'Mehrzahl', period_label: 'Zeitraum zwischen zwei Abrechnungen',
   self_only_label: 'Jede Person trägt nur ihre eigenen {items} ein', self_only_hint: 'Empfohlen für Kaffeekassen: Niemand kann dann Einträge für andere anlegen. Administratoren können Einträge weiterhin löschen.',
@@ -480,7 +480,7 @@ en: {
   sel_create: '+ Create or join a group', sel_join: '+ Join a group', since: '{name}, since {date}', rename: 'Change name', rename_label: 'Display name (in all groups)', version: 'Version {v}',
   give_aria: 'Add {item} for {name}', self_only_note: 'Everyone enters only their own {items}.', catalog_empty: 'The catalog is still empty. An administrator has to add entries first.',
   give_title: '{item} for {name}', choice: 'Choice', quantity: 'Quantity', place_opt: 'Place (optional)', place_ph: 'e.g. Kitchen', enter: 'Add',
-  by_line: 'by {name} · {when}', del_aria: 'Delete entry', none_yet: 'No {items} entered yet. You can add the first entry on the ranking.',
+  by_line: 'by {name} · {when}', del_aria: 'Delete entry', none_yet: 'No {items} yet. You can add the first entry under “{tab}”.',
   del_title: 'Delete entry?', del_text: 'The entry will be removed and the total adjusted.',
   audit_empty: 'The log is still empty.', audit_self: '{a} entered for themselves: {what}', audit_add: '{a} entered for {r}: {what}',
   audit_del: '{a} deleted an entry: {r}, {what}, entered by {g}', audit_close: '{a} settled up{detail}', audit_reopen: '{a} undid the settlement{detail}',
@@ -532,7 +532,7 @@ en: {
   still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
   running: 'running', to_today: 'today', paid_of: '{p} of {n} paid', view: 'View',
   reopen_title: 'Undo settlement', reopen_text: '“{last}” becomes the running period again, with its name from before the settlement. The current period “{cur}” is dissolved. Its entries ({n}, total {sum}) move into the reopened period. Paid markers of both periods are reset because the amounts change.', reopen_ok: 'Undo',
-  settle_title: 'Settle {period}', settle_text: '“{cur}” will be archived with all entries ({n}, total {sum}). A new period with an empty ranking starts afterwards. In the archive you can mark per person who has paid. The settlement can be undone with “Undo last settlement”.',
+  settle_title: 'Settle {period}', settle_text: '“{cur}” will be archived with all entries ({n}, total {sum}). A new period then starts from zero. In the archive you can mark per person who has paid. The settlement can be undone with “Undo last settlement”.',
   settle_closed_name: 'Name of the closed period', settle_new_name: 'Name of the new period', settle_ph: 'e.g. {period} {year}', settle_ok: 'Settle now',
   group_name: 'Group name', terms: 'Terms', terms_text: 'This is what entries are called in this group, for example fine, coffee or booking.', singular: 'Singular', plural: 'Plural', period_label: 'Period between two settlements',
   self_only_label: 'Everyone enters only their own {items}', self_only_hint: 'Recommended for coffee funds: nobody can then create entries for others. Administrators can still delete entries.',
@@ -637,7 +637,7 @@ it: {
   sel_create: '+ Crea o unisciti a un gruppo', sel_join: '+ Unisciti a un gruppo', since: '{name}, dal {date}', rename: 'Cambia nome', rename_label: 'Nome visualizzato (in tutti i gruppi)', version: 'Versione {v}',
   give_aria: 'Registra {item} per {name}', self_only_note: 'Ognuno registra solo i propri {items}.', catalog_empty: 'Il catalogo è ancora vuoto. Un amministratore deve prima aggiungere delle voci.',
   give_title: '{item} per {name}', choice: 'Scelta', quantity: 'Quantità', place_opt: 'Luogo (facoltativo)', place_ph: 'es. Cucina', enter: 'Registra',
-  by_line: 'da {name} · {when}', del_aria: 'Elimina voce', none_yet: 'Ancora nessun {items} registrato. Puoi inserire la prima voce dalla classifica.',
+  by_line: 'da {name} · {when}', del_aria: 'Elimina voce', none_yet: '{items}: ancora nessuna voce. Puoi inserire la prima in «{tab}».',
   del_title: 'Eliminare la voce?', del_text: 'La voce verrà rimossa e il totale aggiornato.',
   audit_empty: 'Il registro è ancora vuoto.', audit_self: '{a} ha registrato per sé: {what}', audit_add: '{a} ha registrato per {r}: {what}',
   audit_del: '{a} ha eliminato una voce: {r}, {what}, registrata da {g}', audit_close: '{a} ha chiuso il conteggio{detail}', audit_reopen: '{a} ha annullato il conteggio{detail}',
@@ -689,7 +689,7 @@ it: {
   still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
   running: 'in corso', to_today: 'oggi', paid_of: '{p} su {n} pagati', view: 'Apri',
   reopen_title: 'Annulla conteggio', reopen_text: '«{last}» torna a essere il periodo in corso, con il nome precedente al conteggio. Il periodo attuale «{cur}» viene sciolto. Le sue voci ({n}, in totale {sum}) passano al periodo riaperto. I segni di pagamento di entrambi i periodi vengono azzerati perché gli importi cambiano.', reopen_ok: 'Annulla conteggio',
-  settle_title: 'Chiudi {period}', settle_text: '«{cur}» verrà archiviato con tutte le voci ({n}, in totale {sum}). Poi inizia un nuovo periodo con una classifica vuota. Nell’archivio puoi segnare per ogni persona chi ha pagato. Il conteggio si può annullare con «Annulla ultimo conteggio».',
+  settle_title: 'Chiudi {period}', settle_text: '«{cur}» verrà archiviato con tutte le voci ({n}, in totale {sum}). Poi inizia un nuovo periodo da zero. Nell’archivio puoi segnare per ogni persona chi ha pagato. Il conteggio si può annullare con «Annulla ultimo conteggio».',
   settle_closed_name: 'Nome del periodo concluso', settle_new_name: 'Nome del nuovo periodo', settle_ph: 'es. {period} {year}', settle_ok: 'Chiudi ora',
   group_name: 'Nome del gruppo', terms: 'Termini', terms_text: 'Così si chiamano le voci in questo gruppo, ad esempio multa, caffè o registrazione.', singular: 'Singolare', plural: 'Plurale', period_label: 'Periodo tra due conteggi',
   self_only_label: 'Ognuno registra solo i propri {items}', self_only_hint: 'Consigliato per le casse del caffè: nessuno può registrare voci per altri. Gli amministratori possono comunque eliminare le voci.',
@@ -1387,8 +1387,10 @@ function editDialog(p) {
     <label for="el">${esc(t('place_opt'))}</label><input id="el" maxlength="100" value="${esc(p.location || '')}" placeholder="${esc(t('place_ph'))}">`, t('save'),
     () => dact(async () => { await capi('PUT', '/penalties/' + p.id, { type_id: Number($('#et').value), quantity: Number($('#eq').value) || 1, location: $('#el').value }); toast(t('edit_done')); }));
 }
+// So heißt der erste Bereich gerade: Übersicht (Modern), Konten oder Rangliste
+const boardName = () => t(modern() ? 'md_home' : state.club.games && state.club.account_mode ? 'tab_accounts' : 'tab_board');
 function viewLog() {
-  if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
+  if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items, tab: boardName() }))}</p>`; return; }
   const more = state.penalties.length >= (state.penN || 1000) && state.penN < 20000;
   $('#view').innerHTML = filterHtml() + '<div id="list"></div>' + (more ? olderBox(state.penalties.length) : '');
   if (more) $('#older').onclick = () => once('older', '#older', async () => { state.penN += 1000; try { if (await load() === false) return; } catch (e) { if (e.status === 401) return renderLogin(); state.penN -= 1000; return toast(e.message); } if (state.tab === 'log') { const y = scrollY; render(); scrollTo(0, y); } });
