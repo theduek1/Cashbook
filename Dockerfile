@@ -1,8 +1,9 @@
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev && npm cache clean --force
+# Mit Lock-Datei: genau die getesteten Versionen
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 COPY server.js backup.js ./
 COPY public ./public
 RUN mkdir -p /data /backups && chown -R node:node /data /backups /app

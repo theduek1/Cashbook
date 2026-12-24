@@ -11,14 +11,14 @@ docker compose up -d --build
 - **Erreichbar:** auf `http://<Server>:3010`. Beim Cloudflare-Tunnel zeigt das Ziel auf diese Adresse. `BASE_URL` ist die öffentliche Adresse mit `https://`, sie steckt in der Login-Mail und entscheidet, ob das Sitzungs-Cookie „Secure" ist.
 - **Anderen Port:** `APP_PORT` in der `.env` ändern.
 - **Lokal testen:** `BASE_URL=http://localhost:3010`, dann `docker compose --profile test up -d --build` und in `.env` `SMTP_HOST=mailpit`, `SMTP_PORT=1025` setzen. Login-Mails erscheinen auf http://localhost:8025. Ohne SMTP stehen die Links in `docker compose logs app`.
-- **Daten:** Die Datenbank liegt im Volume `data`, Sicherungen im Volume `backups` (täglich, die letzten 14). Sicherungen anzeigen: `docker compose run --rm --entrypoint ls backup /backups`.
+- **Daten:** Die Datenbank liegt im Volume `data`, Sicherungen im Volume `backups` (täglich, die letzten 14; änderbar mit `BACKUP_INTERVAL_HOURS` und `BACKUP_KEEP` in der `.env`, danach `docker compose up -d`). Sicherungen anzeigen: `docker compose run --rm --entrypoint ls backup /backups`.
 - **Wiederherstellen:** `docker compose stop app backup`, dann eine Sicherung als `/data/data.sqlite` zurückkopieren (z. B. `docker compose run --rm --entrypoint sh backup -c "cp /backups/DATEI.sqlite /data/data.sqlite && rm -f /data/data.sqlite-wal /data/data.sqlite-shm"`), danach `docker compose up -d`.
 - **Update:** siehe Abschnitt „Updates" unten.
 - **Mailversand schlägt fehl** und das Log zeigt `lookup … [::1]:53 … connection refused`: Der Container findet keinen DNS-Server (häufig auf NAS-Systemen). Die Compose-Datei setzt deshalb `DNS_SERVER` (Standard 9.9.9.9). Bei Bedarf in der `.env` ändern und `docker compose up -d --force-recreate` ausführen.
 - **Ohne eigenes HTTPS** läuft die Verbindung zwischen Proxy und App unverschlüsselt. Das ist im Heimnetz üblich. Wer Cloudflare nutzt, beachte, dass Cloudflare den Datenverkehr bei sich entschlüsselt.
 
 ## Updates
-Ablauf: Änderungen landen auf GitHub (Zweig `main`). Dort baut eine Aktion (`.github/workflows/docker.yml`) automatisch das fertige Image und legt es in die GitHub Container Registry (`ghcr.io/theduek1/cashbook`, Tags `latest` und eine Version wie `2026.12.20-ab12cd3`). Das NAS baut nichts selbst, es lädt nur das Image.
+Ablauf: Änderungen landen auf GitHub (Zweig `main`). Dort baut eine Aktion (`.github/workflows/docker.yml`) automatisch das fertige Image und legt es in die GitHub Container Registry (`ghcr.io/theduek1/cashbook`, Tags `latest` und eine Version wie `2026.12.20-ab12cd3`). Vorher laufen die Tests aus `test/`, und das Image wird einmal probeweise gestartet. Schlägt etwas fehl, wird nichts veröffentlicht. Das NAS baut nichts selbst, es lädt nur das Image.
 
 **Einmalig einrichten**
 1. Nach dem ersten Lauf der Aktion (Reiter „Actions" im Repository) erscheint das Paket unter „Packages". Wenn das Repository privat ist, ist das Paket ebenfalls privat. Zwei Möglichkeiten:
@@ -49,6 +49,14 @@ export $(grep -v '^#' .env | xargs)
 npm start
 ```
 Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen).
+
+## Tests
+```
+npm install
+npm install --no-save playwright-core     # nur für den Test im Browser, sonst wird er übersprungen
+npm test
+```
+Geprüft werden Rechte, Geldlogik, Anmeldung, Tablet, das Update einer alten Datenbank (`test/alt.sql`, erfundene Daten), die Texte aller Sprachen und die wichtigsten Wege im Browser. Jeder Test startet die App mit eigener, leerer Datenbank. Ein anderer Browser als Google Chrome lässt sich mit `CHROME=<Pfad>` angeben.
 
 ## Benennung und Begriffe
 - `APP_NAME` legt den Namen der Anwendung fest (Titel, Login-Seite, Mail). Standard ist „Gruppenkasse", setze zum Beispiel `APP_NAME=Kaffeekasse` oder `APP_NAME=Strafenkasse`.
@@ -125,7 +133,7 @@ Oben steht der Name der gewählten Gruppe statt des App-Namens; dasselbe gilt f�
 - **Browser-Schutz:** Content-Security-Policy (nur eigene Skripte), HSTS bei `https://`-BASE_URL, Permissions-Policy. Die Bestätigung der Anmeldung wird nur von der eigenen Seite angenommen.
 - **Protokoll:** Zusätzlich zu Einträgen und Abrechnungen werden Bezahlt-Markierungen, Katalogänderungen, Standard-Getränk, Admin-Rechte, hinzugefügte, umbenannte, entfernte und ausgetretene Personen, neue Einladungs- und persönliche Links, geänderte Gruppeneinstellungen und gelöschte Konten protokolliert.
 - **Datenschutz:** Ein Hinweis „Datenschutz“ steht auf der Anmeldeseite und unten in der App. Dort kann jede Person ihr Konto löschen: Mailadresse und Name werden entfernt, Mitgliedschaften und Anmeldungen gelöscht, die Einträge bleiben für die Abrechnung als „Gelöschtes Konto“. Wer einziger Admin einer Gruppe mit weiteren Mitgliedern ist, muss vorher jemand anderen zum Admin machen. Mailadressen erscheinen in Logs nur gekürzt.
-- **Angemeldete Geräte:** Unten in der App unter „Angemeldete Geräte“ sieht jede Person, wo sie angemeldet ist (Browser und System, angemeldet am, zuletzt aktiv), und kann einzelne oder alle anderen Geräte abmelden, etwa bei einem verlorenen Handy. Eine Anmeldung gilt weiterhin 30 Tage; abgelaufene Anmeldungen und Anmeldelinks werden stündlich gelöscht. Gespeichert wird nur eine kurze Beschreibung wie „Chrome · Android“, nicht die vollständige Browserkennung.
+- **Angemeldete Geräte:** Unten in der App unter „Angemeldete Geräte“ sieht jede Person, wo sie angemeldet ist (Browser und System, angemeldet am, zuletzt aktiv), und kann einzelne oder alle anderen Geräte abmelden, etwa bei einem verlorenen Handy. Eine Anmeldung gilt 30 Tage ab der letzten Nutzung, wer die App benutzt, bleibt angemeldet; abgelaufene Anmeldungen und Anmeldelinks werden stündlich gelöscht. Gespeichert wird nur eine kurze Beschreibung wie „Chrome · Android“, nicht die vollständige Browserkennung.
 
 ## Statistik
 In Gruppen ohne „nur eigene Einträge“ (also Strafenkassen) gibt es den Reiter „Statistik“: eine Rangliste, wer die meisten Einträge vergeben hat, mit Anzahl und Betrag, sortiert nach Anzahl. Unter jeder Person steht die Aufteilung nach Katalog-Arten, z. B. „Zu spät gekommen 3× (6,00 €) · Verloren 1× (5,00 €)“. Der Zeitraum ist wählbar: laufendes Strafenjahr, jedes archivierte Jahr oder gesamt. Sichtbar für alle Mitglieder der Gruppe.

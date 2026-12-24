@@ -6,8 +6,10 @@ const path = require('path');
 
 const DB_FILE = process.env.DB_FILE || '/data/data.sqlite';
 const DIR = process.env.BACKUP_DIR || '/backups';
-const KEEP = Number(process.env.BACKUP_KEEP || 14);
-const EVERY_H = Number(process.env.BACKUP_INTERVAL_HOURS || 24);
+// Unsinnige Werte (0, negativ, Text) würden alle Sicherungen löschen oder ununterbrochen sichern: dann gilt der Standard. Zu große werden begrenzt.
+const num = (v, min, max, def) => { const n = Number(v); return v !== undefined && v !== '' && n >= min ? Math.min(n, max) : def; };
+const KEEP = Math.floor(num(process.env.BACKUP_KEEP, 1, 1000, 14));
+const EVERY_H = num(process.env.BACKUP_INTERVAL_HOURS, 0.25, 500, 24);
 
 async function backup() {
   if (!fs.existsSync(DB_FILE)) return console.log('[backup] Datenbank noch nicht vorhanden, übersprungen.');

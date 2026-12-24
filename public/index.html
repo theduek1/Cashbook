@@ -21,9 +21,9 @@ html{-webkit-text-size-adjust:100%}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 14px 80px}
-h1{font-size:22px;margin:0}h2{font-size:18px;margin:20px 0 8px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:20px 0 8px}h1,h2{overflow-wrap:anywhere}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;margin-bottom:12px}
-.hl{min-width:0;flex:1 1 auto}
+.hl{min-width:0;max-width:100%;flex:1 1 auto}
 .who{font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 1 auto;min-width:0}
 .whobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 button{font:inherit;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 12px;cursor:pointer;min-height:40px}
@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%;min-width:0;max-width:100%}
 .langsel{width:auto;padding:4px 6px;font-size:13px;margin:0;min-height:32px}
 .langrow{text-align:right;margin-bottom:8px}
-select#clubsel{width:auto;max-width:100%;font-weight:600;margin:4px 0 2px;padding:5px 8px}
+select#clubsel{width:auto;min-width:0;max-width:100%;text-overflow:ellipsis;font-weight:600;margin:4px 0 2px;padding:5px 8px}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);max-height:90vh;overflow:auto;padding:18px}
 dialog::backdrop{background:#0008}
@@ -285,7 +285,7 @@ de: {
   acc_deposit: 'Einzahlung', acc_by: 'erfasst von {name}', acc_reported: 'gemeldet', acc_confirmed_by: 'bestätigt von {name}', acc_rejected: 'abgelehnt', acc_cancelled: 'storniert', acc_pending: 'wartet auf Bestätigung',
   acc_confirm: 'Bestätigen', acc_reject: 'Ablehnen', acc_withdraw: 'Zurückziehen', acc_delete: 'Löschen', acc_amount: 'Betrag in €', acc_note: 'Notiz (optional)', acc_note_ph: 'z. B. bar in die Dose',
   acc_settle: 'Offenen Betrag ({amount})', acc_report_hint: 'Ein Admin bestätigt die Einzahlung, erst dann zählt sie.', acc_add_hint: 'Zählt sofort.', acc_reported_done: 'Einzahlung gemeldet. Ein Admin bestätigt sie.', acc_added_done: 'Einzahlung erfasst.',
-  acc_pending_n: '{n} Einzahlung(en) warten auf Bestätigung', acc_pending_title: 'Einzahlungen bestätigen', acc_none_pending: 'Keine offenen Meldungen.', acc_del_q: 'Einzahlung über {amount} löschen?',
+  acc_pending_n: '{n} Einzahlungen warten auf Bestätigung', acc_pending_title: 'Einzahlungen bestätigen', acc_none_pending: 'Keine offenen Meldungen.', acc_del_q: 'Einzahlung über {amount} löschen?',
   account_mode_label: 'Abrechnung als Konto pro Person (Guthaben und Schulden) statt nach Zeiträumen', account_mode_hint: 'Jede Person hat einen Kontostand: bestätigte Einzahlungen minus offene Einträge. Einzahlungen melden die Personen selbst, Admins bestätigen sie oder erfassen sie direkt. Beim Umstellen zählen der laufende und alle nicht als bezahlt markierten früheren Zeiträume als offen.',
   set_account_mode: 'Konto pro Person',
   audit_deposit_add: '{a} hat für {r} eine Einzahlung von {amount} erfasst', audit_deposit_report: '{a} hat eine Einzahlung von {amount} gemeldet', audit_deposit_confirm: '{a} hat die Einzahlung von {r} über {amount} bestätigt', audit_deposit_reject: '{a} hat die Einzahlung von {r} über {amount} abgelehnt', audit_deposit_delete: '{a} hat eine Einzahlung von {r} über {amount} gelöscht',
@@ -305,7 +305,7 @@ de: {
   del_title: 'Eintrag löschen?', del_text: 'Der Eintrag wird entfernt und die Summe angepasst.',
   audit_empty: 'Noch keine Einträge im Protokoll.', audit_self: '{a} hat sich selbst eingetragen: {what}', audit_add: '{a} hat {r} eingetragen: {what}',
   audit_del: '{a} hat einen Eintrag gelöscht: {r}, {what}, eingetragen von {g}', audit_close: '{a} hat abgerechnet{detail}', audit_reopen: '{a} hat die Abrechnung rückgängig gemacht{detail}',
-  audit_note: 'Zeigt die letzten 500 Vorgänge, auch gelöschte Einträge. Das Protokoll ist für alle Mitglieder sichtbar.',
+  audit_note: 'Auch gelöschte Einträge stehen hier. Das Protokoll ist für alle Mitglieder sichtbar.',
   cat_name_ph: 'Name, z. B. Kaffee', cat_amount_ph: 'Betrag in €', add: 'Hinzufügen', name_aria: 'Name', amount_aria: 'Betrag in Euro', hide: 'Ausblenden', show: 'Einblenden',
   cat_note: 'Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.', paid_later: 'Als bezahlt markieren lässt sich eine Person erst, wenn der Zeitraum abgerechnet ist.', net_error: 'Keine Verbindung zum Server.',
     net_save: 'Keine Verbindung zum Server. Bitte prüfe kurz, ob es gespeichert wurde, bevor du es nochmal versuchst.',
@@ -337,6 +337,16 @@ de: {
     rm_wait_log: 'wartende Einzahlung',
     arch_acc: 'Aus der Zeit vor dem Konto pro Person. Setzt du eine Markierung zurück, gilt der Betrag im Konto wieder als offen. Wurde er wirklich bezahlt, erfasse ihn danach als Einzahlung.',
     done_anyway: 'Der Vorgang wurde ausgeführt.',
+    acc_pending_1: '1 Einzahlung wartet auf Bestätigung',
+    signed_out_1: '1 Gerät abgemeldet.',
+    older_btn: 'Ältere laden',
+    older_note: 'Es sind die neuesten {n} geladen.',
+    person_copied: 'Person hinzugefügt, der persönliche Link ist kopiert. Du kannst ihn jetzt verschicken.',
+    rej_title: 'Einzahlung ablehnen?',
+    rej_text: '{amount} von {name} werden nicht gutgeschrieben. Das lässt sich nicht zurücknehmen, {name} müsste die Einzahlung neu melden.',
+    demote_title: 'Eigene Adminrechte abgeben?',
+    demote_text: 'Du kannst die Gruppe danach nicht mehr verwalten. Nur ein anderer Admin kann dir die Rechte zurückgeben.',
+    demote_ok: 'Rechte abgeben',
     bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
   back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Bezahlt', reset: 'Zurücksetzen',
   still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
@@ -357,13 +367,13 @@ de: {
   audit_type_add: '{a} hat {item} in den Katalog aufgenommen', audit_type_edit: '{a} hat im Katalog {old} geändert in {item}', audit_type_hide: '{a} hat {item} ausgeblendet', audit_type_show: '{a} hat {item} wieder eingeblendet',
   audit_type_default: '{a} hat {item} als Standard festgelegt', audit_type_nodefault: '{a} hat den Standard aufgehoben',
   audit_pay: '{a} hat {r} für „{season}“ als bezahlt markiert ({amount})', audit_unpay: '{a} hat die Bezahlt-Markierung von {r} für „{season}“ zurückgenommen', audit_account_delete: '{a} hat das eigene Konto gelöscht',
-  devices: 'Angemeldete Geräte', this_device: 'dieses Gerät', unknown_device: 'Unbekanntes Gerät', signed_in_at: 'angemeldet am {d}', last_used: 'zuletzt aktiv {d}', sign_out: 'Abmelden', sign_out_others: 'Alle anderen Geräte abmelden', signed_out_n: '{n} Gerät(e) abgemeldet.', devices_note: 'Eine Anmeldung gilt 30 Tage. Ein Gerät verloren? Hier abmelden.', no_other_devices: 'Keine weiteren Geräte angemeldet.',
+  devices: 'Angemeldete Geräte', this_device: 'dieses Gerät', unknown_device: 'Unbekanntes Gerät', signed_in_at: 'angemeldet am {d}', last_used: 'zuletzt aktiv {d}', sign_out: 'Abmelden', sign_out_others: 'Alle anderen Geräte abmelden', signed_out_n: '{n} Geräte abgemeldet.', devices_note: 'Eine Anmeldung endet erst nach 30 Tagen ohne Nutzung. Ein Gerät verloren? Gleich hier abmelden.', no_other_devices: 'Keine weiteren Geräte angemeldet.',
   privacy: 'Datenschutz', close: 'Schließen',
-  privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich bis zu 30 Tage angemeldet. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, frühere Protokollzeilen bleiben unverändert.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
+  privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich angemeldet, bis du die App 30 Tage lang nicht benutzt hast. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, frühere Protokollzeilen bleiben unverändert.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
   delete_btn: 'Konto löschen', delete_title: 'Konto wirklich löschen?', delete_text: 'Deine E-Mail-Adresse und dein Name werden entfernt, du verlässt alle Gruppen und wirst abgemeldet. Deine Einträge bleiben als „Gelöschtes Konto“ erhalten. Das lässt sich nicht rückgängig machen.', delete_label: 'Zur Bestätigung deine E-Mail-Adresse:', delete_done: 'Dein Konto wurde gelöscht.',
   delgrp_btn: 'Gruppe löschen', delgrp_hint: 'Löscht die Gruppe mit allen Einträgen, Katalog, Archiv, Konten, Einladungen und Protokoll. Die Konten der Mitglieder bleiben bestehen, sie sind nur nicht mehr in dieser Gruppe.', delgrp_title: 'Gruppe „{name}“ endgültig löschen?', delgrp_text: 'Die Gruppe verschwindet für alle Mitglieder, mit allen Daten. Das lässt sich in der App nicht rückgängig machen; auf dem Server entsteht vorher automatisch eine Sicherung. Zur Bestätigung den Gruppennamen eingeben:', delgrp_ok: 'Endgültig löschen', delgrp_done: 'Gruppe „{name}“ gelöscht.',
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, Spiele, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
-  pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Schick ihr jetzt den persönlichen Link.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
+  pending_badge: 'noch nicht angemeldet', add_person: 'Person ohne Anmeldung hinzufügen', add_person_hint: 'Trage eine Person nur mit Namen ein, zum Beispiel wenn sie sich noch nicht angemeldet hat. Sie bekommt einen persönlichen Link, mit dem sie sich anmeldet und mit ihren Einträgen verknüpft wird.', person_name_ph: 'Name der Person', person_added: 'Person hinzugefügt. Über „Link kopieren“ bekommst du den persönlichen Link zum Verschicken.', claim_copy: 'Link kopieren', share: 'Teilen', claim_regen: 'Neuer Link', claim_regen_title: 'Neuen persönlichen Link erzeugen?', claim_regen_text: 'Der bisherige Link von {name} wird ungültig.', share_text: 'Dein persönlicher Link für „{group}“:', login_claim: 'Du wurdest als „{name}“ in der Gruppe „{group}“ eingetragen. Gib deine E-Mail-Adresse ein, um dich anzumelden und mit diesen Einträgen zu verknüpfen.', claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.',
   filter_ph: 'Nach Namen filtern', filter_none: 'Keine Treffer.',
   rename_here: 'Anzeigename', rename_global: 'Der Name gilt nur in dieser Gruppe.',
   sort_sum: 'Nach Betrag', sort_first: 'Nach Vorname', sort_last: 'Nach Nachname', sort_aria: 'Sortierung', count_line: '{n} Personen, davon {r} angemeldet', count_all: '{n} Personen, alle angemeldet', count_one: '1 Person, angemeldet',
@@ -431,7 +441,7 @@ en: {
   acc_deposit: 'Deposit', acc_by: 'recorded by {name}', acc_reported: 'reported', acc_confirmed_by: 'confirmed by {name}', acc_rejected: 'rejected', acc_cancelled: 'cancelled', acc_pending: 'awaiting confirmation',
   acc_confirm: 'Confirm', acc_reject: 'Reject', acc_withdraw: 'Withdraw', acc_delete: 'Delete', acc_amount: 'Amount in €', acc_note: 'Note (optional)', acc_note_ph: 'e.g. cash into the box',
   acc_settle: 'Amount owed ({amount})', acc_report_hint: 'An admin confirms the deposit; only then does it count.', acc_add_hint: 'Counts immediately.', acc_reported_done: 'Deposit reported. An admin will confirm it.', acc_added_done: 'Deposit recorded.',
-  acc_pending_n: '{n} deposit(s) awaiting confirmation', acc_pending_title: 'Confirm deposits', acc_none_pending: 'No pending reports.', acc_del_q: 'Delete deposit of {amount}?',
+  acc_pending_n: '{n} deposits are waiting for confirmation', acc_pending_title: 'Confirm deposits', acc_none_pending: 'No pending reports.', acc_del_q: 'Delete deposit of {amount}?',
   account_mode_label: 'Settle as an account per person (credit and debt) instead of by periods', account_mode_hint: 'Each person has a balance: confirmed deposits minus open entries. People report deposits themselves; admins confirm them or record them directly. When switching, the current period and all earlier periods not marked as paid count as open.',
   set_account_mode: 'account per person',
   audit_deposit_add: '{a} recorded a deposit of {amount} for {r}', audit_deposit_report: '{a} reported a deposit of {amount}', audit_deposit_confirm: '{a} confirmed the deposit of {r} of {amount}', audit_deposit_reject: '{a} rejected the deposit of {r} of {amount}', audit_deposit_delete: '{a} deleted a deposit of {r} of {amount}',
@@ -451,7 +461,7 @@ en: {
   del_title: 'Delete entry?', del_text: 'The entry will be removed and the total adjusted.',
   audit_empty: 'The log is still empty.', audit_self: '{a} entered for themselves: {what}', audit_add: '{a} entered for {r}: {what}',
   audit_del: '{a} deleted an entry: {r}, {what}, entered by {g}', audit_close: '{a} settled up{detail}', audit_reopen: '{a} undid the settlement{detail}',
-  audit_note: 'Shows the last 500 actions, including deleted entries. The log is visible to all members.',
+  audit_note: 'Deleted entries are listed here too. The log is visible to all members.',
   cat_name_ph: 'Name, e.g. Coffee', cat_amount_ph: 'Amount in €', add: 'Add', name_aria: 'Name', amount_aria: 'Amount in euros', hide: 'Hide', show: 'Show',
   cat_note: 'Hidden entries can no longer be chosen. Entries already booked keep their original name and amount.', paid_later: 'A person can only be marked as paid once the period has been settled.', net_error: 'No connection to the server.',
     net_save: 'No connection to the server. Please check whether it was saved before trying again.',
@@ -483,6 +493,16 @@ en: {
     rm_wait_log: 'waiting deposit',
     arch_acc: 'From the time before accounts per person. If you reset a mark, the amount counts as open in the account again. If it was really paid, record it as a deposit afterwards.',
     done_anyway: 'The action was carried out.',
+    acc_pending_1: '1 deposit is waiting for confirmation',
+    signed_out_1: '1 device signed out.',
+    older_btn: 'Load older',
+    older_note: 'The latest {n} are loaded.',
+    person_copied: 'Person added and the personal link copied. You can send it now.',
+    rej_title: 'Reject deposit?',
+    rej_text: '{amount} from {name} will not be credited. This cannot be undone; {name} would have to report the deposit again.',
+    demote_title: 'Give up your own admin rights?',
+    demote_text: 'You will no longer be able to manage the group. Only another administrator can give you the rights back.',
+    demote_ok: 'Give up rights',
     bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
   back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Paid', reset: 'Reset',
   still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
@@ -503,13 +523,13 @@ en: {
   audit_type_add: '{a} added {item} to the catalog', audit_type_edit: '{a} changed {old} in the catalog to {item}', audit_type_hide: '{a} hid {item}', audit_type_show: '{a} showed {item} again',
   audit_type_default: '{a} set {item} as default', audit_type_nodefault: '{a} removed the default',
   audit_pay: '{a} marked {r} as paid for “{season}” ({amount})', audit_unpay: '{a} withdrew the paid mark of {r} for “{season}”', audit_account_delete: '{a} deleted their account',
-  devices: 'Signed-in devices', this_device: 'this device', unknown_device: 'Unknown device', signed_in_at: 'signed in on {d}', last_used: 'last active {d}', sign_out: 'Sign out', sign_out_others: 'Sign out all other devices', signed_out_n: '{n} device(s) signed out.', devices_note: 'A sign-in lasts 30 days. Lost a device? Sign it out here.', no_other_devices: 'No other devices are signed in.',
+  devices: 'Signed-in devices', this_device: 'this device', unknown_device: 'Unknown device', signed_in_at: 'signed in on {d}', last_used: 'last active {d}', sign_out: 'Sign out', sign_out_others: 'Sign out all other devices', signed_out_n: '{n} devices signed out.', devices_note: 'A sign-in only ends after 30 days without use. Lost a device? Sign it out here right away.', no_other_devices: 'No other devices are signed in.',
   privacy: 'Privacy', close: 'Close',
-  privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in for up to 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, earlier log lines remain unchanged.\n\nFor information or questions, contact an admin of your group.',
+  privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in until you have not used the app for 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, earlier log lines remain unchanged.\n\nFor information or questions, contact an admin of your group.',
   delete_btn: 'Delete account', delete_title: 'Really delete your account?', delete_text: 'Your email address and name are removed, you leave all groups and are signed out. Your entries remain as “Deleted account”. This cannot be undone.', delete_label: 'Enter your email address to confirm:', delete_done: 'Your account has been deleted.',
   delgrp_btn: 'Delete group', delgrp_hint: 'Deletes the group with all entries, catalog, archive, accounts, invitations and log. Members keep their accounts; they are just no longer in this group.', delgrp_title: 'Permanently delete the group “{name}”?', delgrp_text: 'The group disappears for all members, with all its data. This cannot be undone in the app; a backup is created on the server beforehand. Enter the group name to confirm:', delgrp_ok: 'Delete permanently', delgrp_done: 'Group “{name}” deleted.',
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, games, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
-  pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Now send them the personal link.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
+  pending_badge: 'not signed in yet', add_person: 'Add a person without an account', add_person_hint: 'Add a person by name only, for example if they have not signed up yet. They get a personal link to sign in and be connected to their entries.', person_name_ph: 'Name of the person', person_added: 'Person added. Use “Copy link” to get the personal link to send.', claim_copy: 'Copy link', share: 'Share', claim_regen: 'New link', claim_regen_title: 'Create a new personal link?', claim_regen_text: 'The current link for {name} will stop working.', share_text: 'Your personal link for “{group}”:', login_claim: 'You were added as “{name}” in the group “{group}”. Enter your email address to sign in and connect to these entries.', claim_invalid: 'This personal link is invalid or has already been used.',
   filter_ph: 'Filter by name', filter_none: 'No matches.',
   rename_here: 'Display name', rename_global: 'The name applies only in this group.',
   sort_sum: 'By amount', sort_first: 'By first name', sort_last: 'By last name', sort_aria: 'Sort order', count_line: '{n} people, {r} signed in', count_all: '{n} people, all signed in', count_one: '1 person, signed in',
@@ -577,7 +597,7 @@ it: {
   acc_deposit: 'Versamento', acc_by: 'registrato da {name}', acc_reported: 'segnalato', acc_confirmed_by: 'confermato da {name}', acc_rejected: 'rifiutato', acc_cancelled: 'stornato', acc_pending: 'in attesa di conferma',
   acc_confirm: 'Conferma', acc_reject: 'Rifiuta', acc_withdraw: 'Ritira', acc_delete: 'Elimina', acc_amount: 'Importo in €', acc_note: 'Nota (facoltativa)', acc_note_ph: 'p. es. contanti nella cassetta',
   acc_settle: 'Importo da pagare ({amount})', acc_report_hint: 'Un amministratore conferma il versamento; solo allora conta.', acc_add_hint: 'Vale subito.', acc_reported_done: 'Versamento segnalato. Un amministratore lo confermerà.', acc_added_done: 'Versamento registrato.',
-  acc_pending_n: '{n} versamento/i in attesa di conferma', acc_pending_title: 'Conferma versamenti', acc_none_pending: 'Nessuna segnalazione in sospeso.', acc_del_q: 'Eliminare il versamento di {amount}?',
+  acc_pending_n: '{n} versamenti attendono conferma', acc_pending_title: 'Conferma versamenti', acc_none_pending: 'Nessuna segnalazione in sospeso.', acc_del_q: 'Eliminare il versamento di {amount}?',
   account_mode_label: 'Conteggio come conto per persona (credito e debito) invece che per periodi', account_mode_hint: 'Ogni persona ha un saldo: versamenti confermati meno voci aperte. Le persone segnalano i versamenti, gli amministratori li confermano o li registrano direttamente. Al cambio contano come aperti il periodo in corso e tutti i periodi precedenti non segnati come pagati.',
   set_account_mode: 'conto per persona',
   audit_deposit_add: '{a} ha registrato un versamento di {amount} per {r}', audit_deposit_report: '{a} ha segnalato un versamento di {amount}', audit_deposit_confirm: '{a} ha confermato il versamento di {r} di {amount}', audit_deposit_reject: '{a} ha rifiutato il versamento di {r} di {amount}', audit_deposit_delete: '{a} ha eliminato un versamento di {r} di {amount}',
@@ -597,7 +617,7 @@ it: {
   del_title: 'Eliminare la voce?', del_text: 'La voce verrà rimossa e il totale aggiornato.',
   audit_empty: 'Il registro è ancora vuoto.', audit_self: '{a} ha registrato per sé: {what}', audit_add: '{a} ha registrato per {r}: {what}',
   audit_del: '{a} ha eliminato una voce: {r}, {what}, registrata da {g}', audit_close: '{a} ha chiuso il conteggio{detail}', audit_reopen: '{a} ha annullato il conteggio{detail}',
-  audit_note: 'Mostra le ultime 500 operazioni, comprese le voci eliminate. Il registro è visibile a tutti i membri.',
+  audit_note: 'Qui compaiono anche le voci eliminate. Il registro è visibile a tutti i membri.',
   cat_name_ph: 'Nome, es. Caffè', cat_amount_ph: 'Importo in €', add: 'Aggiungi', name_aria: 'Nome', amount_aria: 'Importo in euro', hide: 'Nascondi', show: 'Mostra',
   cat_note: 'Le voci nascoste non possono più essere scelte. Le voci già registrate mantengono nome e importo originali.', paid_later: 'Una persona può essere segnata come pagata solo dopo la chiusura del periodo.', net_error: 'Nessuna connessione al server.',
     net_save: 'Nessuna connessione al server. Controlla se è stato salvato prima di riprovare.',
@@ -629,6 +649,16 @@ it: {
     rm_wait_log: 'versamento in attesa',
     arch_acc: 'Del periodo prima dei conti per persona. Se annulli un segno, l’importo risulta di nuovo aperto nel conto. Se è stato davvero pagato, registralo poi come versamento.',
     done_anyway: 'L’operazione è stata eseguita.',
+    acc_pending_1: '1 versamento attende conferma',
+    signed_out_1: '1 dispositivo disconnesso.',
+    older_btn: 'Carica precedenti',
+    older_note: 'Sono caricati gli ultimi {n}.',
+    person_copied: 'Persona aggiunta, link personale copiato. Ora puoi inviarlo.',
+    rej_title: 'Rifiutare il versamento?',
+    rej_text: '{amount} di {name} non verranno accreditati. Non si può annullare: {name} dovrebbe segnalare di nuovo il versamento.',
+    demote_title: 'Rinunciare ai propri diritti di amministratore?',
+    demote_text: 'Non potrai più gestire il gruppo. Solo un altro amministratore può restituirti i diritti.',
+    demote_ok: 'Rinuncia',
     bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
   back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Pagato', reset: 'Reimposta',
   still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
@@ -649,13 +679,13 @@ it: {
   audit_type_add: '{a} ha aggiunto {item} al catalogo', audit_type_edit: '{a} ha modificato nel catalogo {old} in {item}', audit_type_hide: '{a} ha nascosto {item}', audit_type_show: '{a} ha mostrato di nuovo {item}',
   audit_type_default: '{a} ha impostato {item} come predefinito', audit_type_nodefault: '{a} ha rimosso il predefinito',
   audit_pay: '{a} ha segnato {r} come pagato per «{season}» ({amount})', audit_unpay: '{a} ha annullato il pagamento di {r} per «{season}»', audit_account_delete: '{a} ha eliminato il proprio account',
-  devices: 'Dispositivi connessi', this_device: 'questo dispositivo', unknown_device: 'Dispositivo sconosciuto', signed_in_at: 'accesso il {d}', last_used: 'ultima attività {d}', sign_out: 'Esci', sign_out_others: 'Disconnetti tutti gli altri dispositivi', signed_out_n: '{n} dispositivo/i disconnesso/i.', devices_note: 'Un accesso vale 30 giorni. Hai perso un dispositivo? Disconnettilo qui.', no_other_devices: 'Nessun altro dispositivo connesso.',
+  devices: 'Dispositivi connessi', this_device: 'questo dispositivo', unknown_device: 'Dispositivo sconosciuto', signed_in_at: 'accesso il {d}', last_used: 'ultima attività {d}', sign_out: 'Esci', sign_out_others: 'Disconnetti tutti gli altri dispositivi', signed_out_n: '{n} dispositivi disconnessi.', devices_note: 'Un accesso termina solo dopo 30 giorni senza utilizzo. Hai perso un dispositivo? Disconnettilo subito qui.', no_other_devices: 'Nessun altro dispositivo connesso.',
   privacy: 'Privacy', close: 'Chiudi',
-  privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso fino a 30 giorni. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», le righe del registro precedenti restano invariate.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
+  privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso finché non passano 30 giorni senza usare l’app. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», le righe del registro precedenti restano invariate.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
   delete_btn: 'Elimina account', delete_title: 'Eliminare davvero l’account?', delete_text: 'Il tuo indirizzo e-mail e il tuo nome vengono rimossi, lasci tutti i gruppi e vieni disconnesso. Le tue voci restano come «Account eliminato». L’operazione non è reversibile.', delete_label: 'Per confermare inserisci il tuo indirizzo e-mail:', delete_done: 'Il tuo account è stato eliminato.',
   delgrp_btn: 'Elimina gruppo', delgrp_hint: 'Elimina il gruppo con tutte le voci, catalogo, archivio, conti, inviti e registro. I membri mantengono il loro account, semplicemente non fanno più parte di questo gruppo.', delgrp_title: 'Eliminare definitivamente il gruppo «{name}»?', delgrp_text: 'Il gruppo scompare per tutti i membri, con tutti i dati. Non si può annullare nell’app; prima viene creato automaticamente un backup sul server. Per confermare inserisci il nome del gruppo:', delgrp_ok: 'Elimina definitivamente', delgrp_done: 'Gruppo «{name}» eliminato.',
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, le partite, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
-  pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Ora inviale il link personale.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
+  pending_badge: 'non ancora registrato', add_person: 'Aggiungi una persona senza account', add_person_hint: 'Aggiungi una persona solo con il nome, ad esempio se non si è ancora registrata. Riceve un link personale per accedere e collegarsi alle sue voci.', person_name_ph: 'Nome della persona', person_added: 'Persona aggiunta. Con «Copia link» ottieni il link personale da inviare.', claim_copy: 'Copia link', share: 'Condividi', claim_regen: 'Nuovo link', claim_regen_title: 'Creare un nuovo link personale?', claim_regen_text: 'Il link attuale di {name} non sarà più valido.', share_text: 'Il tuo link personale per «{group}»:', login_claim: 'Sei stato aggiunto come «{name}» nel gruppo «{group}». Inserisci il tuo indirizzo e-mail per accedere e collegarti a queste voci.', claim_invalid: 'Questo link personale non è valido o è già stato usato.',
   filter_ph: 'Filtra per nome', filter_none: 'Nessun risultato.',
   rename_here: 'Nome visualizzato', rename_global: 'Il nome vale solo in questo gruppo.',
   sort_sum: 'Per importo', sort_first: 'Per nome', sort_last: 'Per cognome', sort_aria: 'Ordinamento', count_line: '{n} persone, {r} registrate', count_all: '{n} persone, tutte registrate', count_one: '1 persona, registrata',
@@ -798,7 +828,6 @@ function addSheet() {
   if (state.club.self_only) {
     openDialog(`<h2 style="margin-top:0">${esc(t('md_what'))}</h2><div class="mtiles">${[...state.types].sort((a, b) => (b === q) - (a === q)).map(x => `<button type="button" data-ty="${x.id}" class="${x === q ? 'go' : ''}"><small>${x === q ? esc(t('md_usual')) : ''}</small><span><b>${esc(x.name)}</b>${eur(x.amount_cents)}</span></button>`).join('')}</div>
       <p style="margin-bottom:0"><button type="button" class="ghost" id="mother">${esc(t('md_other'))}</button></p>`, t('close'), () => {});
-    $('#dc').remove();
     document.querySelectorAll('#dlg [data-ty]').forEach(b => b.onclick = () => { $('#dlg').close(); quickAdd(me, state.types.find(x => x.id === Number(b.dataset.ty))); });
     $('#mother').onclick = () => { $('#dlg').close(); giveDialog(me); };
     return;
@@ -888,6 +917,8 @@ async function boot() {
 }
 
 // Titel, Tab-Name und installierter App-Name = Name der gewählten Gruppe
+// Hell oder dunkel beim Start: ein Wechsel mittendrin soll das Angebot „Installieren“ nicht verwerfen
+const startDark = !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
 function applyBrand(name) {
   const n = name || state.cfg.appName;
   document.title = n;
@@ -898,7 +929,7 @@ function applyBrand(name) {
   if (state.cfg.paths && !isApp() && location.pathname !== path) history.replaceState(null, '', path);
   // Die App-Beschreibung (Manifest) kommt erst hier dazu, damit nie die allgemeine statt der Gruppe angeboten wird
   let l = document.querySelector('link[rel="manifest"]');
-  const href = '/manifest.webmanifest' + (name ? '?n=' + encodeURIComponent(name) + '&c=' + state.clubId : '');
+  const href = '/manifest.webmanifest' + (name ? '?n=' + encodeURIComponent(name) + '&c=' + state.clubId + (modern() ? '&t=' + (startDark ? 'dark' : 'light') : '') : '');
   // Neue Gruppe: das bisherige Angebot gilt nicht mehr, der Browser meldet sich für die neue Gruppe erneut
   if (!l) { l = document.createElement('link'); l.rel = 'manifest'; l.href = href; document.head.append(l); }
   else if (l.getAttribute('href') !== href) { installEvt = null; l.href = href; }
@@ -910,8 +941,8 @@ async function enter() {
   if (!state.me.clubs.some(c => c.id === state.clubId))
     state.clubId = state.me.clubs.some(c => c.id === saved) ? saved : state.me.clubs[0].id;
   LS.set('club', state.clubId);
-  state.tab = 'board'; state.seasonView = null; state.q = '';
-  try { await load(); } catch (e) { if (e.status === 401) return renderLogin(); if (!e.net) toast(e.message); return renderOffline(); }
+  state.tab = 'board'; state.seasonView = null; state.q = ''; state.penN = 1000; state.logN = 500;
+  try { if (await load() === false) return; } catch (e) { if (e.status === 401) return renderLogin(); if (!e.net) toast(e.message); return renderOffline(); }
   if (state.club.claimable && state.club.claimable.length) return renderClaim();
   render();
 }
@@ -921,8 +952,11 @@ function renderClaim() {
   const c = state.club;
   state.screen = 'claim';
   $('#app').innerHTML = `<div class="login"><h1>${esc(c.name)}</h1><h2>${esc(t('claim_pick_title'))}</h2><p class="sub">${esc(t('claim_pick_text'))}</p>
-    ${c.claimable.map(p => `<button class="btn" data-pick="${p.id}" style="display:block;width:100%;margin:8px 0">${esc(p.name)}</button>`).join('')}
-    <button class="ghost" id="nopick" style="display:block;width:100%;margin-top:16px">${esc(t('claim_none'))}</button></div>`;
+    ${c.claimable.length > 8 ? `<button class="ghost" id="nopick" style="display:block;width:100%;margin:12px 0">${esc(t('claim_none'))}</button>${filterHtml()}` : ''}
+    ${c.claimable.map(p => `<button class="btn" data-pick="${p.id}" style="display:block;width:100%;margin:8px 0">${esc(p.name)}</button>`).join('')}<p class="sub" id="pnone" hidden>${esc(t('filter_none'))}</p>
+    ${c.claimable.length > 8 ? '' : `<button class="ghost" id="nopick" style="display:block;width:100%;margin-top:16px">${esc(t('claim_none'))}</button>`}</div>`;
+  // Lange Liste: Suche oben, „nicht in der Liste“ ohne Scrollen erreichbar
+  if ($('#q')) $('#q').oninput = () => { let n = 0; document.querySelectorAll('[data-pick]').forEach(b => { const on = matches($('#q').value, b.textContent); b.style.display = on ? 'block' : 'none'; n += on; }); $('#pnone').hidden = n > 0; };
   document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     const p = c.claimable.find(x => x.id === Number(b.dataset.pick));
     openDialog(`<h2 style="margin-top:0">${esc(t('claim_confirm_title', { name: p.name }))}</h2><p>${esc(t('claim_confirm_text', { name: p.name }))}</p>`, t('claim_yes'), async () => {
@@ -933,10 +967,14 @@ function renderClaim() {
   $('#nopick').onclick = async () => { try { await capi('POST', '/self-claim', { none: true }); enter(); } catch (e) { toast(e.message); } };
 }
 
+// Liefert false, wenn inzwischen die Gruppe gewechselt wurde: die Antwort gehört dann zur vorigen Gruppe und wird verworfen
 async function load() {
-  const reqs = [capi('GET', ''), capi('GET', '/users'), capi('GET', '/penalty-types'), capi('GET', '/penalties'), capi('GET', '/seasons')];
+  const cid = state.clubId;
+  const reqs = [capi('GET', ''), capi('GET', '/users'), capi('GET', '/penalty-types'), capi('GET', '/penalties' + (state.penN > 1000 ? '?limit=' + state.penN : '')), capi('GET', '/seasons')];
   if (isAdmin()) reqs.push(capi('GET', '/penalty-types?all=1'));
-  const [club, u, ty, p, sn, a] = await Promise.all(reqs);
+  let r; try { r = await Promise.all(reqs); } catch (e) { if (e.status !== 401 && state.clubId !== cid) return false; throw e; }
+  if (state.clubId !== cid) return false;
+  const [club, u, ty, p, sn, a] = r;
   Object.assign(state, { club, users: u, types: ty, penalties: p, seasons: sn, allTypes: a || [] });
 }
 
@@ -963,7 +1001,7 @@ async function refreshAll() {
   try {
     state.me = await api('GET', '/api/me');
     if (!state.me.clubs.some(c => c.id === state.clubId)) { await enter(); return; }
-    await load(); render();
+    if (await load() !== false) render();
   } catch (e) { if (e.status === 401) { renderLogin(); return; } toast(t('net_saved')); }
 }
 const dact = (fn) => act(fn, true);
@@ -1123,7 +1161,7 @@ function viewBoard() {
   const users = state.club.self_only ? [...sorted.filter(u => u.id === me), ...sorted.filter(u => u.id !== me)] : sorted;
   $('#view').innerHTML = `<div class="filterrow"><input id="q" class="filter" type="search" autocomplete="off" placeholder="${esc(t('filter_ph'))}" aria-label="${esc(t('filter_ph'))}">
     <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
-    ${state.club.account_mode && isAdmin() && state.club.deposits_pending ? `<div class="notice"><span>${esc(t('acc_pending_n', { n: state.club.deposits_pending }))}</span><button class="btn" id="pendbtn">${esc(t('acc_confirm'))}</button></div>` : ''}
+    ${state.club.account_mode && isAdmin() && state.club.deposits_pending ? `<div class="notice"><span>${esc(t(state.club.deposits_pending === 1 ? 'acc_pending_1' : 'acc_pending_n', { n: state.club.deposits_pending }))}</span><button class="btn" id="pendbtn">${esc(t('acc_confirm'))}</button></div>` : ''}
     ${modern() ? mineCard() : ''}<p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
   if (modern()) $('#cnt').before($('#q').closest('.filterrow')); // Filter gehört zur Liste, nicht über die eigene Karte
   if ($('#mdep')) $('#mdep').onclick = () => depositDialog(me, Math.max(0, -(mineUser().balance_cents || 0)));
@@ -1200,7 +1238,8 @@ const badAmount = (sel, min) => () => { const c = toCents($(sel).value); return 
 
 // ---- Konto pro Person ----
 async function walletDialog(uid) {
-  let a; try { a = await capi('GET', '/accounts/' + uid); } catch (e) { return toast(e.message); }
+  const cur = openDialog.cur, cid = state.clubId; let a; try { a = await capi('GET', '/accounts/' + uid); } catch (e) { return toast(e.message); }
+  if (state.clubId !== cid || (openDialog.cur !== cur && $('#dlg').open)) return; // inzwischen steht etwas anderes da
   const u = state.users.find(x => x.id === uid) || { name: '' }, admin = isAdmin(), me = state.me.id;
   const items = [...a.entries.map(p => ({ k: 'p', at: p.created_at, p })), ...a.deposits.map(d => ({ k: 'd', at: d.created_at, d }))].sort((x, y) => y.at.localeCompare(x.at));
   const row = (x) => x.k === 'p'
@@ -1222,7 +1261,7 @@ async function walletDialog(uid) {
   if ($('#paybtn')) $('#paybtn').onclick = () => { $('#dlg').close(); payoutDialog(uid, b); };
   if ($('#depbtn')) $('#depbtn').onclick = () => { $('#dlg').close(); depositDialog(uid, Math.max(0, -b)); };
   document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
-  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => again(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
+  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => rejectDialog(a.deposits.find(d => d.id === Number(x.dataset.dr)), u.name, () => walletDialog(uid)));
   document.querySelectorAll('[data-dx]').forEach(x => x.onclick = () => {
     // Löschen einer gebuchten Einzahlung: erst beim zweiten Klick („Einzahlung über … löschen?“)
     if (x.dataset.amt && !x.dataset.sure) { x.dataset.sure = '1'; x.className = 'danger small'; x.textContent = t(x.dataset.amt < 0 ? 'pay_del_q' : 'acc_del_q', { amount: eur(Math.abs(x.dataset.amt)) }); return; }
@@ -1249,18 +1288,27 @@ function depositDialog(uid, owed) {
       await capi('POST', '/deposits', { amount_cents: cents, note: $('#dn').value, ...(admin ? { user_id: uid } : {}) });
       toast(admin ? t('acc_added_done') : t('acc_reported_done'));
     } catch (e) { return e.message; }
-    try { await load(); render(); } catch { toast(t('net_saved')); }
+    try { if (await load() !== false) render(); } catch { toast(t('net_saved')); }
   }, badAmount('#da', 1));
   document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { $('#da').value = (Number(x.dataset.q) / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ','); });
 }
+// Ablehnen lässt sich nicht zurücknehmen, deshalb mit Rückfrage; danach zurück zum vorigen Fenster
+function rejectDialog(d, name, back) {
+  openDialog(`<h2 style="margin-top:0">${esc(t('rej_title'))}</h2><p>${esc(t('rej_text', { amount: eur(d.amount_cents), name }))}</p>`, t('acc_reject'),
+    async () => { const my = openDialog.cur; try { await capi('POST', `/deposits/${d.id}/reject`, {}); } catch (e) { return e.message; } refreshAll().then(() => { if (state.screen === 'app' && openDialog.cur === my && !$('#dlg').open) back(); }); });
+  $('#dc').onclick = () => { $('#dlg').close(); back(); };
+  const my = openDialog.cur;
+  $('#dlg').oncancel = (e) => { e.preventDefault(); if (!my.busy) $('#dc').click(); }; // Escape wie „Abbrechen“
+}
 async function pendingDialog() {
-  let list; try { list = await capi('GET', '/deposits/pending'); } catch (e) { return toast(e.message); }
+  const cur = openDialog.cur, cid = state.clubId; let list; try { list = await capi('GET', '/deposits/pending'); } catch (e) { return toast(e.message); }
+  if (state.clubId !== cid || (openDialog.cur !== cur && $('#dlg').open)) return; // inzwischen steht ein anderes Fenster da
   openDialog(`<h2 style="margin-top:0">${esc(t('acc_pending_title'))}</h2>${list.length ? list.map(d => `<div class="row"><div class="grow"><div class="name">${esc(d.user_name || '')}</div>
     <div class="sub">${esc(when(d.created_at))}${d.note ? ' · ' + esc(d.note) : ''}</div></div><div class="sum credit">+${eur(d.amount_cents)}</div>
     <div class="btns"><button type="button" class="btn small" data-dc="${d.id}">${esc(t('acc_confirm'))}</button><button type="button" class="danger small" data-dr="${d.id}">${esc(t('acc_reject'))}</button></div></div>`).join('') : `<p class="sub">${esc(t('acc_none_pending'))}</p>`}`, t('close'), () => {});
   const go = async (fn) => { try { await fn(); } catch (e) { return toast(e.message); } const my = openDialog.cur; $('#dlg').close(); await refreshAll(); if (state.screen === 'app' && openDialog.cur === my && !$('#dlg').open) pendingDialog(); };
   document.querySelectorAll('[data-dc]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dc}/confirm`, {})));
-  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => go(() => capi('POST', `/deposits/${x.dataset.dr}/reject`, {})));
+  document.querySelectorAll('[data-dr]').forEach(x => x.onclick = () => { const d = list.find(y => y.id === Number(x.dataset.dr)); rejectDialog(d, d.user_name || '', pendingDialog); });
 }
 
 // Art für „+1“: zuletzt gewählte, sonst die erste aktive
@@ -1306,7 +1354,9 @@ function editDialog(p) {
 }
 function viewLog() {
   if (!state.penalties.length) { $('#view').innerHTML = `<p class="sub">${esc(t('none_yet', { items: T().term_items }))}</p>`; return; }
-  $('#view').innerHTML = filterHtml() + '<div id="list"></div>';
+  const more = state.penalties.length >= (state.penN || 1000) && state.penN < 20000;
+  $('#view').innerHTML = filterHtml() + '<div id="list"></div>' + (more ? olderBox(state.penalties.length) : '');
+  if (more) $('#older').onclick = () => once('older', '#older', async () => { state.penN += 1000; try { if (await load() === false) return; } catch (e) { if (e.status === 401) return renderLogin(); state.penN -= 1000; return toast(e.message); } if (state.tab === 'log') { const y = scrollY; render(); scrollTo(0, y); } });
   const draw = () => {
     const list = state.penalties.filter(p => matches(state.q, p.receiver_name, p.giver_name));
     $('#list').innerHTML = list.length ? list.map((p, i) => dayHead(p, list[i - 1]) + penRow(p, p.giver_id === state.me.id || isAdmin(), modern())).join('') : `<p class="sub">${esc(t('filter_none'))}</p>`;
@@ -1318,12 +1368,19 @@ function viewLog() {
   filterBox(draw); draw();
 }
 
-async function viewAudit() {
-  const v = $('#view');
-  v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
+// Lange Listen: es ist nur der neueste Teil geladen
+const olderBox = (n) => `<p class="sub" style="margin-top:16px">${esc(t('older_note', { n }))}</p><button class="ghost" id="older">${esc(t('older_btn'))}</button>`;
+async function viewAudit(keep) {
+  const v = $('#view'), n = state.logN || 500, y = scrollY, cid = state.clubId;
+  if (keep !== true) v.innerHTML = `<p class="sub">${esc(t('loading'))}</p>`;
   let rows;
-  try { rows = await capi('GET', '/log'); } catch (e) { return state.tab === 'audit' && failBox(v, e, viewAudit); }
-  if (state.tab !== 'audit') return;
+  try { rows = await capi('GET', '/log' + (n > 500 ? '?limit=' + n : '')); } catch (e) {
+    if (state.tab !== 'audit' || state.clubId !== cid) return;
+    if (e.status === 401) return renderLogin();
+    if (keep !== true) return failBox(v, e, viewAudit);
+    state.logN = n - 500; if ($('#older')) $('#older').disabled = false; return toast(e.message); // die geladene Liste bleibt stehen
+  }
+  if (state.tab !== 'audit' || state.clubId !== cid) return;
   if (!rows.length) { v.innerHTML = `<p class="sub">${esc(t('audit_empty'))}</p>`; return; }
   const what = (r) => `${r.quantity > 1 ? r.quantity + '× ' : ''}${esc(r.type_name)} (${eur(r.amount_cents)})${r.location ? ', ' + esc(r.location) : ''}`;
   const text = (r) => {
@@ -1338,8 +1395,8 @@ async function viewAudit() {
     if (r.action === 'reset') return tHtml('audit_reset', { a });
     const rn = `<b>${esc(r.receiver_name || '')}</b>`, item = `${esc(r.type_name || '')}${r.amount_cents != null ? ' (' + eur(r.amount_cents) + ')' : ''}`;
     if (r.action === 'settings') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
-      const v = (k, x) => k === 'self_only' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' || k === 'tablet_people' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : k === 'tablet_design' ? esc(t('ds_' + (x || 'std'))) : esc(x);
-      return tHtml('audit_settings', { a, detail: Object.entries(o).map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
+      const v = (k, x) => k === 'self_only' || k === 'self_claim' || k === 'account_mode' || k === 'cashbook' || k === 'games' || k === 'tablet_balance' || k === 'tablet_drinks' || k === 'tablet_people' ? esc(t(x ? 'on' : 'off')) : k === 'stake_cents' ? eur(x) : k === 'tablet_design' ? esc(t('ds_' + (x || 'std'))) : esc(x);
+      return tHtml('audit_settings', { a, detail: Object.entries(o).filter(([k]) => k !== 'cashbook_since').map(([k, [x, y]]) => `${esc(t('set_' + k))}: ${v(k, x)} → ${v(k, y)}`).join(', ') }); }
     if (r.action === 'type_edit') { let o = {}; try { o = JSON.parse(r.detail || '{}'); } catch {}
       return tHtml('audit_type_edit', { a, old: `${esc(o.n)} (${eur(o.c || 0)})`, item }); }
     if (r.action === 'type_default') return r.type_name ? tHtml('audit_type_default', { a, item: esc(r.type_name) }) : tHtml('audit_type_nodefault', { a });
@@ -1359,7 +1416,9 @@ async function viewAudit() {
     return `${a}: ${esc(r.action)}`;
   };
   v.innerHTML = rows.map(r => `<div class="row"><div class="grow"><div>${text(r)}</div><div class="sub">${when(r.at)}${(r.action === 'add' || r.action === 'delete') && r.detail === 'tablet' ? ' · ' + esc(t('audit_via')) : ''}</div></div></div>`).join('')
-    + `<p class="sub">${esc(t('audit_note'))}</p>`;
+    + (rows.length >= n && n < 10000 ? olderBox(rows.length) : '') + `<p class="sub">${esc(t('audit_note'))}</p>`;
+  if (keep === true) scrollTo(0, y);
+  if ($('#older')) $('#older').onclick = () => { $('#older').disabled = true; state.logN = n + 500; viewAudit(true); };
 }
 
 function viewCatalog() {
@@ -1477,7 +1536,7 @@ async function tabletSection() {
     let r; try { r = await capi('POST', '/tablets', {}); } catch (e) { return toast(e.message); }
     openDialog(`<h2 style="margin-top:0">${esc(t('tbl_add'))}</h2><p>${esc(t('tbl_new_text'))}</p><div class="qr">${r.qr}</div>
       <label for="tbl">${esc(t('tbl_link'))}</label><div class="inline"><input id="tbl" readonly value="${esc(r.link)}"><button type="button" class="ghost" id="tblc">${esc(t('copy'))}</button></div>`, t('close'), () => {});
-    $('#dc').remove(); list();
+    list();
     $('#tblc').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(r.link) : Promise.reject()).then(() => toast(t('copied')), () => { $('#tbl').select(); toast(t('copy_manual')); });
   };
   const list = async () => {
@@ -1565,8 +1624,8 @@ function viewClub() {
       once('person', '#apf button', () => act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value, ...(guest ? { guest } : {}) });
         saved('#apn,#apg');
         if (guest) return;
-        try { await navigator.clipboard.writeText(claimLink(r.claim_code)); } catch {}
-        toast(t('person_added')); })); };
+        let copied = false; try { await navigator.clipboard.writeText(claimLink(r.claim_code)); copied = true; } catch {}
+        toast(t(copied ? 'person_copied' : 'person_added')); })); };
     document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () =>
       (navigator.clipboard ? navigator.clipboard.writeText(claimLink(codeOf(b.dataset.cc))) : Promise.reject()).then(() => toast(t('copied')), () => toast(claimLink(codeOf(b.dataset.cc)))));
     document.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => act(() => capi('PATCH', `/people/${b.dataset.gm}`, { guest: b.dataset.to === '1' })));
@@ -1585,7 +1644,9 @@ function viewClub() {
       openDialog(`<h2 style="margin-top:0">${esc(t('unclaim_title', { name: u.name }))}</h2><p>${esc(t('unclaim_text', { name: u.name, from: u.claimed_from }))}</p>`, t('unclaim_btn'),
         () => dact(async () => { await capi('POST', `/people/${u.id}/unclaim`, {}); toast(t('unclaim_done')); })); });
     document.querySelectorAll('[data-tre]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.tre}/treasurer`, { is_treasurer: b.dataset.to === '1' })));
-    document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
+    document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => Number(b.dataset.adm) === me.id && b.dataset.to === '0'
+      ? openDialog(`<h2 style="margin-top:0">${esc(t('demote_title'))}</h2><p>${esc(t('demote_text'))}</p>`, t('demote_ok'), () => dact(() => capi('PUT', `/users/${me.id}/admin`, { is_admin: false })))
+      : act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
@@ -1606,8 +1667,8 @@ function viewClub() {
 function dlgBusy(on) { openDialog.cur.busy = on; for (const id of ['#dok', '#dc']) if ($(id)) $(id).disabled = on; }
 function openDialog(html, okLabel, onOk, check) {
   const f = $('#dlgForm');
-  f.innerHTML = html + '<p class="err" id="dce" role="alert"></p>' + `<div class="actions"><button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button><button id="dok">${esc(okLabel)}</button></div>`;
-  $('#dc').onclick = () => $('#dlg').close();
+  f.innerHTML = html + '<p class="err" id="dce" role="alert"></p>' + `<div class="actions">${okLabel === t('close') ? '' : `<button type="button" class="ghost" id="dc">${esc(t('cancel'))}</button>`}<button id="dok">${esc(okLabel)}</button></div>`; // reine Anzeigen haben nur „Schließen“
+  if ($('#dc')) $('#dc').onclick = () => $('#dlg').close();
   // check: liefert eine Fehlermeldung, dann bleibt das Fenster mit allen Eingaben offen
   // Liefert onOk ein Versprechen, bleibt das Fenster bis zum Ergebnis offen; eine Fehlermeldung daraus erscheint im Fenster
   const my = openDialog.cur = {}, dlg = $('#dlg'), here = () => openDialog.cur === my && dlg.open;
@@ -1660,7 +1721,6 @@ async function changesDialog() {
     return `<div class="chg-item"><b>${d ? esc(day(`${d[1]}-${d[2]}-${d[3]}T12:00:00`)) : ''}</b> <span class="sub">${esc(v)}</span>${v === cur ? ` <span class="badge">${esc(t('ch_this'))}</span>` : ''}<ul>${(x[LANG] || x.de).map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`; };
   const N = 8;
   openDialog(`<h2 style="margin-top:0">${esc(t('ch_title'))}</h2>${l.slice(0, N).map(item).join('')}${l.length > N ? `<details><summary>${esc(t('ch_older', { n: l.length - N }))}</summary>${l.slice(N).map(item).join('')}</details>` : ''}`, t('close'), () => {});
-  $('#dc').remove();
 }
 
 // ---------- Spiele ----------
@@ -1728,7 +1788,6 @@ function gPlayer(uid) {
   openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${kv(t('g_pts_l'), s.pts)}${kv(t('g_legs'), `${s.lf}:${s.la}`)}${kv(t('g_180'), s.x180)}${kv(t('g_fin'), s.fin || '–')}
     <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return `<span class="frm ${w ? 'w' : ''}" title="${esc(t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
     <h2>${esc(t('g_vs'))}</h2>${opp.map(([n, l]) => kv(n, rec(l))).join('')}<h2>${esc(t('g_by_type'))}</h2>${ty.map(([n, l]) => kv(n, rec(l))).join('')}`, t('close'), () => {});
-  $('#dc').remove();
 }
 // Mit drei Darts und Doppel-Aus nicht erreichbar
 const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
@@ -1956,7 +2015,7 @@ async function devicesDialog() {
   const others = list.filter(s => !s.current).length;
   openDialog(`<h2 style="margin-top:0">${esc(t('devices'))}</h2><p class="sub">${esc(t('devices_note'))}</p>${list.map(row).join('')}
     ${others ? `<p><button type="button" class="ghost danger" id="revall">${esc(t('sign_out_others'))}</button></p>` : `<p class="sub">${esc(t('no_other_devices'))}</p>`}`, t('close'), () => {});
-  const done = async (body) => { try { const r = await api('POST', '/api/sessions/revoke', body); toast(t('signed_out_n', { n: r.count })); $('#dlg').close(); devicesDialog(); } catch (e) { toast(e.message); } };
+  const done = async (body) => { try { const r = await api('POST', '/api/sessions/revoke', body); toast(t(r.count === 1 ? 'signed_out_1' : 'signed_out_n', { n: r.count })); $('#dlg').close(); devicesDialog(); } catch (e) { toast(e.message); } };
   document.querySelectorAll('[data-revoke]').forEach(b => b.onclick = () => done({ id: b.dataset.revoke }));
   if ($('#revall')) $('#revall').onclick = () => done({ others: true });
 }

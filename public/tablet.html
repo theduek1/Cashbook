@@ -20,7 +20,7 @@ button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var
 button:active{transform:scale(.98)}button:disabled{opacity:.5}
 button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 button.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
-.grid{flex:1;min-height:0;overflow-y:auto;display:grid;gap:clamp(8px,1.4vw,16px);grid-auto-rows:minmax(84px,clamp(84px,22vh,190px));align-content:start}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;gap:clamp(8px,1.4vw,16px);grid-auto-rows:minmax(max-content,clamp(84px,22vh,190px));align-content:start}.grid button{min-height:84px}
 .people{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(140px,22vw,250px)),1fr))}
 .people button{font-size:clamp(19px,2.4vw,28px);font-weight:600;padding:8px 12px;overflow-wrap:anywhere}
 .drinks{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(210px,29vw,340px)),1fr));grid-auto-rows:minmax(112px,clamp(112px,30vh,250px))}

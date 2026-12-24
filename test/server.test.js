@@ -1,0 +1,139 @@
+'use strict';
+// Prüft den Server: Rechte, Geld, Anmeldung, Tablet, Update einer alten Datenbank. Start mit: npm test
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { start, sha } = require('./helfer');
+const eq = assert.equal;
+
+// Test mit eigenem Server und den Personen chef, hans, eva
+const mit = (name, fn, opt) => test(name, async () => {
+  const s = await start(opt);
+  try { const ids = opt && opt.sql ? {} : Object.fromEntries(['chef', 'hans', 'eva'].map((n) => [n, s.user(n)])); await fn(s, ids); eq(s.alive(), true, 'Server läuft noch'); assert.ok(!s.log().includes('[Fehler]'), s.log()); }
+  finally { await s.stop(); }
+});
+const saldo = async (s, C, id) => (await s.api('chef', 'GET', C + '/users')).d.find((u) => u.id === id).balance_cents;
+const kasse = async (s, C) => (await s.api('chef', 'GET', C + '/cash')).d.balance_cents;
+
+mit('Kaputte Anfragen beenden den Server nicht', async (s) => {
+  const x = { toString: 1 };
+  for (const [p, b] of [['/api/login', { email: x }], ['/auth/email', { token: x }], ['/auth/verify', { token: x }], ['/api/login', '{kaputt'], ['/api/login', '['.repeat(4000) + ']'.repeat(4000)]]) eq((await s.api('', 'POST', p, b)).s, 400, p);
+  eq((await s.api('chef', 'POST', '/api/me/email', { email: x })).s, 400);
+});
+
+mit('Rechte: Gruppen getrennt, Verwaltung nur für Admins', async (s, { hans }) => {
+  const C = await s.club('strafe', ['hans']);
+  for (const p of ['', '/users', '/penalties', '/log', '/seasons', '/stats']) { eq((await s.api('eva', 'GET', C + p)).s, 404, 'fremd ' + p); eq((await s.api('', 'GET', C + p)).s, 401, 'unangemeldet ' + p); }
+  for (const [m, p] of [['PATCH', ''], ['POST', '/reset'], ['DELETE', ''], ['POST', '/people'], ['POST', '/tablets'], ['POST', '/invite'], ['PUT', `/users/${hans}/admin`], ['POST', '/seasons/close'], ['POST', '/penalty-types']]) eq((await s.api('hans', m, C + p, {})).s, 403, m + ' ' + p);
+  eq((await s.api('hans', 'GET', C)).d.invite_code, undefined);
+  assert.ok((await s.api('hans', 'GET', C + '/users')).d.every((u) => !('email' in u)));
+});
+
+mit('Konto: Einträge, Einzahlung, Auszahlung, Kasse', async (s, { hans }) => {
+  const C = await s.club('kaffee', ['hans'], { cashbook: true }), ty = (await s.api('chef', 'GET', C + '/penalty-types')).d[0];
+  await s.api('hans', 'POST', C + '/penalties', { receiver_id: hans, type_id: ty.id, quantity: 2 });
+  const p = await s.api('hans', 'POST', C + '/deposits', { amount_cents: 1000 });
+  eq(p.d.status, 'pending'); eq(await saldo(s, C, hans), -2 * ty.amount_cents); eq(await kasse(s, C), 0);
+  eq((await s.api('hans', 'POST', `${C}/deposits/${p.d.id}/confirm`)).s, 403);
+  eq((await s.api('chef', 'POST', `${C}/deposits/${p.d.id}/confirm`)).s, 200); eq((await s.api('chef', 'POST', `${C}/deposits/${p.d.id}/confirm`)).s, 400);
+  const rest = 1000 - 2 * ty.amount_cents;
+  eq(await saldo(s, C, hans), rest); eq(await kasse(s, C), 1000);
+  eq((await s.api('hans', 'POST', `${C}/accounts/${hans}/payout`, { amount_cents: 1 })).s, 403);
+  for (const a of [rest + 1, 0, -5, null, 'abc']) eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/payout`, { amount_cents: a })).s, 400, String(a));
+  const w = await s.api('hans', 'DELETE', `${C}/users/${hans}`); eq(w.s, 409); eq(w.d.balance_cents, rest);
+  eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/payout`, { amount_cents: rest })).s, 200);
+  eq(await saldo(s, C, hans), 0); eq(await kasse(s, C), 1000 - rest); eq((await s.api('hans', 'DELETE', `${C}/users/${hans}`)).s, 200);
+});
+
+mit('Zeitraum: abrechnen, bezahlt, rückgängig, umschalten', async (s, { hans }) => {
+  const C = await s.club('strafe', ['hans'], { cashbook: true }), ty = (await s.api('chef', 'GET', C + '/penalty-types')).d[0], id = (await s.api('chef', 'GET', C + '/seasons')).d[0].id;
+  await s.api('chef', 'POST', C + '/penalties', { receiver_id: hans, type_id: ty.id });
+  eq((await s.api('chef', 'PUT', `${C}/seasons/${id}/payments/${hans}`, { paid: true })).s, 400, 'laufend');
+  await s.api('chef', 'POST', C + '/seasons/close', {}); eq((await s.api('chef', 'PUT', `${C}/seasons/${id}/payments/${hans}`, { paid: true })).s, 200);
+  eq(await kasse(s, C), ty.amount_cents); eq((await s.api('chef', 'POST', C + '/seasons/reopen')).s, 409);
+  eq((await s.api('chef', 'PATCH', C, { account_mode: true })).s, 200); eq(await kasse(s, C), ty.amount_cents); eq(await saldo(s, C, hans), 0);
+  await s.api('chef', 'POST', C + '/deposits', { user_id: hans, amount_cents: 500 }); eq((await s.api('chef', 'PATCH', C, { account_mode: false })).s, 400); eq(await kasse(s, C), ty.amount_cents + 500);
+});
+
+mit('Kassenbuch: Anfangsbestand ersetzt, Kassensturz braucht einen Betrag', async (s) => {
+  const C = await s.club('kaffee', [], { cashbook: true });
+  for (const a of [10000, 12000]) await s.api('chef', 'POST', C + '/cash', { kind: 'opening', amount_cents: a });
+  await s.api('chef', 'POST', C + '/cash', { kind: 'expense', amount_cents: 500, note: 'Bohnen' }); eq(await kasse(s, C), 11500);
+  eq((await s.api('chef', 'POST', C + '/cash', { kind: 'count', amount_cents: null })).s, 400);
+});
+
+mit('Spiele: Einsatz und Runde, Gäste zahlen nichts', async (s, { chef, hans, eva }) => {
+  const C = await s.club('dart', ['hans', 'eva']), g = (await s.api('chef', 'GET', C + '/games')).d.types[0].id, dr = (await s.api('chef', 'GET', C + '/penalty-types')).d.find((x) => x.kind === 'drink');
+  const tom = (await s.api('hans', 'POST', C + '/guests', { name: 'Tom' })).d.id; eq((await s.api('hans', 'POST', C + '/guests', { name: 'tom' })).s, 400);
+  const id = (await s.api('chef', 'POST', C + '/games', { type_id: g, a: [chef, hans], b: [eva, tom], la: 3, lb: 1, stake: true, round_type_id: dr.id })).d.id;
+  const rows = s.db.prepare('SELECT receiver_id r, amount_cents c FROM penalties WHERE game_id = ?').all(id);
+  eq(rows.length, 4); assert.ok(rows.every((x) => x.r !== tom)); eq((await s.api('chef', 'POST', C + '/penalties', { receiver_id: tom, type_id: dr.id })).s, 400);
+  eq((await s.api('hans', 'DELETE', `${C}/games/${id}`)).s, 403); eq((await s.api('chef', 'DELETE', `${C}/games/${id}`)).s, 200); eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 0);
+});
+
+mit('Anmeldung: Einladung, falscher Code, persönlicher Link, Sitzung verlängert sich', async (s) => {
+  const C = await s.club('kaffee'), code = (await s.api('chef', 'GET', C)).d.invite_code, L = (b) => s.api('', 'POST', '/api/login', b);
+  eq((await L({ email: 'neu@x.at', invite: 'falsch' })).s, 400); eq((await L({ email: 'neu@x.at', invite: code })).s, 200, 'gleich nochmal'); eq((await L({ email: 'neu@x.at', invite: code })).s, 429);
+  // Unbekannte Adressen verhalten sich wie bekannte
+  eq((await L({ email: 'fremd@x.at' })).s, 200); eq((await L({ email: 'fremd@x.at' })).s, 429); eq(s.db.prepare("SELECT COUNT(*) n FROM login_tokens WHERE email = 'fremd@x.at'").get().n, 0);
+  const token = /token=([\w-]+)/.exec(s.log())[1];
+  const seite = await s.api('', 'GET', '/auth/verify?token=' + token); eq(seite.s, 200); eq(s.db.prepare('SELECT COUNT(*) n FROM login_tokens').get().n, 1, 'Öffnen verbraucht nichts');
+  const v = await s.api('', 'POST', '/auth/verify', { token }), sid = /sid=([^;]+)/.exec(v.h.get('set-cookie'))[1]; eq(v.s, 303); eq((await s.api(sid, 'GET', '/api/me')).d.clubs.length, 1);
+  eq((await s.api(sid, 'GET', '/api/me')).h.get('set-cookie'), null, 'frisch: keine Verlängerung');
+  s.db.prepare('UPDATE sessions SET expires_at = ? WHERE id_hash = ?').run(Date.now() + 5 * 86400000, sha(sid));
+  assert.match((await s.api(sid, 'GET', '/api/me')).h.get('set-cookie'), /Max-Age=2592000/); assert.ok(s.db.prepare('SELECT expires_at e FROM sessions WHERE id_hash = ?').get(sha(sid)).e > Date.now() + 29 * 86400000);
+  assert.match((await s.api(sid, 'POST', '/api/logout')).h.get('set-cookie'), /Max-Age=0/); eq((await s.api(sid, 'GET', '/api/me')).s, 401);
+});
+
+mit('Tablet: nur eigene Rechte, nichts doppelt, Rückgängig', async (s, { hans, chef }) => {
+  const C = await s.club('kaffee', ['hans']), code = (await s.api('chef', 'POST', C + '/tablets')).d.link.split('.').pop();
+  const a = await s.api('', 'POST', '/api/tablet/activate', { code }), cookie = a.h.get('set-cookie').split(';')[0]; eq((await s.api('', 'POST', '/api/tablet/activate', { code })).s, 400);
+  const T = (m, p, b) => s.api('', m, '/api/tablet' + p, b, { cookie }), d = (await T('GET', '')).d; assert.ok(!JSON.stringify(d).includes('@'));
+  eq((await s.api('', 'GET', C, null, { cookie })).s, 401);
+  const e = { person_id: hans, type_id: d.types[0].id, key: 'schluessel-1' }, r = await T('POST', '/entries', e); eq((await T('POST', '/entries', e)).d.id, r.d.id); eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 1);
+  eq((await T('DELETE', '/entries/key/schluessel-1')).s, 200); eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 0);
+  eq((await T('POST', '/people', { name: 'X' })).s, 403); eq((await T('POST', '/games', {})).s, 404);
+});
+
+mit('Listen: Standardlänge und „Ältere laden“', async (s, { hans }) => {
+  const C = await s.club('kaffee', ['hans']), cid = Number(C.split('/').pop()), sid = s.db.prepare('SELECT id FROM seasons WHERE club_id = ?').get(cid).id;
+  const ins = s.db.prepare("INSERT INTO penalties (club_id, season_id, receiver_id, giver_id, type_name, amount_cents, created_at) VALUES (?, ?, ?, ?, 'K', 50, ?)");
+  s.db.transaction(() => { for (let i = 0; i < 1500; i++) ins.run(cid, sid, hans, hans, new Date(1.7e12 + i * 1000).toISOString()); })();
+  eq((await s.api('hans', 'GET', C + '/penalties')).d.length, 1000); eq((await s.api('hans', 'GET', C + '/penalties?limit=2000')).d.length, 1500); eq((await s.api('hans', 'GET', C + '/penalties?limit=x')).d.length, 1000);
+});
+
+test('Gruppe leeren nur mit Sicherung', async () => {
+  const s = await start();
+  try {
+    s.user('chef'); const C = await s.club('strafe'); fs.writeFileSync(path.join(s.dir, 'pre-update'), 'x');
+    eq((await s.api('chef', 'POST', C + '/reset', { confirm: 'Gruppe strafe' })).s, 500); eq((await s.api('chef', 'DELETE', C, { confirm: 'Gruppe strafe' })).s, 500); eq((await s.api('chef', 'GET', C)).s, 200);
+    fs.rmSync(path.join(s.dir, 'pre-update')); eq((await s.api('chef', 'POST', C + '/reset', { confirm: 'falsch' })).s, 400); eq((await s.api('chef', 'DELETE', C, { confirm: 'Gruppe strafe' })).s, 200);
+    eq(fs.readdirSync(path.join(s.dir, 'pre-update')).length, 1);
+  } finally { await s.stop(); }
+});
+
+mit('Update einer alten Datenbank verändert keine Daten', async (s) => {
+  const Database = require('better-sqlite3'), alt = new Database(':memory:'); alt.pragma('foreign_keys = OFF'); alt.exec(fs.readFileSync(path.join(__dirname, 'alt.sql'), 'utf8'));
+  for (const { name } of alt.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all()) {
+    const cols = alt.prepare(`PRAGMA table_info(${name})`).all().map((c) => c.name).join(', ');
+    assert.deepEqual(s.db.prepare(`SELECT ${cols} FROM ${name}`).all(), alt.prepare(`SELECT ${cols} FROM ${name}`).all(), name);
+  }
+  eq(s.db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok'); eq(fs.readdirSync(path.join(s.dir, 'pre-update')).length, 1, 'Sicherung vor dem Update');
+  const clubs = (await s.api('chef', 'GET', '/api/me')).d.clubs; eq(clubs.length, 3);
+  for (const c of clubs) for (const p of ['', '/users', '/penalties', '/seasons', '/cash', '/log', '/stats']) eq((await s.api('anna', 'GET', `/api/clubs/${c.id}${p}`)).s, 200, c.name + p);
+}, { sql: fs.readFileSync(path.join(__dirname, 'alt.sql'), 'utf8') });
+
+test('Sicherung: Werte aus der .env, unsinnige werden ersetzt', async () => {
+  for (const [keep, h, want] of [['30', '12', 'alle 12 h, behält 30 '], ['0', '-1', 'alle 24 h, behält 14 '], ['', 'x', 'alle 24 h, behält 14 '], ['5.7', '0', 'alle 24 h, behält 5 '], ['5000', '720', 'alle 500 h, behält 1000 ']]) {
+    const c = require('node:child_process').spawn(process.execPath, [path.join(__dirname, '../backup.js')], { env: { ...process.env, BACKUP_KEEP: keep, BACKUP_INTERVAL_HOURS: h, DB_FILE: '/gibt/es/nicht' } });
+    const out = await new Promise((r) => c.stdout.once('data', (x) => r(String(x)))); c.kill(); assert.ok(out.includes(want), out);
+  }
+});
+
+test('Texte: alle Sprachen vollständig, gleiche Platzhalter, Änderungsverlauf gültig', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'), m = /\/\*I18N\*\/\s*const I18N = ([\s\S]*?);\s*\/\*END-I18N\*\//.exec(html), t = require('node:vm').runInNewContext(`(${m[1]})`);
+  const ph = (x) => [...new Set(String(x).match(/\{\w+\}/g) || [])].sort().join();
+  for (const l of ['en', 'it']) { assert.deepEqual(Object.keys(t[l]).sort(), Object.keys(t.de).sort(), l); for (const k in t.de) eq(ph(t[l][k]), ph(t.de[k]), l + ' ' + k); }
+  const ch = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/changelog.json'), 'utf8')); eq(ch[0].v, ''); ch.forEach((x, i) => { assert.ok(!i || x.v, 'Version fehlt'); for (const l of ['de', 'en', 'it']) assert.ok(x[l].length, l); });
+});

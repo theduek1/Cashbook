@@ -651,7 +651,6 @@ app.post('/api/login', wrap(async (req, res) => {
   lf.n++; loginIps.set(lip, lf);
   if (now() - (lastMail.get(email) || 0) < 30000)
     return res.status(429).json({ error: M(req, 'e_wait_link') });
-  lastMail.set(email, now());
 
   // Einladung (Code eines Gruppen): ein ungültiger Code wird immer abgelehnt, egal ob die Adresse bekannt ist
   let invite = clean(req.body.invite, 200);
@@ -682,6 +681,9 @@ app.post('/api/login', wrap(async (req, res) => {
     }
     inviteOk = true;
   }
+  // Erst ab hier sperren: ein falscher Einladungscode soll den nächsten Versuch nicht aufhalten. Gilt auch für unbekannte
+  // Adressen, sonst ließe sich daran erkennen, wer registriert ist.
+  lastMail.set(email, now());
   const known = !!db.prepare('SELECT 1 FROM users WHERE email = ?').get(email);
   if (INVITE_ONLY && !known && !inviteOk && !isOperator(email)) {
     // Unbekannte Adresse ohne Einladung: keine Mail. Die Antwort gleicht absichtlich der bei Erfolg,
@@ -716,11 +718,15 @@ app.post('/api/login', wrap(async (req, res) => {
     }
   } catch (e) {
     console.error('Mailversand fehlgeschlagen:', e.message);
+    lastMail.delete(email); // gleich nochmal versuchen dürfen (das Tageslimit zählt trotzdem weiter)
     return res.status(500).json({ error: M(req, 'e_mail_fail') });
   }
   res.json({ ok: true });
 }));
 
+// Angemeldet bleiben: 30 Tage ab der letzten Nutzung
+const SESSION_DAYS = 30;
+const setSid = (res, sid) => res.set('Set-Cookie', `sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 24 * 3600}${SECURE ? '; Secure' : ''}`);
 // Seiten rund um den Anmelde-Link: gleiche Farben wie die App, im Design des Kontos, zu dem der Link gehört
 const AUTH_COLORS = { // [Hintergrund, Karte, Text, Nebentext, Linie, Akzent, Schrift auf Akzent]
   '': [['#f1f4f0', '#fff', '#17261e', '#5d6e64', '#d9e0da', '#1d6b49', '#fff'], ['#121a15', '#1a251e', '#e6efe8', '#93a69a', '#2b3a31', '#4fb383', '#0c1a12']],
@@ -812,10 +818,10 @@ app.post('/auth/verify', (req, res) => {
   if (inviteClub)
     db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, ?)').run(inviteClub.id, user.id, iso(), placeholder ? 0 : 1);
   const sid = rnd();
-  const maxAge = 30 * 24 * 3600;
+  const maxAge = SESSION_DAYS * 24 * 3600;
   db.prepare('INSERT INTO sessions (id_hash, user_id, expires_at, created_at, last_seen, device) VALUES (?, ?, ?, ?, ?, ?)')
     .run(sha(sid), user.id, now() + maxAge * 1000, now(), now(), deviceOf(req));
-  res.set('Set-Cookie', `sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${SECURE ? '; Secure' : ''}`);
+  setSid(res, sid);
   res.redirect(303, `/?lang=${langOf(req)}`);
 });
 
@@ -845,11 +851,16 @@ const hasSession = (req) => {
 function auth(req, res, next) {
   const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
   if (m) {
-    const row = db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?').get(sha(m[1]), now());
+    const row = db.prepare('SELECT u.*, s.expires_at AS sess_until FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?').get(sha(m[1]), now());
     if (row) {
       req.user = row; req.sid = m[1];
       // letzte Nutzung höchstens alle 10 Minuten speichern
       db.prepare('UPDATE sessions SET last_seen = ? WHERE id_hash = ? AND (last_seen IS NULL OR last_seen < ?)').run(now(), sha(m[1]), now() - 10 * 60 * 1000);
+      // Einmal am Tag verlängern, wer die App nutzt, bleibt so angemeldet
+      if (row.sess_until < now() + (SESSION_DAYS - 1) * 86400000) {
+        db.prepare('UPDATE sessions SET expires_at = ? WHERE id_hash = ?').run(now() + SESSION_DAYS * 86400000, sha(m[1]));
+        setSid(res, m[1]);
+      }
       const mode = req.headers['x-mode'];
       if (mode === 'app' || mode === 'browser') db.prepare('UPDATE sessions SET mode = ? WHERE id_hash = ? AND mode IS NOT ?').run(mode, sha(m[1]), mode);
       return next();
@@ -1520,9 +1531,11 @@ const PEN_SELECT = `
   LEFT JOIN memberships mr ON mr.club_id = p.club_id AND mr.user_id = p.receiver_id
   LEFT JOIN memberships mg ON mg.club_id = p.club_id AND mg.user_id = p.giver_id`;
 
+// Die neuesten Einträge; mit ?limit= mehr davon („Ältere laden“)
+const listLimit = (req, step) => Math.min(20 * step, Math.max(step, Math.round(Number(req.query.limit)) || 0));
 club.get('/penalties', (req, res) => {
-  res.json(db.prepare(`${PEN_SELECT} WHERE p.club_id = ? AND p.season_id = ? ORDER BY p.created_at DESC, p.id DESC LIMIT 1000`)
-    .all(req.club.id, currentSeason(req.club.id).id));
+  res.json(db.prepare(`${PEN_SELECT} WHERE p.club_id = ? AND p.season_id = ? ORDER BY p.created_at DESC, p.id DESC LIMIT ?`)
+    .all(req.club.id, currentSeason(req.club.id).id, listLimit(req, 1000)));
 });
 
 function learnQuick(cid, uid, typeId) {
@@ -1748,7 +1761,7 @@ club.put('/game-types/:id', gamesOnly, adminOnly, jsonOnly, (req, res) => {
 });
 
 club.get('/log', (req, res) => {
-  res.json(db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC LIMIT 500').all(req.club.id));
+  res.json(db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC LIMIT ?').all(req.club.id, listLimit(req, 500)));
 });
 
 // Strafenjahre
@@ -2235,12 +2248,14 @@ app.get('/manifest.webmanifest', (req, res) => {
   const gn = typeof req.query.n === 'string' ? req.query.n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
   const gid = /^\d{1,9}$/.test(String(req.query.c || '')) ? String(req.query.c) : '';
   const nm = gn || APP_NAME;
+  // Farbe der Android-Leisten: im modernen Design der Hintergrund der App (?t=dark|light), sonst das Grün
+  const bar = req.query.t === 'dark' ? '#1a1917' : req.query.t === 'light' ? '#f4f1ec' : '';
   res.type('application/manifest+json').json({
     name: nm, short_name: nm.slice(0, 12), start_url: gn && gid ? `/g/${gid}/` : '/',
     // Eigener Adressbereich (scope) je Gruppe: sonst hält Chrome nach der ersten installierten Gruppe alle anderen für installiert.
     // Die id bleibt wie früher, damit bereits installierte Apps aktualisiert und nicht verdoppelt werden.
     id: gn && gid ? '/?c=' + gid : '/', scope: gn && gid ? `/g/${gid}/` : '/', display: 'standalone',
-    background_color: '#f1f4f0', theme_color: '#1d6b49',
+    background_color: bar || '#f1f4f0', theme_color: bar || '#1d6b49',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }

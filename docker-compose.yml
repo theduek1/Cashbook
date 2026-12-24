@@ -31,6 +31,9 @@ services:
     environment:
       DB_FILE: /data/data.sqlite
       BACKUP_DIR: /backups
+      # Aus der .env; ohne Angabe 14 Sicherungen, alle 24 Stunden
+      BACKUP_KEEP: "${BACKUP_KEEP:-14}"
+      BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-24}"
     volumes:
       - data:/data
       - backups:/backups
