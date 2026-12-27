@@ -161,6 +161,26 @@ test('Sicherung: Werte aus der .env, unsinnige werden ersetzt', async () => {
   }
 });
 
+test('Sicherung: Neustarts verdrängen nichts, kaputte zählen nicht', () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sicherung-')), out = path.join(dir, 'b'), file = path.join(dir, 'data.sqlite'), D = require('better-sqlite3');
+  const name = (h) => `data-${new Date(Date.now() - h * 36e5).toISOString().replace(/[:.]/g, '-')}.sqlite`, ls = () => fs.readdirSync(out).sort();
+  const lauf = () => { const r = require('node:child_process').spawnSync(process.execPath, ['-e', 'require(process.argv[1]).tick()', path.join(__dirname, '../backup.js')], { encoding: 'utf8', env: { ...process.env, DB_FILE: file, BACKUP_DIR: out, BACKUP_KEEP: '3', BACKUP_INTERVAL_HOURS: '24' } }); eq(r.status, 0, r.stderr); return r.stderr; };
+  try {
+    let d = new D(file); d.pragma('journal_mode = WAL'); d.exec('CREATE TABLE x (a); INSERT INTO x VALUES (7)'); d.close(); fs.mkdirSync(out);
+    lauf(); eq(ls().length, 1, 'erste sofort'); d = new D(path.join(out, ls()[0]), { readonly: true }); eq(d.prepare('SELECT a FROM x').get().a, 7); d.close();
+    for (const f of ls()) fs.unlinkSync(path.join(out, f));
+    const alt = [73, 49, 2].map(name); for (const f of alt) fs.writeFileSync(path.join(out, f), 'alt');
+    lauf(); lauf(); assert.deepEqual(ls(), alt, 'Neustarts ändern nichts');
+    fs.unlinkSync(path.join(out, alt[2])); const neu = name(25); fs.writeFileSync(path.join(out, neu), 'alt'); fs.writeFileSync(path.join(out, name(1) + '.teil'), 'Abbruch');
+    lauf(); eq(ls().length, 3); assert.deepEqual(ls().slice(0, 2), [alt[1], neu], 'fällig: älteste weg, Rest eines Abbruchs weg');
+    // Kaputte Datenbank: Meldung im Log, alte Sicherungen bleiben
+    fs.unlinkSync(path.join(out, ls()[2])); const vorher = ls(); fs.writeFileSync(file, 'kaputt'.repeat(2000)); assert.match(lauf(), /\[backup\] Fehler/); assert.deepEqual(ls().filter((f) => !f.endsWith('.teil')), vorher);
+    fs.unlinkSync(path.join(out, neu)); fs.unlinkSync(file); d = new D(file); d.exec('CREATE TABLE x (a)'); d.close(); fs.writeFileSync(path.join(out, name(-48)), 'alt'); lauf(); eq(ls().length, 3, 'Stand aus der Zukunft hält nichts auf');
+    const stand = ls(); lauf(); assert.deepEqual(ls(), stand, 'und löst keine Sicherung nach der anderen aus');
+    for (const f of ls()) fs.unlinkSync(path.join(out, f)); for (const h of [-48, -49, -50]) fs.writeFileSync(path.join(out, name(h)), 'alt'); lauf(); eq(ls().filter((f) => f < name(0)).length, 1, 'neue Sicherung bleibt');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('Texte: alle Sprachen vollständig, gleiche Platzhalter, Änderungsverlauf gültig', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'), m = /\/\*I18N\*\/\s*const I18N = ([\s\S]*?);\s*\/\*END-I18N\*\//.exec(html), t = require('node:vm').runInNewContext(`(${m[1]})`);
   const ph = (x) => [...new Set(String(x).match(/\{\w+\}/g) || [])].sort().join();
