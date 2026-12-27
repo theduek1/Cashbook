@@ -331,6 +331,7 @@ de: {
   cat_name_ph: 'Name, z. B. Kaffee', cat_amount_ph: 'Betrag in €', add: 'Hinzufügen', name_aria: 'Name', amount_aria: 'Betrag in Euro', hide: 'Ausblenden', show: 'Einblenden',
   cat_note: 'Ausgeblendete Einträge können nicht mehr gewählt werden. Bereits gebuchte Einträge behalten ihren damaligen Namen und Betrag.', paid_later: 'Als bezahlt markieren lässt sich eine Person erst, wenn der Zeitraum abgerechnet ist.', net_error: 'Keine Verbindung zum Server.',
     net_save: 'Keine Verbindung zum Server. Bitte prüfe kurz, ob es gespeichert wurde, bevor du es nochmal versuchst.',
+    net_twice: 'Das war schon gespeichert und wurde nicht doppelt gebucht.', rm_renew: 'Einladungslink erneuern, damit {name} nicht mit dem alten zurückkommt. Bisherige Links und ausgedruckte QR-Codes gelten dann nicht mehr.', rm_renewed: 'Entfernt. Der neue Einladungslink steht hier unter „{tab}“.',
     net_saved: 'Gespeichert. Die Anzeige konnte aber nicht aktualisiert werden.',
     pay_btn: 'Guthaben auszahlen',
     pay_hint: 'Höchstens {amount}. Der Betrag wird vom Guthaben abgezogen, im Kassenbuch erscheint er als Ausgabe.',
@@ -488,6 +489,7 @@ en: {
   cat_name_ph: 'Name, e.g. Coffee', cat_amount_ph: 'Amount in €', add: 'Add', name_aria: 'Name', amount_aria: 'Amount in euros', hide: 'Hide', show: 'Show',
   cat_note: 'Hidden entries can no longer be chosen. Entries already booked keep their original name and amount.', paid_later: 'A person can only be marked as paid once the period has been settled.', net_error: 'No connection to the server.',
     net_save: 'No connection to the server. Please check whether it was saved before trying again.',
+    net_twice: 'This was already saved and has not been booked twice.', rm_renew: 'Renew the invitation link so that {name} cannot come back with the old one. Existing links and printed QR codes will then stop working.', rm_renewed: 'Removed. The new invitation link is here under “{tab}”.',
     net_saved: 'Saved, but the display could not be refreshed.',
     pay_btn: 'Pay out credit',
     pay_hint: 'At most {amount}. The amount is deducted from the credit and appears as an expense in the cash book.',
@@ -645,6 +647,7 @@ it: {
   cat_name_ph: 'Nome, es. Caffè', cat_amount_ph: 'Importo in €', add: 'Aggiungi', name_aria: 'Nome', amount_aria: 'Importo in euro', hide: 'Nascondi', show: 'Mostra',
   cat_note: 'Le voci nascoste non possono più essere scelte. Le voci già registrate mantengono nome e importo originali.', paid_later: 'Una persona può essere segnata come pagata solo dopo la chiusura del periodo.', net_error: 'Nessuna connessione al server.',
     net_save: 'Nessuna connessione al server. Controlla se è stato salvato prima di riprovare.',
+    net_twice: 'Era già stato salvato e non è stato registrato due volte.', rm_renew: 'Rinnova il link d’invito, così {name} non può rientrare con quello vecchio. I link esistenti e i codici QR stampati non saranno più validi.', rm_renewed: 'Rimosso. Il nuovo link d’invito si trova qui in «{tab}».',
     net_saved: 'Salvato, ma la visualizzazione non è stata aggiornata.',
     pay_btn: 'Paga il credito',
     pay_hint: 'Al massimo {amount}. L’importo viene detratto dal credito e compare come spesa nel libro cassa.',
@@ -747,12 +750,15 @@ const toCents = (v) => {
   return Number(m[1].replace(/\D/g, '')) * 100 + Number((m[4] || '').padEnd(2, '0'));
 };
 const money = (c) => (c / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ',');
+// Hinweis „nicht doppelt gebucht“: hängt sich an die Erfolgsmeldung, die gleich danach kommt, sonst würde sie ihn überdecken
+const withTwice = (m) => { const on = toast.twice && Date.now() - toast.twice < 2000; toast.twice = 0; return on ? m.replace(/[^.!?]$/, '$&.') + ' ' + t('net_twice') : m; };
 function toastUndo(msg, fn) {
+  msg = withTwice(msg);
   const el = $('#toast'); el.innerHTML = `${esc(msg)} <button class="ghost small" id="undoBtn" style="color:inherit;border-color:currentColor;margin-left:8px">${esc(t('undo'))}</button>`;
   el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 7000);
   $('#undoBtn').onclick = () => { el.style.display = 'none'; clearTimeout(toast.h); fn(); };
 }
-function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
+function toast(m) { m = withTwice(m); const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
 const langSelect = () => `<select id="lang" class="langsel" aria-label="${esc(t('lang_label'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 function bindLang() {
   const sel = $('#lang'); if (!sel) return;
@@ -884,13 +890,29 @@ function installHint() {
 }
 
 /*API*/
+// Buchungen bekommen eine Kennung. Kam keine Antwort an, geht derselbe Vorgang beim nächsten Versuch mit derselben Kennung hinaus,
+// und der Server bucht nicht doppelt. Sobald die Liste neu geladen ist oder nach 10 Minuten, gilt er wieder als neuer Vorgang,
+// außer das Fenster mit der Fehlermeldung ist noch offen.
+const KEYED = /^\/api\/clubs\/\d+\/(penalties|deposits|cash|games|accounts\/\d+\/payout|seasons\/(close|reopen))$/, openKeys = new Map();
+const forgetKeys = (since) => { if (!$('#dlg').open) for (const [s, x] of openKeys) if (x.failed && x.failed < since) openKeys.delete(s); };
+const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
 async function api(method, url, body) {
+  const sig = method === 'POST' && KEYED.test(url) ? url + JSON.stringify(body || {}) : '';
+  let k = sig && openKeys.get(sig);
+  if (sig && (!k || (Date.now() - k.at > 600000 && !$('#dlg').open))) openKeys.set(sig, k = { key: newKey(), at: Date.now() });
+  try {
+    const d = await request(method, url, body, k && k.key);
+    if (sig) { openKeys.delete(sig); if (d.repeated) { toast(t('net_twice')); toast.twice = Date.now(); } }
+    return d;
+  } catch (e) { if (sig) { if (e.data && e.data.error) openKeys.delete(sig); else k.failed = Date.now(); } throw e; }
+}
+async function request(method, url, body, key) {
   // net: Der Server war nicht erreichbar (kein Netz, Zeitüberschreitung, Fehlerseite des vorgeschalteten Dienstes)
   const net = () => { const e = new Error(t(method === 'GET' ? 'net_error' : 'net_save')); e.net = true; return e; };
   const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), 30000);
   let r, data = null;
   try {
-    r = await fetch(url, { method, signal: ctl.signal, headers: { 'X-Lang': LANG, 'X-Mode': isApp() ? 'app' : 'browser', ...(body || method !== 'GET' ? {'Content-Type':'application/json'} : {}) }, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
+    r = await fetch(url, { method, signal: ctl.signal, headers: { 'X-Lang': LANG, 'X-Mode': isApp() ? 'app' : 'browser', ...(body || method !== 'GET' ? {'Content-Type':'application/json'} : {}), ...(key ? { 'X-Key': key } : {}) }, body: body ? JSON.stringify(body) : (method === 'GET' ? undefined : '{}') });
     data = await r.json().catch(() => null);
   } catch { throw net(); } finally { clearTimeout(h); }
   if (!r.ok) { if (!data && r.status >= 500) throw net(); const e = new Error((data && data.error) || t('error')); e.status = r.status; e.data = data || {}; throw e; }
@@ -1003,12 +1025,13 @@ function renderClaim() {
 
 // Liefert false, wenn inzwischen die Gruppe gewechselt wurde: die Antwort gehört dann zur vorigen Gruppe und wird verworfen
 async function load() {
-  const cid = state.clubId;
+  const cid = state.clubId, since = Date.now();
   const reqs = [capi('GET', ''), capi('GET', '/users'), capi('GET', '/penalty-types'), capi('GET', '/penalties' + (state.penN > 1000 ? '?limit=' + state.penN : '')), capi('GET', '/seasons')];
   if (isAdmin()) reqs.push(capi('GET', '/penalty-types?all=1'));
   let r; try { r = await Promise.all(reqs); } catch (e) { if (e.status !== 401 && state.clubId !== cid) return false; throw e; }
   if (state.clubId !== cid) return false;
   const [club, u, ty, p, sn, a] = r;
+  forgetKeys(since);
   Object.assign(state, { club, users: u, types: ty, penalties: p, seasons: sn, allTypes: a || [] });
 }
 
@@ -1249,7 +1272,8 @@ const isoDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6000
 async function viewCash() {
   const v = $('#view');
   if (!state.club.cashbook) { state.tab = 'board'; return render(); }
-  let c; try { c = await capi('GET', '/cash'); } catch (e) { if (state.tab === 'cash') failBox(v, e, viewCash); return; }
+  const since = Date.now();
+  let c; try { c = await capi('GET', '/cash'); forgetKeys(since); } catch (e) { if (state.tab === 'cash') failBox(v, e, viewCash); return; }
   if (state.tab !== 'cash') return;
   const card = (label, val, cls = '') => `<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1 1 140px"><div class="sub">${esc(label)}</div><div class="sum ${cls}" style="font-size:20px">${val}</div></div>`;
   const diff = (d) => d === 0 ? t('cash_diff_ok') : d < 0 ? t('cash_diff_minus', { amount: eur(-d) }) : t('cash_diff_plus', { amount: eur(d) });
@@ -1368,8 +1392,9 @@ async function quickAdd(receiverId, ty = quickType()) {
 }
 async function quickAddNow(receiverId, ty) {
   if (!ty) return toast(t('catalog_empty'));
-  let id = null;
-  await act(async () => { const r = await capi('POST', '/penalties', { receiver_id: receiverId, type_id: ty.id, quantity: 1 }); id = r.id; });
+  let id = null, twice = false;
+  await act(async () => { const r = await capi('POST', '/penalties', { receiver_id: receiverId, type_id: ty.id, quantity: 1 }); id = r.id; twice = r.repeated; });
+  if (twice) toast.twice = Date.now(); // das Auffrischen kann gedauert haben
   if (id) toastUndo(t('quick_done', { name: ty.name }), () => act(async () => { await capi('DELETE', '/penalties/' + id); toast(t('undone')); }));
 }
 // Katalogauswahl; mit Spielen getrennt nach Getränken und Strafen
@@ -1561,7 +1586,7 @@ function reopenDialog() {
   const c = curSeason(), last = state.seasons.find(x => x.closed_at);
   openDialog(`<h2 style="margin-top:0">${esc(t('reopen_title'))}</h2>
     <p class="sub">${esc(t('reopen_text', { last: last.name, cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>`, t('reopen_ok'),
-    () => dact(async () => { await capi('POST', '/seasons/reopen', {}); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/reopen', { season_id: c.id }); state.seasonView = null; }));
 }
 
 function settleDialog() {
@@ -1571,7 +1596,7 @@ function settleDialog() {
     <p class="sub">${esc(t('settle_text', { cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>
     <label for="sc">${esc(t('settle_closed_name'))}</label><input id="sc" maxlength="60" value="${esc(c.name)}">
     <label for="sn">${esc(t('settle_new_name'))}</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="${esc(t('settle_ph', { period: it.term_period, year: new Date().getFullYear() + 1 }))}">`, t('settle_ok'),
-    () => dact(async () => { await capi('POST', '/seasons/close', { closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/close', { season_id: c.id, closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
 }
 
 // Tablets der Gruppe (nur Admins)
@@ -1704,14 +1729,15 @@ function viewClub() {
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
     openDialog(self ? `<h2 style="margin-top:0">${esc(t('leave_title'))}</h2><p class="sub">${esc(t('leave_text', { name: c.name }))}</p>`
-      : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>`,
+      : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>${u.pending ? '' : `<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rmn" style="width:auto;flex:none"> <span>${esc(t('rm_renew', { name: u.name }))}</span></label>`}`,
       self ? t('leave') : t('remove'), async () => {
-        try { await capi('DELETE', '/users/' + u.id); }
+        const renew = $('#rmn') && $('#rmn').checked ? { new_invite: true } : {}, done = (r) => { if (r.new_invite) toast(t('rm_renewed', { tab: t('tab_group') })); };
+        let r; try { r = await capi('DELETE', '/users/' + u.id, renew); }
         catch (e) { const d = e.data || {}; if (e.status !== 409 || d.balance_cents === undefined) return e.status === 401 ? renderLogin() : e.message;
           if (!$('#dlg').open) return t('rm_warn'); // Fenster schon zu: nur melden, keine Rückfrage aufdrängen
           return openDialog(`<h2 style="margin-top:0">${esc(t('rm_warn'))}</h2>${d.balance_cents ? `<p>${esc(t(d.balance_cents > 0 ? 'rm_credit' : 'rm_debt', { name: u.name, amount: eur(Math.abs(d.balance_cents)) }))}</p>` : ''}${d.waiting_cents ? `<p>${esc(t('rm_wait', { amount: eur(d.waiting_cents) }))}</p>` : ''}
-            <p class="sub">${esc(t('rm_tip'))}${admin && d.balance_cents > 0 ? ' ' + esc(t('rm_tip_pay')) : ''}</p>`, t(self ? 'leave_force' : 'rm_force'), () => dact(() => capi('DELETE', '/users/' + u.id, { force: true }))); }
-        return dact(async () => {});
+            <p class="sub">${esc(t('rm_tip'))}${admin && d.balance_cents > 0 ? ' ' + esc(t('rm_tip_pay')) : ''}</p>`, t(self ? 'leave_force' : 'rm_force'), () => dact(async () => done(await capi('DELETE', '/users/' + u.id, { force: true, ...renew })))); }
+        return dact(async () => done(r));
       });
   });
 }
@@ -1845,8 +1871,8 @@ function bindPicker(root, cat, type, whole, pick) {
   };
 }
 async function viewGames() {
-  const cid = state.clubId; let g;
-  try { g = await capi('GET', '/games'); } catch (e) { return state.tab === 'games' && state.clubId === cid && failBox($('#view'), e, viewGames); }
+  const cid = state.clubId, since = Date.now(); let g;
+  try { g = await capi('GET', '/games'); forgetKeys(since); } catch (e) { return state.tab === 'games' && state.clubId === cid && failBox($('#view'), e, viewGames); }
   if (state.clubId !== cid) return;
   state.games = g; if (state.tab !== 'games') return;
   gFix(); drawGames();

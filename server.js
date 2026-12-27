@@ -35,7 +35,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 17;
+const SCHEMA_VERSION = 18;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -71,6 +71,7 @@ const MSG = {
     e_merge_season: 'Das geht noch nicht: In „{season}“ ist nur eine der beiden Personen („{name}“ und dein Konto) als bezahlt markiert. Bitte einen Admin, das im Archiv zu klären.',
     e_account_open_paid: 'Im laufenden Zeitraum ist schon jemand als bezahlt markiert. Bitte zuerst abrechnen oder die Markierung im Archiv zurücksetzen.',
     e_account_both: 'In dieser Gruppe gibt es schon Einzahlungen und außerdem als bezahlt markierte Zeiträume. Damit nichts doppelt zählt: Setze zuerst im Archiv die Bezahlt-Markierungen zurück, dann lässt sich das Konto einschalten.',
+    e_season_changed: 'Inzwischen wurde schon abgerechnet oder eine Abrechnung rückgängig gemacht. Bitte lade die App neu und sieh nach.',
     e_season_open: 'Als bezahlt markieren geht erst, wenn der Zeitraum abgerechnet ist.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
@@ -114,6 +115,7 @@ const MSG = {
     e_merge_season: 'Not possible yet: in “{season}” only one of the two (“{name}” and your account) is marked as paid. Please ask an administrator to sort this out in the archive.',
     e_account_open_paid: 'Someone is already marked as paid in the current period. Please settle first or reset the mark in the archive.',
     e_account_both: 'This group already has deposits and also periods marked as paid. To avoid counting anything twice, first reset the paid marks in the archive, then accounts can be switched on.',
+    e_season_changed: 'Meanwhile the period has already been settled or a settlement was undone. Please reload the app and check.',
     e_season_open: 'Marking as paid is only possible once the period has been settled.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
@@ -157,6 +159,7 @@ const MSG = {
     e_merge_season: 'Non è ancora possibile: in «{season}» solo uno dei due («{name}» e il tuo account) è segnato come pagato. Chiedi a un amministratore di chiarirlo nell’archivio.',
     e_account_open_paid: 'Nel periodo in corso qualcuno è già segnato come pagato. Chiudi prima il periodo o annulla il segno nell’archivio.',
     e_account_both: 'Questo gruppo ha già versamenti e anche periodi segnati come pagati. Per non contare nulla due volte, annulla prima i segni di pagamento nell’archivio, poi si possono attivare i conti.',
+    e_season_changed: 'Nel frattempo il periodo è già stato chiuso o una chiusura è stata annullata. Ricarica l’app e controlla.',
     e_season_open: 'Si può segnare come pagato solo dopo aver chiuso il periodo.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
@@ -373,6 +376,11 @@ db.exec('CREATE INDEX IF NOT EXISTS cash_entries_club ON cash_entries (club_id)'
 db.exec(`CREATE TABLE IF NOT EXISTS email_changes (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)`);
+addCol('email_changes', 'sid_hash', 'TEXT'); // Gerät, das die Änderung angefordert hat: es bleibt danach angemeldet
+// Kennungen aus der App: kam die Antwort auf eine Buchung nicht an, bekommt der zweite Versuch dieselbe Antwort statt einer zweiten Buchung
+db.exec(`CREATE TABLE IF NOT EXISTS request_keys (
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, key TEXT NOT NULL,
+  path TEXT NOT NULL, answer TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (club_id, user_id, key))`);
 addCol('login_tokens', 'claim_code', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_claim_code ON users(claim_code)');
 db.exec(`
@@ -920,6 +928,7 @@ const deviceOf = (req) => {
 const purgeExpired = () => {
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now());
   db.prepare('DELETE FROM login_tokens WHERE expires_at < ?').run(now());
+  db.prepare('DELETE FROM request_keys WHERE at < ?').run(now() - 86400000);
 };
 purgeExpired();
 setInterval(purgeExpired, 60 * 60 * 1000).unref();
@@ -1005,7 +1014,7 @@ app.post('/api/me/email', auth, jsonOnly, wrap(async (req, res) => {
   lastMail.set(email, now()); changeDay.n++; changeDay.by.set(req.user.id, mine + 1);
   const token = rnd();
   db.prepare('DELETE FROM email_changes WHERE user_id = ? OR expires_at < ?').run(req.user.id, now());
-  db.prepare('INSERT INTO email_changes (token_hash, user_id, new_email, expires_at) VALUES (?, ?, ?, ?)').run(sha(token), req.user.id, email, now() + 24 * 3600 * 1000);
+  db.prepare('INSERT INTO email_changes (token_hash, user_id, new_email, expires_at, sid_hash) VALUES (?, ?, ?, ?, ?)').run(sha(token), req.user.id, email, now() + 24 * 3600 * 1000, sha(req.sid));
   const link = `${BASE_URL}/auth/email?token=${token}&lang=${langOf(req)}`;
   try {
     if (mailer) await mailer.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to: email,
@@ -1042,6 +1051,9 @@ app.post('/auth/email', wrap(async (req, res) => {
   db.transaction(() => {
     db.prepare('UPDATE users SET email = ?, email_changed_at = ? WHERE id = ?').run(row.new_email, now(), user.id);
     db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(user.id);
+    // Alle anderen Geräte abmelden; angemeldet bleiben das Gerät, das die Änderung angefordert hat, und das, das sie bestätigt
+    const m = /(?:^|;\s*)sid=([^;]+)/.exec(req.headers.cookie || '');
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND id_hash != ? AND id_hash != ?').run(user.id, row.sid_hash || '', m ? sha(m[1]) : '');
     db.prepare('DELETE FROM login_tokens WHERE email = ?').run(old);
     for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(user.id))
       logEvent(m.club_id, 'email_change', mName(m.club_id, user.id));
@@ -1142,6 +1154,23 @@ app.use('/api/clubs/:cid', auth, (req, res, next) => {
   req.club = m;
   next();
 }, club);
+// Buchungen mit Kennung (X-Key): dieselbe Kennung bucht kein zweites Mal, sondern liefert die erste Antwort mit repeated: true.
+// Nur für Wege, die ohne Warten antworten: so liegt zwischen Buchen und Merken nichts dazwischen.
+const KEYED = /^\/(penalties|deposits|cash|games|accounts\/\d+\/payout|seasons\/(close|reopen))$/;
+club.use((req, res, next) => {
+  const key = req.headers['x-key'], id = [req.club.id, req.user.id, key];
+  if (req.method !== 'POST' || !key || !KEYED.test(req.path)) return next();
+  if (!/^[\w-]{16,40}$/.test(key)) return res.status(400).json({ error: M(req, 'e_bad') });
+  const old = db.prepare('SELECT path, answer FROM request_keys WHERE club_id = ? AND user_id = ? AND key = ?').get(...id);
+  if (old) return old.path === req.path ? res.json({ ...JSON.parse(old.answer), repeated: true }) : res.status(400).json({ error: M(req, 'e_bad') });
+  const json = res.json.bind(res);
+  res.json = (d) => {
+    if (res.statusCode < 300) try { db.prepare('INSERT INTO request_keys (club_id, user_id, key, path, answer, at) VALUES (?, ?, ?, ?, ?, ?)').run(...id, req.path, JSON.stringify(d), now()); }
+      catch (e) { console.error('[Kennung] nicht gemerkt:', e.message); } // gebucht ist trotzdem
+    return json(d);
+  };
+  next();
+});
 const adminOnly = (req, res, next) => (req.club.is_admin ? next() : res.status(403).json({ error: M(req, 'e_admin_only') }));
 const otherAdmins = (cid, exceptUser) =>
   db.prepare('SELECT COUNT(*) c FROM memberships WHERE club_id = ? AND is_admin = 1 AND user_id != ?').get(cid, exceptUser).c;
@@ -1307,12 +1336,13 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   res.json({ ok: true });
 });
 
-club.post('/invite', adminOnly, jsonOnly, (req, res) => {
+const renewInvite = (req) => {
   const code = newCode();
   db.prepare('UPDATE clubs SET invite_code = ? WHERE id = ?').run(code, req.club.id);
   logEvent(req.club.id, 'invite_new', mName(req.club.id, req.user.id));
-  res.json({ invite_code: code });
-});
+  return code;
+};
+club.post('/invite', adminOnly, jsonOnly, (req, res) => res.json({ invite_code: renewInvite(req) }));
 
 // Mitglieder
 club.get('/users', (req, res) => {
@@ -1528,7 +1558,10 @@ club.delete('/users/:id', jsonOnly, (req, res) => {
   if (u && u.pending && !db.prepare('SELECT 1 FROM memberships WHERE user_id = ?').get(id)) {
     db.prepare('UPDATE users SET claim_code = NULL WHERE id = ?').run(id);
   }
-  res.json({ ok: true });
+  // Auf Wunsch gleich einen neuen Einladungscode, damit die Person nicht mit dem alten zurückkommt
+  const renew = req.body.new_invite === true && !!req.club.is_admin && id !== req.user.id;
+  if (renew) renewInvite(req);
+  res.json({ ok: true, ...(renew ? { new_invite: true } : {}) });
 });
 
 // Personen ohne Anmeldung: Admin trägt eine Person nur mit Namen ein. Sie bekommt einen persönlichen Anmeldelink
@@ -2018,7 +2051,9 @@ club.put('/seasons/:id/payments/:uid', adminOnly, jsonOnly, (req, res) => {
 });
 
 // Abrechnen: aktuellen Zeitraum abschließen (Zeitscheibe von started_at bis closed_at) und neues beginnen
-club.post('/seasons/close', adminOnly, jsonOnly, (req, res) => {
+// season_id: der Zeitraum, den die Person vor sich hatte. Hat inzwischen jemand anderes abgerechnet, passiert nichts.
+const sameSeason = (req, res, next) => (req.body.season_id === undefined || req.body.season_id === currentSeason(req.club.id).id ? next() : res.status(409).json({ error: M(req, 'e_season_changed') }));
+club.post('/seasons/close', adminOnly, jsonOnly, sameSeason, (req, res) => {
   const ts = iso();
   db.transaction(() => {
     const cur = currentSeason(req.club.id);
@@ -2061,6 +2096,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM seasons WHERE club_id = ? AND id != ?').run(cid, cur.id);
     db.prepare('UPDATE seasons SET started_at = ? WHERE id = ?').run(iso(), cur.id);
     db.prepare('DELETE FROM audit_log WHERE club_id = ?').run(cid);
+    db.prepare('DELETE FROM request_keys WHERE club_id = ?').run(cid);
   })();
   logEvent(cid, 'reset', mName(cid, req.user.id));
   res.json({ ok: true });
@@ -2093,7 +2129,7 @@ club.delete('/', adminOnly, jsonOnly, (req, res) => {
 
 // Rückgängig: letzte Abrechnung zurücknehmen. Das letzte archivierte Jahr wird wieder laufend,
 // Strafen des aktuellen Jahres werden übernommen, der Name vor der Abrechnung wird wiederhergestellt.
-club.post('/seasons/reopen', adminOnly, jsonOnly, (req, res) => {
+club.post('/seasons/reopen', adminOnly, jsonOnly, sameSeason, (req, res) => {
   const cur = currentSeason(req.club.id);
   const last = db.prepare('SELECT * FROM seasons WHERE club_id = ? AND closed_at IS NOT NULL ORDER BY id DESC LIMIT 1').get(req.club.id);
   if (!last) return res.status(400).json({ error: M(req, 'e_no_undo') });

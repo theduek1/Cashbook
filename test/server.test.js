@@ -161,6 +161,38 @@ test('Sicherung: Werte aus der .env, unsinnige werden ersetzt', async () => {
   }
 });
 
+mit('Kennung: derselbe Vorgang bucht nur einmal', async (s, { chef, hans }) => {
+  const C = await s.club('kaffee', ['hans'], { cashbook: true }), D = await s.club('dart', ['hans']), n = (t) => s.db.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, ty = (await s.api('chef', 'GET', C + '/penalty-types')).d[0].id;
+  const gt = (await s.api('chef', 'GET', D + '/games')).d.types.find((x) => x.name === 'Uno').id; let i = 0;
+  for (const [p, b, t] of [[C + '/deposits', { user_id: hans, amount_cents: 500 }, 'deposits'], [C + `/accounts/${hans}/payout`, { amount_cents: 100 }, 'deposits'], [C + '/penalties', { receiver_id: chef, type_id: ty }, 'penalties'], [C + '/cash', { kind: 'expense', amount_cents: 5, note: 'x' }, 'cash_entries'], [D + '/games', { type_id: gt, order: [chef, hans] }, 'games'], [C + '/seasons/close', {}, 'seasons']]) {
+    const h = { 'X-Key': 'schluessel-0000' + ++i }, vor = n(t), r = await Promise.all([1, 2, 3].map(() => s.api('chef', 'POST', p, b, h)));
+    assert.deepEqual(r.map((x) => x.s), [200, 200, 200], p); eq(n(t), vor + 1, p); eq(r.filter((x) => x.d.repeated).length, 2, p); eq(new Set(r.map((x) => x.d.id)).size, 1, p);
+    await s.api('chef', 'POST', p, b); eq(n(t), vor + 2, p + ' ohne Kennung wie bisher');
+  }
+  const h = { 'X-Key': 'schluessel-00001' }, vor = n('deposits');
+  eq((await s.api('hans', 'POST', C + '/deposits', { amount_cents: 500 }, h)).d.repeated, undefined, 'Kennung gilt pro Person'); eq(n('deposits'), vor + 1);
+  eq((await s.api('chef', 'POST', C + '/cash', {}, h)).s, 400, 'anderer Weg'); eq((await s.api('chef', 'POST', C + '/cash', {}, { 'X-Key': 'kurz' })).s, 400);
+  // Fehler werden nicht gemerkt: berichtigt geht es mit derselben Kennung
+  const f = { 'X-Key': 'schluessel-fehler' }; eq((await s.api('chef', 'POST', C + '/deposits', { amount_cents: 0 }, f)).s, 400); eq((await s.api('chef', 'POST', C + '/deposits', { amount_cents: 5 }, f)).s, 200);
+  eq((await s.api('chef', 'DELETE', C, { confirm: 'Gruppe kaffee' })).s, 200);
+});
+mit('Abrechnen: zwei Admins gleichzeitig zählen einmal', async (s) => {
+  const C = await s.club('strafe'), id = (await s.api('chef', 'GET', C + '/seasons')).d[0].id, n = () => s.db.prepare('SELECT COUNT(*) n FROM seasons').get().n;
+  eq((await s.api('chef', 'POST', C + '/seasons/close', { season_id: id })).s, 200); eq((await s.api('chef', 'POST', C + '/seasons/close', { season_id: id })).s, 409); eq(n(), 2);
+  eq((await s.api('chef', 'POST', C + '/seasons/reopen', { season_id: id })).s, 409); eq(n(), 2); eq((await s.api('chef', 'POST', C + '/seasons/reopen', {})).s, 200, 'alte Oberfläche'); eq(n(), 1);
+});
+mit('Entfernen mit neuem Einladungslink', async (s, { chef, hans, eva }) => {
+  const C = await s.club('strafe', ['hans', 'eva']), code = async () => (await s.api('chef', 'GET', C)).d.invite_code, alt = await code();
+  eq((await s.api('hans', 'DELETE', `${C}/users/${hans}`, { new_invite: true })).s, 200); eq(await code(), alt, 'wer selbst geht, ändert nichts'); eq((await s.api('hans', 'POST', '/api/join', { code: alt })).s, 200);
+  await s.api('chef', 'DELETE', `${C}/users/${eva}`); eq(await code(), alt, 'ohne Häkchen');
+  eq((await s.api('chef', 'DELETE', `${C}/users/${hans}`, { new_invite: true })).d.new_invite, true); assert.notEqual(await code(), alt); eq((await s.api('hans', 'POST', '/api/join', { code: alt })).s, 404);
+});
+mit('E-Mail geändert: andere Geräte abgemeldet', async (s, { hans }) => {
+  for (const x of ['tablet', 'mailapp']) s.db.prepare('INSERT INTO sessions (id_hash, user_id, expires_at) VALUES (?, ?, ?)').run(sha(x), hans, Date.now() + 40 * 86400000);
+  eq((await s.api('hans', 'POST', '/api/me/email', { email: 'neu@x.at' })).s, 200); await warte(() => /auth\/email\?token=/.test(s.log()), 'Link'); const token = /auth\/email\?token=([\w-]+)/.exec(s.log())[1];
+  eq((await s.api('mailapp', 'POST', '/auth/email', { token })).s, 200); for (const [x, want] of [['hans', 200], ['mailapp', 200], ['tablet', 401], ['eva', 200]]) eq((await s.api(x, 'GET', '/api/me')).s, want, x);
+});
+
 test('Sicherung: Neustarts verdrängen nichts, kaputte zählen nicht', () => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sicherung-')), out = path.join(dir, 'b'), file = path.join(dir, 'data.sqlite'), D = require('better-sqlite3');
   const name = (h) => `data-${new Date(Date.now() - h * 36e5).toISOString().replace(/[:.]/g, '-')}.sqlite`, ls = () => fs.readdirSync(out).sort();

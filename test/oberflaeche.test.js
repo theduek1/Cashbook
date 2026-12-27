@@ -68,6 +68,35 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       const code = (await s.api('chef', 'GET', C.strafe)).d.invite_code; await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('#lf'); eq(await g.innerText('h1'), lang); eq(await g.$('#ic'), null);
       await g.goto(`${s.url}/?join=falsch`); await g.waitForSelector('#ic'); eq(await g.innerText('h1'), 'Gruppenkasse'); assert.match(await g.innerText('#le'), /ungültig/); eq(await g.evaluate(() => LS.get('pendingJoin')), null); await c.close(); await s.api('chef', 'PATCH', C.strafe, { name: 'Gruppe strafe' });
     });
+    await t.test('Antwort geht verloren: zweiter Versuch bucht nicht doppelt', async () => {
+      const g = await open('chef', ''), da = () => g.waitForFunction(() => !document.querySelector('dialog[open]')); await go(g, 'kaffee'); let weg = 1;
+      const verlust = (r) => (r.request().method() === 'POST' && weg-- > 0 ? r.fetch().then(() => r.abort()) : r.continue()); await g.route('**/deposits', verlust); await g.route('**/penalties', verlust);
+      let n = count('deposits'); await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', '7'); await g.click('#dok'); await g.waitForFunction(() => document.querySelector('#dce').textContent); eq(count('deposits'), n + 1);
+      await g.click('#dok'); await da(); await g.waitForFunction(() => /nicht doppelt/.test(document.querySelector('#toast').textContent)); eq(count('deposits'), n + 1);
+      await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', '7'); await g.click('#dok'); await da(); eq(count('deposits'), n + 2, 'gewollt nochmal');
+      // Ein-Tipp: nach dem Auffrischen ist der nächste Tipp ein neuer Eintrag
+      n = count('penalties'); weg = 1; await g.click('[data-quick]'); await g.waitForFunction(() => /Verbindung/.test(document.querySelector('#toast').textContent)); eq(count('penalties'), n + 1); await g.waitForTimeout(20); await g.evaluate(() => refreshAll()); await g.click('[data-quick]'); await g.waitForSelector('#undoBtn'); eq(count('penalties'), n + 2);
+      // Langes Auffrischen: der Hinweis steht trotzdem in der Meldung mit „Rückgängig“
+      weg = 1; await g.click('[data-quick]'); await g.waitForFunction(() => /Verbindung/.test(document.querySelector('#toast').textContent)); await g.route('**/api/me', async (r) => { await new Promise((x) => setTimeout(x, 2300)); r.continue(); });
+      await g.click('[data-quick]'); await g.waitForSelector('#undoBtn'); assert.match(await g.innerText('#toast'), /nicht doppelt/); eq(count('penalties'), n + 3); await g.unroute('**/api/me');
+      // Fenster lange offen und dazwischen eine fremde Fehlerseite: immer noch derselbe Vorgang
+      n = count('deposits'); weg = 1; await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', '8'); await g.click('#dok'); await g.waitForFunction(() => document.querySelector('#dce').textContent); await g.evaluate(() => { const d = Date.now; Date.now = () => d() + 660000; });
+      const fremd = (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 403, contentType: 'text/html', body: '<p>gesperrt' }) : r.continue()); await g.route('**/deposits', fremd); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('#dok').disabled); await g.unroute('**/deposits', fremd);
+      await g.click('#dok'); await da(); eq(count('deposits'), n + 1);
+      await g.context().close();
+    });
+    await t.test('Kassenbuch: gesehen, gelöscht und neu erfasst wird gebucht', async () => {
+      const g = await open('chef', ''); await go(g, 'kaffee'); await g.click('[data-tab=cash]'); await g.waitForSelector('#view .sum'); const n = count('cash_entries'), b = { kind: 'expense', amount_cents: 500, note: 'Milch' };
+      await g.route('**/cash', (r) => (r.request().method() === 'POST' ? r.fetch().then(() => r.abort()) : r.continue())); await g.evaluate((x) => capi('POST', '/cash', x).catch(() => {}), b); await g.unroute('**/cash'); eq(count('cash_entries'), n + 1);
+      await g.waitForTimeout(20); await g.evaluate(() => viewCash()); await g.waitForSelector('text=Milch'); eq(await g.evaluate(async (x) => (await capi('POST', '/cash', x)).repeated, b), undefined); eq(count('cash_entries'), n + 2);
+      await g.context().close();
+    });
+    for (const [design, w] of [['', 320], ['green', 390]]) await t.test(`Entfernen und Link erneuern, ${design || 'Standard'}`, async () => {
+      const x = 'weg' + w, id = s.user(x), alt = (await s.api('chef', 'GET', C.strafe)).d.invite_code; await s.api(x, 'POST', '/api/join', { code: alt }); const ty = (await s.api('chef', 'GET', C.strafe + '/penalty-types')).d[0].id; await s.api('chef', 'POST', C.strafe + '/penalties', { receiver_id: id, type_id: ty });
+      const g = await open('chef', design, { w }); await go(g, 'strafe'); if (design) await g.click('.mnav [data-tab=more]'); await g.click('[data-tab=club]'); await g.click(`[data-rm="${id}"]`); eq(await g.evaluate(() => { const d = document.querySelector('dialog'); return d.scrollWidth > d.clientWidth; }), false);
+      assert.ok(await g.evaluate(() => document.querySelector('#rmn').offsetWidth) >= 12, 'Kästchen sichtbar'); await g.check('#rmn'); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('#rmn') && document.querySelector('dialog[open]')); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('dialog[open]')); await g.waitForFunction(() => /neue Einladungslink/.test(document.querySelector('#toast').textContent));
+      assert.notEqual((await s.api('chef', 'GET', C.strafe)).d.invite_code, alt); await g.context().close();
+    });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();
