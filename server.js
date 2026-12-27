@@ -23,9 +23,13 @@ const canCreateClub = (u) => CLUB_CREATION === 'everyone' || isOperator(u.email)
 const APP_VERSION = (() => { try { return require('fs').readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return ''; } })().slice(0, 40) || (process.env.APP_VERSION || 'dev').slice(0, 40);
 // Nur diesen Absendern (z. B. dem Cloudflare-Tunnel) wird die weitergereichte Client-Adresse geglaubt. Leer = allen.
 const TRUSTED_PROXY = (process.env.TRUSTED_PROXY || '').split(',').map((s) => s.trim()).filter(Boolean);
+// PROXY_HEADER legt fest, in welcher Kopfzeile der eigene Proxy die Client-Adresse mitschickt. Leer = Cloudflare, sonst x-forwarded-for.
+const PROXY_HEADER = (process.env.PROXY_HEADER || '').trim().toLowerCase();
 // Anmeldelinks: höchstens so viele pro Stunde und Absender-Adresse, und so viele Mails pro Tag insgesamt
 const LOGIN_IP_LIMIT = Math.max(1, Number(process.env.LOGIN_IP_LIMIT) || 30);
 const MAIL_DAILY_LIMIT = Math.max(1, Number(process.env.MAIL_DAILY_LIMIT) || 150);
+// Bestätigungsmails für neue Adressen: pro Person und Tag sowie insgesamt pro Tag, getrennt von den Anmeldemails
+const EMAIL_CHANGE_MAILS = 3, EMAIL_CHANGE_MAILS_ALL = 30;
 // Wie oft eine Person ihre E-Mail-Adresse ändern darf: höchstens einmal in so vielen Tagen
 const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10));
 // Mailadressen erscheinen in Logs nur gekürzt
@@ -70,7 +74,7 @@ const MSG = {
     e_season_open: 'Als bezahlt markieren geht erst, wenn der Zeitraum abgerechnet ist.',
     e_no_entries: 'Für diese Person gibt es in diesem Zeitraum keine Einträge.', e_no_undo: 'Es gibt keine Abrechnung, die rückgängig gemacht werden kann.', e_reset_confirm: 'Der eingegebene Gruppenname stimmt nicht.', e_claim_invalid: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet.', page_bad_claim: 'Dieser persönliche Link ist ungültig oder wurde schon verwendet. Bitte den Admin um einen neuen Link.',
     print_btn: 'Drucken', print_scan: 'Zum Beitreten mit dem Handy scannen', print_hint: 'Der Ausdruck enthält nur den Gruppennamen, den QR-Code und den Link.',
-    e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
+    e_email_many: 'Heute lassen sich keine weiteren Bestätigungsmails verschicken. Bitte versuche es morgen wieder.', e_email_same: 'Das ist bereits deine E-Mail-Adresse.', e_email_taken: 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.',
     e_email_interval: 'Die E-Mail-Adresse kann nur alle {days} Tage geändert werden, wieder ab {date}.', e_email_operator: 'Die Adresse eines Betreibers ist in der Einstellung ADMIN_EMAILS festgelegt und kann hier nicht geändert werden.',
     email_mail_subject: '{app}: neue E-Mail-Adresse bestätigen', email_mail_text: 'Hallo,\n\nbitte bestätige deine neue E-Mail-Adresse für {app} mit diesem Link (24 Stunden gültig):\n\n{link}\n\nHast du das nicht angefordert, ignoriere diese Mail einfach.',
     email_old_subject: '{app}: deine E-Mail-Adresse wurde geändert', email_old_text: 'Hallo,\n\ndie E-Mail-Adresse deines Kontos bei {app} wurde gerade auf {masked} geändert. Ab sofort kommen Anmeldelinks an die neue Adresse.\n\nWarst du das nicht, wende dich bitte sofort an einen Admin deiner Gruppe.',
@@ -112,7 +116,7 @@ const MSG = {
     e_season_open: 'Marking as paid is only possible once the period has been settled.',
     e_no_entries: 'This person has no entries in this period.', e_no_undo: 'There is no settlement that can be undone.', e_reset_confirm: 'The group name you entered does not match.', e_claim_invalid: 'This personal link is invalid or has already been used.', page_bad_claim: 'This personal link is invalid or has already been used. Please ask the admin for a new link.',
     print_btn: 'Print', print_scan: 'Scan with your phone to join', print_hint: 'The printout contains only the group name, the QR code and the link.',
-    e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
+    e_email_many: 'No more confirmation emails can be sent today. Please try again tomorrow.', e_email_same: 'That is already your email address.', e_email_taken: 'This email address is already used by another account.',
     e_email_interval: 'The email address can only be changed every {days} days, next from {date}.', e_email_operator: 'An operator address is set in ADMIN_EMAILS and cannot be changed here.',
     email_mail_subject: '{app}: confirm your new email address', email_mail_text: 'Hello,\n\nplease confirm your new email address for {app} with this link (valid for 24 hours):\n\n{link}\n\nIf you did not request this, simply ignore this email.',
     email_old_subject: '{app}: your email address was changed', email_old_text: 'Hello,\n\nthe email address of your {app} account was just changed to {masked}. Sign-in links will now go to the new address.\n\nIf this was not you, please contact an admin of your group immediately.',
@@ -154,7 +158,7 @@ const MSG = {
     e_season_open: 'Si può segnare come pagato solo dopo aver chiuso il periodo.',
     e_no_entries: 'Questa persona non ha voci in questo periodo.', e_no_undo: 'Non esiste alcun conteggio che possa essere annullato.', e_reset_confirm: 'Il nome del gruppo inserito non corrisponde.', e_claim_invalid: 'Questo link personale non è valido o è già stato usato.', page_bad_claim: 'Questo link personale non è valido o è già stato usato. Chiedi all’amministratore un nuovo link.',
     print_btn: 'Stampa', print_scan: 'Scansiona con il telefono per unirti', print_hint: 'La stampa contiene solo il nome del gruppo, il codice QR e il link.',
-    e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
+    e_email_many: 'Per oggi non si possono inviare altre e-mail di conferma. Riprova domani.', e_email_same: 'Questo è già il tuo indirizzo e-mail.', e_email_taken: 'Questo indirizzo e-mail è già usato da un altro account.',
     e_email_interval: 'L’indirizzo e-mail si può cambiare solo ogni {days} giorni, di nuovo dal {date}.', e_email_operator: 'L’indirizzo di un operatore è impostato in ADMIN_EMAILS e non può essere cambiato qui.',
     email_mail_subject: '{app}: conferma il nuovo indirizzo e-mail', email_mail_text: 'Ciao,\n\nconferma il tuo nuovo indirizzo e-mail per {app} con questo link (valido 24 ore):\n\n{link}\n\nSe non l’hai richiesto, ignora questa e-mail.',
     email_old_subject: '{app}: il tuo indirizzo e-mail è stato cambiato', email_old_text: 'Ciao,\n\nl’indirizzo e-mail del tuo account {app} è appena stato cambiato in {masked}. D’ora in poi i link di accesso arriveranno al nuovo indirizzo.\n\nSe non sei stato tu, contatta subito un amministratore del tuo gruppo.',
@@ -650,6 +654,7 @@ const joinFails = new Map();
 const inviteFails = new Map();
 const loginIps = new Map();
 const mailDay = { day: '', n: 0, warned: false };
+const changeDay = { day: '', n: 0, by: new Map() };
 // Zähler gegen zu viele Versuche regelmäßig aufräumen, damit der Speicher nicht wächst
 setInterval(() => {
   const t = now();
@@ -662,8 +667,12 @@ const peerAddr = (req) => String(req.socket.remoteAddress || '').replace(/^::fff
 let proxyHint = false;
 const clientIp = (req) => {
   const peer = peerAddr(req);
-  const fwd = String(req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
-  if (TRUSTED_PROXY.length) return (TRUSTED_PROXY.includes(peer) && fwd) || peer;
+  const cf = PROXY_HEADER && PROXY_HEADER !== 'cf-connecting-ip' ? '' : String(req.headers['cf-connecting-ip'] || '').trim();
+  const other = PROXY_HEADER === 'cf-connecting-ip' ? '' : String(req.headers[PROXY_HEADER || 'x-forwarded-for'] || '');
+  const list = other.split(',').map((x) => x.trim().replace(/^::ffff:/, '')).filter(Boolean);
+  // Von hinten gelesen: vorne kann der Besucher selbst etwas eintragen, der eigene Proxy hängt hinten an
+  if (TRUSTED_PROXY.length) return (TRUSTED_PROXY.includes(peer) && (cf || list.findLast((x) => !TRUSTED_PROXY.includes(x)))) || peer;
+  const fwd = cf || list[0];
   if (fwd && !proxyHint) {
     proxyHint = true;
     console.log(`[Hinweis] Weitergeleitete Anfragen kommen von ${peer}. Zum Absichern TRUSTED_PROXY=${peer} in die .env eintragen.`);
@@ -732,20 +741,25 @@ app.post('/api/login', wrap(async (req, res) => {
   // Erst ab hier sperren: ein falscher Einladungscode soll den nächsten Versuch nicht aufhalten. Gilt auch für unbekannte
   // Adressen, sonst ließe sich daran erkennen, wer registriert ist.
   lastMail.set(email, now());
-  const known = !!db.prepare('SELECT 1 FROM users WHERE email = ?').get(email);
-  if (INVITE_ONLY && !known && !inviteOk && !isOperator(email)) {
-    // Unbekannte Adresse ohne Einladung: keine Mail. Die Antwort gleicht absichtlich der bei Erfolg,
-    // damit sich nicht herausfinden lässt, wer registriert ist.
-    console.log(`[Login] ohne Einladung abgelehnt: ${maskMail(email)}`);
-    return res.json({ ok: true });
-  }
-
-  // Tagesgrenze für alle Anmeldemails zusammen (schützt das Kontingent beim Mail-Dienst); Betreiber sind ausgenommen
+  // Tagesgrenze für alle Anmeldemails zusammen (schützt das Kontingent beim Mail-Dienst); Betreiber sind ausgenommen.
+  // Geprüft, bevor nach der Adresse gesucht wird: bekannte und unbekannte Adressen bekommen dieselbe Antwort.
   const today = new Date().toISOString().slice(0, 10);
   if (mailDay.day !== today) Object.assign(mailDay, { day: today, n: 0, warned: false });
   if (mailDay.n >= MAIL_DAILY_LIMIT && !isOperator(email)) {
     if (!mailDay.warned) { mailDay.warned = true; console.warn(`[Login] Tagesgrenze von ${MAIL_DAILY_LIMIT} Anmeldemails erreicht (MAIL_DAILY_LIMIT).`); }
     return res.status(429).json({ error: M(req, 'e_mail_quota') });
+  }
+  // Zuerst antworten, dann suchen und senden: Dauer und Inhalt der Antwort verraten nicht, wer registriert ist.
+  // Auch ein Fehler beim Mailversand steht deshalb nur im Log.
+  res.json({ ok: true });
+  setImmediate(() => sendLogin(req, email, invite, claim, inviteOk).catch((e) => console.error('[Login] Mailversand fehlgeschlagen:', e.message)));
+}));
+async function sendLogin(req, email, invite, claim, inviteOk) {
+  const known = !!db.prepare('SELECT 1 FROM users WHERE email = ?').get(email);
+  if (INVITE_ONLY && !known && !inviteOk && !isOperator(email)) {
+    // Unbekannte Adresse ohne Einladung: keine Mail
+    console.log(`[Login] ohne Einladung abgelehnt: ${maskMail(email)}`);
+    return;
   }
   mailDay.n++;
   const token = rnd();
@@ -753,24 +767,17 @@ app.post('/api/login', wrap(async (req, res) => {
   db.prepare('INSERT INTO login_tokens (token_hash, email, expires_at, invite_code, claim_code) VALUES (?, ?, ?, ?, ?)')
     .run(sha(token), email, now() + 15 * 60 * 1000, invite || null, claim || null);
   const link = `${BASE_URL}/auth/verify?token=${token}&lang=${langOf(req)}`;
-  try {
-    if (mailer) {
-      await mailer.sendMail({
-        from: process.env.MAIL_FROM || process.env.SMTP_USER,
-        to: email,
-        subject: M(req, 'mail_subject', { app: APP_NAME }),
-        text: M(req, 'mail_text', { link }),
-      });
-    } else {
-      console.log(`\n[DEV] Login-Link für ${maskMail(email)}:\n${link}\n`);
-    }
-  } catch (e) {
-    console.error('Mailversand fehlgeschlagen:', e.message);
-    lastMail.delete(email); // gleich nochmal versuchen dürfen (das Tageslimit zählt trotzdem weiter)
-    return res.status(500).json({ error: M(req, 'e_mail_fail') });
+  if (mailer) {
+    await mailer.sendMail({
+      from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      to: email,
+      subject: M(req, 'mail_subject', { app: APP_NAME }),
+      text: M(req, 'mail_text', { link }),
+    });
+  } else {
+    console.log(`\n[DEV] Login-Link für ${maskMail(email)}:\n${link}\n`);
   }
-  res.json({ ok: true });
-}));
+}
 
 // Angemeldet bleiben: 30 Tage ab der letzten Nutzung
 const SESSION_DAYS = 30;
@@ -964,9 +971,11 @@ app.post('/api/me/email', auth, jsonOnly, wrap(async (req, res) => {
   if (err) return res.status(400).json({ error: err });
   if (now() - (lastMail.get(email) || 0) < 30000) return res.status(429).json({ error: M(req, 'e_wait_link') });
   const today = new Date().toISOString().slice(0, 10);
-  if (mailDay.day !== today) Object.assign(mailDay, { day: today, n: 0, warned: false });
-  if (mailDay.n >= MAIL_DAILY_LIMIT) return res.status(429).json({ error: M(req, 'e_mail_quota') });
-  lastMail.set(email, now()); mailDay.n++;
+  // Eigener Zähler: Adressänderungen dürfen das Kontingent für Anmeldelinks nicht aufbrauchen
+  if (changeDay.day !== today) Object.assign(changeDay, { day: today, n: 0, by: new Map() });
+  const mine = changeDay.by.get(req.user.id) || 0;
+  if (mine >= EMAIL_CHANGE_MAILS || changeDay.n >= EMAIL_CHANGE_MAILS_ALL) return res.status(429).json({ error: M(req, 'e_email_many') });
+  lastMail.set(email, now()); changeDay.n++; changeDay.by.set(req.user.id, mine + 1);
   const token = rnd();
   db.prepare('DELETE FROM email_changes WHERE user_id = ? OR expires_at < ?').run(req.user.id, now());
   db.prepare('INSERT INTO email_changes (token_hash, user_id, new_email, expires_at) VALUES (?, ?, ?, ?)').run(sha(token), req.user.id, email, now() + 24 * 3600 * 1000);
@@ -2450,6 +2459,8 @@ app.use((err, req, res, next) => {
 });
 if (!SECURE && !/\/\/(localhost|127\.0\.0\.1)(:|$)/.test(BASE_URL))
   console.warn(`[Hinweis] BASE_URL (${BASE_URL}) beginnt nicht mit https://. Für den Betrieb im Internet BASE_URL=https://… setzen, sonst fehlt dem Anmelde-Cookie der Secure-Schutz.`);
+if (SECURE && !TRUSTED_PROXY.length)
+  console.warn('[Hinweis] TRUSTED_PROXY ist leer: Wer die App direkt erreicht, kann seine Absenderadresse fälschen und die Grenzen für Anmeldeversuche umgehen. Die passende Adresse steht beim ersten weitergeleiteten Aufruf hier im Log.');
 if (INVITE_ONLY && !OPERATORS.length && db.prepare('SELECT COUNT(*) c FROM users').get().c === 0)
   console.warn('[Hinweis] INVITE_ONLY ist aktiv und ADMIN_EMAILS ist leer: Ohne Einladung kann sich niemand erstmals anmelden. Trage ADMIN_EMAILS=deine@adresse.de in die .env ein.');
 app.listen(PORT, () => console.log(`${APP_NAME} ${APP_VERSION} läuft auf ${BASE_URL}`));
