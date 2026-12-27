@@ -85,6 +85,7 @@ const MSG = {
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
+    page_join: 'Du wurdest in diese Gruppe eingeladen:', page_join_note: 'Die Admins dieser Gruppe sehen dann deine E-Mail-Adresse.', page_join_btn: 'Anmelden und beitreten', page_nojoin_btn: 'Nur anmelden, nicht beitreten',
     page_title: 'Anmelden', page_btn: 'Jetzt anmelden', page_bad_link: 'Der Link ist ungültig oder abgelaufen.', page_new_link: 'Neuen Link anfordern',
     page_bad_invite: 'Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einem neuen Einladungslink.',
   },
@@ -127,6 +128,7 @@ const MSG = {
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
+    page_join: 'You have been invited to this group:', page_join_note: 'The admins of this group will then see your email address.', page_join_btn: 'Sign in and join', page_nojoin_btn: 'Only sign in, do not join',
     page_title: 'Sign in', page_btn: 'Sign in now', page_bad_link: 'The link is invalid or has expired.', page_new_link: 'Request a new link',
     page_bad_invite: 'This invitation is invalid or has expired. Please ask for a new invitation link.',
   },
@@ -169,6 +171,7 @@ const MSG = {
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
+    page_join: 'Hai ricevuto un invito a questo gruppo:', page_join_note: 'Gli amministratori di questo gruppo vedranno poi il tuo indirizzo e-mail.', page_join_btn: 'Accedi e unisciti', page_nojoin_btn: 'Accedi soltanto, senza unirti',
     page_title: 'Accedi', page_btn: 'Accedi ora', page_bad_link: 'Il link non è valido o è scaduto.', page_new_link: 'Richiedi un nuovo link',
     page_bad_invite: 'Questo invito non è valido o è scaduto. Chiedi un nuovo link d\u2019invito.',
   },
@@ -797,18 +800,26 @@ const authPage = (req, email, body, title = 'page_title') => {
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
 main{width:100%;max-width:380px;background:var(--card);text-align:center;${d ? 'border-radius:28px;padding:32px 22px 22px' : 'border:1px solid var(--line);border-radius:12px;padding:28px 20px 20px'}}
 h1{font-size:${d ? 30 : 26}px;line-height:1.2;letter-spacing:-.02em;margin:0 0 22px;overflow-wrap:anywhere}p{margin:0 0 20px;color:var(--mute);overflow-wrap:anywhere}
-.b{display:block;width:100%;border:0;cursor:pointer;font:600 18px/1.3 system-ui,sans-serif;padding:15px 20px;text-decoration:none;background:var(--accent);color:var(--on);border-radius:${d ? 99 : 6}px}.b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}</style></head>
+.b{display:block;width:100%;border:0;cursor:pointer;font:600 18px/1.3 system-ui,sans-serif;padding:15px 20px;text-decoration:none;background:var(--accent);color:var(--on);border-radius:${d ? 99 : 6}px}.b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.g{font-size:21px;font-weight:700;line-height:1.25;color:var(--ink);margin:0 0 10px}.s{font-size:15px}.b2{margin-top:10px;background:transparent;color:var(--ink);font-size:16px;border:1px solid var(--line)}</style></head>
 <body><main><h1>${esc(APP_NAME)}</h1>${body}</main></body></html>`;
 };
 const authError = (req, res, status, key, email) => res.status(status).type('html')
   .send(authPage(req, email, `<p>${esc(M(req, key))}</p>${key === 'page_bad_link' ? `<a class="b" href="/">${esc(M(req, 'page_new_link'))}</a>` : ''}`));
 
+// Gruppen, in die ein Anmelde-Link führt (Einladung oder persönlicher Link) und in denen das Konto noch nicht ist
+const joinTargets = (row, user) => db.prepare(`SELECT c.id, c.name FROM clubs c WHERE (c.invite_code = @invite
+    OR c.id IN (SELECT m.club_id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.claim_code = @claim AND u.pending = 1))
+  AND NOT EXISTS (SELECT 1 FROM memberships x WHERE x.club_id = c.id AND x.user_id = @uid) ORDER BY c.name COLLATE NOCASE`).all({ invite: row.invite_code, claim: row.claim_code, uid: user ? user.id : 0 });
 // Bestätigungsseite (verhindert, dass Mail-Scanner den Link verbrauchen); hier wird nur gelesen, eingelöst wird erst per Knopf
 app.get('/auth/verify', (req, res) => {
-  const row = db.prepare('SELECT email FROM login_tokens WHERE token_hash = ?').get(sha(String(req.query.token || '')));
+  const row = db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').get(sha(String(req.query.token || '')));
+  // Führt der Link in eine Gruppe, steht sie dabei: den Link kann auch jemand anderes für diese Adresse angefordert haben
+  const user = row && db.prepare('SELECT id FROM users WHERE email = ?').get(row.email), groups = row && row.expires_at >= now() ? joinTargets(row, user) : [];
   res.type('html').send(authPage(req, row && row.email, `<form method="post" action="/auth/verify">
 <input type="hidden" name="token" value="${esc(req.query.token || '')}"><input type="hidden" name="lang" value="${langOf(req)}">
-<button class="b">${esc(M(req, 'page_btn'))}</button></form>`));
+${groups.length ? `<p>${esc(M(req, 'page_join'))}</p>${groups.map((g) => `<p class="g">${esc(g.name)}</p>`).join('')}<p class="s">${esc(M(req, 'page_join_note'))}</p>` : ''}
+<button class="b">${esc(M(req, groups.length ? 'page_join_btn' : 'page_btn'))}</button>${groups.length && user ? `<button class="b b2" name="nojoin" value="1">${esc(M(req, 'page_nojoin_btn'))}</button>` : ''}</form>`));
 });
 
 // Anmeldung nur über die eigene Bestätigungsseite (verhindert, dass eine fremde Seite jemanden in ein anderes Konto einloggt)
@@ -828,6 +839,9 @@ app.post('/auth/verify', (req, res) => {
   if (!row || row.expires_at < now()) {
     return authError(req, res, 400, 'page_bad_link', row && row.email);
   }
+  // „Nur anmelden, nicht beitreten“: Einladung und persönlicher Link bleiben ungenutzt
+  const nojoin = req.body.nojoin === '1';
+  if (nojoin) row.invite_code = row.claim_code = null;
   // Lässt sich die Person nicht mit dem Konto zusammenführen, bleibt der Link gültig, bis ein Admin das Hindernis beseitigt hat
   {
     const p = row.claim_code && db.prepare('SELECT id FROM users WHERE claim_code = ? AND pending = 1').get(row.claim_code), u = p && db.prepare('SELECT id FROM users WHERE email = ?').get(row.email);
@@ -842,6 +856,7 @@ app.post('/auth/verify', (req, res) => {
   const placeholder = row.claim_code ? db.prepare('SELECT * FROM users WHERE claim_code = ? AND pending = 1').get(row.claim_code) : null;
   if (row.claim_code && !placeholder)
     return authError(req, res, 403, 'page_bad_claim', row.email);
+  const joining = joinTargets(row, user);
   if (placeholder) {
     db.transaction(() => {
       db.prepare('UPDATE memberships SET guest = 0, tablet_hidden = 0 WHERE user_id = ?').run(placeholder.id); // wer sich anmeldet, ist kein Gast mehr
@@ -872,12 +887,13 @@ app.post('/auth/verify', (req, res) => {
   }
   if (inviteClub)
     db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, ?)').run(inviteClub.id, user.id, iso(), placeholder ? 0 : 1);
+  for (const g of joining) logEvent(g.id, 'member_join', mName(g.id, user.id));
   const sid = rnd();
   const maxAge = SESSION_DAYS * 24 * 3600;
   db.prepare('INSERT INTO sessions (id_hash, user_id, expires_at, created_at, last_seen, device) VALUES (?, ?, ?, ?, ?, ?)')
     .run(sha(sid), user.id, now() + maxAge * 1000, now(), now(), deviceOf(req));
   setSid(res, sid);
-  res.redirect(303, `/?lang=${langOf(req)}`);
+  res.redirect(303, `/?lang=${langOf(req)}${nojoin ? '&join=' : ''}`); // „join=“ vergisst die Einladung auch im Browser
 });
 
 // Kurze Gerätebeschreibung aus dem User-Agent, z. B. „Chrome · Android“ (es wird nur diese Beschreibung gespeichert)
@@ -1099,7 +1115,10 @@ app.post('/api/join', auth, jsonOnly, (req, res) => {
   if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
   const club = db.prepare('SELECT * FROM clubs WHERE invite_code = ?').get(clean(req.body.code, 40));
   if (!club) { f.n++; joinFails.set(req.user.id, f); return res.status(404).json({ error: M(req, 'e_invite_join') }); }
-  db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, 1)').run(club.id, req.user.id, iso());
+  // Vorab nachsehen, wohin der Code führt (für die Rückfrage), ohne beizutreten
+  if (req.body.check === true) return res.json({ club_id: club.id, club_name: club.name, member: !!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(club.id, req.user.id) });
+  if (db.prepare('INSERT OR IGNORE INTO memberships (club_id, user_id, is_admin, joined_at, claim_open) VALUES (?, ?, 0, ?, 1)').run(club.id, req.user.id, iso()).changes)
+    logEvent(club.id, 'member_join', mName(club.id, req.user.id));
   res.json({ club_id: club.id, club_name: club.name });
 });
 

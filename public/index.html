@@ -297,7 +297,7 @@ de: {
   hello: 'Hallo {name}.', welcome_can: 'Lege eine Gruppe an oder tritt mit einem Einladungscode bei.', welcome_cannot: 'Tritt mit einem Einladungscode bei. Den bekommst du von einem Admin deiner Gruppe.',
   create_group: 'Gruppe anlegen', group_name_label: 'Name der Gruppe', group_name_ph: 'z. B. Stammtisch Freitag', template: 'Vorlage',
   tpl_strafe: 'Strafenkasse (Strafen, Katalog mit Beispielen)', tpl_kaffee: 'Kaffeekasse (Getränke, Katalog mit Kaffeesorten)', terms_hint: 'Begriffe und Katalog lassen sich danach jederzeit ändern.',
-  join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}',
+  join_group: 'Einer Gruppe beitreten', invite_code_or_link: 'Einladungscode oder Link', join: 'Beitreten', logout: 'Abmelden', joined: 'Beigetreten: {name}', join_ask: 'Gruppe beitreten?', join_ask_note: 'Die Admins dieser Gruppe sehen dann deine E-Mail-Adresse.',
   tab_stats: 'Statistik', stats_title: 'Wer hat die meisten {items} eingetragen?', stats_period: 'Zeitraum', stats_current: '{name} (laufend)', stats_all: 'Gesamt (alle Zeiträume)', stats_empty: 'In diesem Zeitraum wurde noch nichts eingetragen.',
   print_qr: 'QR-Code drucken',
   account_btn: 'Name & E-Mail', email_section: 'E-Mail-Adresse', email_change_btn: 'E-Mail-Adresse ändern', email_new_label: 'Neue E-Mail-Adresse', email_change_hint: 'Du bekommst einen Bestätigungslink an die neue Adresse (24 Stunden gültig). Erst danach wird umgestellt, und die alte Adresse erhält einen Hinweis. Danach ist die nächste Änderung erst nach {days} Tagen möglich.', email_change_sent: 'Bestätigungslink an {email} gesendet. Bitte dort bestätigen.', email_pending_note: 'Bestätigung an {email} ist noch offen.', email_next_note: 'Die nächste Änderung ist ab {date} möglich.', email_locked_note: 'Diese Adresse ist als Betreiber-Adresse festgelegt (ADMIN_EMAILS) und kann nur dort geändert werden.', email_send: 'Link senden', audit_email_change: '{a} hat die eigene E-Mail-Adresse geändert',
@@ -385,7 +385,7 @@ de: {
   leave_title: 'Gruppe verlassen?', leave_text: 'Du verlierst den Zugriff auf „{name}“. Mit einem Einladungscode kannst du wieder beitreten. Deine bisherigen Einträge bleiben bestehen.',
   audit_settings: '{a} hat die Einstellungen geändert: {detail}', set_name: 'Gruppenname', set_term_item: 'Begriff', set_term_items: 'Mehrzahl', set_term_period: 'Zeitraum', set_self_only: 'nur eigene Einträge', on: 'an', off: 'aus',
   audit_invite_new: '{a} hat einen neuen Einladungscode erstellt', audit_admin_on: '{a} hat {r} zum Admin gemacht', audit_admin_off: '{a} hat {r} die Admin-Rechte entzogen',
-  audit_member_leave: '{a} hat die Gruppe verlassen', audit_member_remove: '{a} hat {r} aus der Gruppe entfernt', audit_person_add: '{a} hat {r} hinzugefügt',
+  audit_member_join: '{a} ist der Gruppe beigetreten', audit_member_leave: '{a} hat die Gruppe verlassen', audit_member_remove: '{a} hat {r} aus der Gruppe entfernt', audit_person_add: '{a} hat {r} hinzugefügt',
   audit_rename: '{a} hat {old} umbenannt in {r}', audit_claim_new: '{a} hat einen neuen persönlichen Link für {r} erstellt',
   audit_type_add: '{a} hat {item} in den Katalog aufgenommen', audit_type_edit: '{a} hat im Katalog {old} geändert in {item}', audit_type_hide: '{a} hat {item} ausgeblendet', audit_type_show: '{a} hat {item} wieder eingeblendet',
   audit_type_default: '{a} hat {item} als Standard festgelegt', audit_type_nodefault: '{a} hat den Standard aufgehoben',
@@ -454,7 +454,7 @@ en: {
   hello: 'Hello {name}.', welcome_can: 'Create a group or join one with an invitation code.', welcome_cannot: 'Join with an invitation code. You get it from an admin of your group.',
   create_group: 'Create group', group_name_label: 'Group name', group_name_ph: 'e.g. Friday regulars', template: 'Template',
   tpl_strafe: 'Fine box (fines, catalog with examples)', tpl_kaffee: 'Coffee fund (drinks, catalog with coffee types)', terms_hint: 'Terms and catalog can be changed at any time afterwards.',
-  join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}',
+  join_group: 'Join a group', invite_code_or_link: 'Invitation code or link', join: 'Join', logout: 'Sign out', joined: 'Joined: {name}', join_ask: 'Join this group?', join_ask_note: 'The admins of this group will then see your email address.',
   tab_stats: 'Statistics', stats_title: 'Who entered the most {items}?', stats_period: 'Period', stats_current: '{name} (current)', stats_all: 'Total (all periods)', stats_empty: 'Nothing has been entered in this period yet.',
   print_qr: 'Print QR code',
   account_btn: 'Name & email', email_section: 'Email address', email_change_btn: 'Change email address', email_new_label: 'New email address', email_change_hint: 'You will receive a confirmation link at the new address (valid for 24 hours). Only then is the address switched, and the old address gets a notice. After that, the next change is possible only after {days} days.', email_change_sent: 'Confirmation link sent to {email}. Please confirm it there.', email_pending_note: 'Confirmation to {email} is still pending.', email_next_note: 'The next change is possible from {date}.', email_locked_note: 'This address is set as an operator address (ADMIN_EMAILS) and can only be changed there.', email_send: 'Send link', audit_email_change: '{a} changed their email address',
@@ -542,7 +542,7 @@ en: {
   leave_title: 'Leave group?', leave_text: 'You will lose access to “{name}”. You can join again with an invitation code. Your previous entries remain.',
   audit_settings: '{a} changed the settings: {detail}', set_name: 'group name', set_term_item: 'term', set_term_items: 'plural', set_term_period: 'period', set_self_only: 'own entries only', on: 'on', off: 'off',
   audit_invite_new: '{a} created a new invitation code', audit_admin_on: '{a} made {r} an admin', audit_admin_off: '{a} removed admin rights from {r}',
-  audit_member_leave: '{a} left the group', audit_member_remove: '{a} removed {r} from the group', audit_person_add: '{a} added {r}',
+  audit_member_join: '{a} joined the group', audit_member_leave: '{a} left the group', audit_member_remove: '{a} removed {r} from the group', audit_person_add: '{a} added {r}',
   audit_rename: '{a} renamed {old} to {r}', audit_claim_new: '{a} created a new personal link for {r}',
   audit_type_add: '{a} added {item} to the catalog', audit_type_edit: '{a} changed {old} in the catalog to {item}', audit_type_hide: '{a} hid {item}', audit_type_show: '{a} showed {item} again',
   audit_type_default: '{a} set {item} as default', audit_type_nodefault: '{a} removed the default',
@@ -611,7 +611,7 @@ it: {
   hello: 'Ciao {name}.', welcome_can: 'Crea un gruppo o unisciti con un codice d’invito.', welcome_cannot: 'Unisciti con un codice d’invito. Lo ricevi da un amministratore del tuo gruppo.',
   create_group: 'Crea gruppo', group_name_label: 'Nome del gruppo', group_name_ph: 'es. Tavolo del venerdì', template: 'Modello',
   tpl_strafe: 'Cassa multe (multe, catalogo con esempi)', tpl_kaffee: 'Cassa del caffè (bevande, catalogo con tipi di caffè)', terms_hint: 'Termini e catalogo si possono modificare in qualsiasi momento.',
-  join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}',
+  join_group: 'Unisciti a un gruppo', invite_code_or_link: 'Codice o link d’invito', join: 'Unisciti', logout: 'Esci', joined: 'Ti sei unito a: {name}', join_ask: 'Unirti al gruppo?', join_ask_note: 'Gli amministratori di questo gruppo vedranno poi il tuo indirizzo e-mail.',
   tab_stats: 'Statistiche', stats_title: 'Chi ha inserito più {items}?', stats_period: 'Periodo', stats_current: '{name} (in corso)', stats_all: 'Totale (tutti i periodi)', stats_empty: 'In questo periodo non è stato ancora inserito nulla.',
   print_qr: 'Stampa codice QR',
   account_btn: 'Nome ed e-mail', email_section: 'Indirizzo e-mail', email_change_btn: 'Cambia indirizzo e-mail', email_new_label: 'Nuovo indirizzo e-mail', email_change_hint: 'Riceverai un link di conferma al nuovo indirizzo (valido 24 ore). Solo dopo l’indirizzo viene cambiato e quello vecchio riceve un avviso. In seguito il prossimo cambio è possibile solo dopo {days} giorni.', email_change_sent: 'Link di conferma inviato a {email}. Confermalo lì.', email_pending_note: 'La conferma a {email} è ancora in sospeso.', email_next_note: 'Il prossimo cambio è possibile dal {date}.', email_locked_note: 'Questo indirizzo è impostato come indirizzo dell’operatore (ADMIN_EMAILS) e può essere cambiato solo lì.', email_send: 'Invia link', audit_email_change: '{a} ha cambiato il proprio indirizzo e-mail',
@@ -699,7 +699,7 @@ it: {
   leave_title: 'Uscire dal gruppo?', leave_text: 'Perderai l’accesso a «{name}». Puoi rientrare con un codice d’invito. Le tue voci precedenti restano.',
   audit_settings: '{a} ha modificato le impostazioni: {detail}', set_name: 'nome del gruppo', set_term_item: 'termine', set_term_items: 'plurale', set_term_period: 'periodo', set_self_only: 'solo voci proprie', on: 'sì', off: 'no',
   audit_invite_new: '{a} ha creato un nuovo codice di invito', audit_admin_on: '{a} ha nominato {r} amministratore', audit_admin_off: '{a} ha tolto i diritti di amministratore a {r}',
-  audit_member_leave: '{a} ha lasciato il gruppo', audit_member_remove: '{a} ha rimosso {r} dal gruppo', audit_person_add: '{a} ha aggiunto {r}',
+  audit_member_join: '{a} si è unito al gruppo', audit_member_leave: '{a} ha lasciato il gruppo', audit_member_remove: '{a} ha rimosso {r} dal gruppo', audit_person_add: '{a} ha aggiunto {r}',
   audit_rename: '{a} ha rinominato {old} in {r}', audit_claim_new: '{a} ha creato un nuovo link personale per {r}',
   audit_type_add: '{a} ha aggiunto {item} al catalogo', audit_type_edit: '{a} ha modificato nel catalogo {old} in {item}', audit_type_hide: '{a} ha nascosto {item}', audit_type_show: '{a} ha mostrato di nuovo {item}',
   audit_type_default: '{a} ha impostato {item} come predefinito', audit_type_nodefault: '{a} ha rimosso il predefinito',
@@ -925,21 +925,29 @@ async function boot() {
   if (qp.get('lang') in LANGS) { LANG = qp.get('lang'); LS.set('lang', LANG); document.documentElement.lang = LANG; }
   const jp = qp.get('join'), cp = qp.get('claim');
   if (jp) LS.set('pendingJoin', jp);
+  else if (qp.has('join')) LS.del('pendingJoin'); // „/?join=“: Einladung vergessen
   if (cp) { LS.set('pendingClaim', cp); LS.del('pendingJoin'); }
   else if (qp.has('claim')) LS.del('pendingClaim'); // „/?claim=“: persönlichen Link vergessen
-  if (jp || qp.has('claim') || qp.has('lang')) history.replaceState(null, '', location.pathname);
+  if (qp.has('join') || qp.has('claim') || qp.has('lang')) history.replaceState(null, '', location.pathname);
   // Nur „nicht angemeldet“ (401) führt zur Anmeldeseite. Ist der Server kurz weg (z. B. Neustart beim Update),
   // bleibt die Anmeldung gültig: Hinweis zeigen und automatisch erneut versuchen.
   try { state.me = await api('GET', '/api/me'); } catch (e) { return e.status === 401 ? renderLogin() : renderOffline(); }
   applyDesign(state.me.design);
   LS.del('pendingClaim');
-  const pj = LS.get('pendingJoin');
+  const pj = LS.get('pendingJoin'); let ask = null;
   if (pj) {
     LS.del('pendingJoin');
-    try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); }
+    try { const r = await api('POST', '/api/join', { code: pj, check: true }); if (r.member) { state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); } else ask = r; }
     catch (e) { if (e.net) { LS.set('pendingJoin', pj); return renderOffline(); } toast(e.message); }
   }
   await enter();
+  if (!ask) return;
+  if (!['app', 'welcome', 'claim'].includes(state.screen)) return LS.set('pendingJoin', pj); // Netz weg oder abgemeldet: beim nächsten Mal fragen
+  // Ein Einladungslink allein genügt nicht zum Beitreten, er könnte von irgendwem stammen
+  openDialog(`<h2 style="margin-top:0">${esc(t('join_ask'))}</h2><p style="font-size:1.2em;font-weight:700;overflow-wrap:anywhere">${esc(ask.club_name)}</p><p class="sub">${esc(t('join_ask_note'))}</p>`, t('join'), async () => {
+    try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); enter(); }
+    catch (e) { if (e.status !== 401) return e.message; LS.set('pendingJoin', pj); renderLogin(); } // Einladung für die neue Anmeldung merken
+  });
 }
 
 // Titel, Tab-Name und installierter App-Name = Name der gewählten Gruppe
@@ -1449,7 +1457,7 @@ async function viewAudit(keep) {
     if (r.action === 'unclaim') return tHtml('audit_unclaim', { a, r: rn, old: esc(r.detail || '') });
     if (r.action === 'rename') return tHtml('audit_rename', { a, r: rn, old: `<b>${esc(r.detail || '')}</b>` });
     if (r.action === 'pay' || r.action === 'unpay') return tHtml('audit_' + r.action, { a, r: rn, season: esc(r.detail || ''), amount: eur(r.amount_cents || 0) });
-    if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete', 'email_change', 'self_claim'].includes(r.action))
+    if (['type_add', 'invite_new', 'admin_on', 'admin_off', 'member_join', 'member_leave', 'member_remove', 'person_add', 'claim_new', 'account_delete', 'email_change', 'self_claim'].includes(r.action))
       return tHtml('audit_' + r.action, { a, r: rn, item }) + (['member_leave', 'member_remove', 'account_delete'].includes(r.action) && (r.amount_cents || Number(r.detail)) ? ` (${[r.amount_cents && `${esc(r.amount_cents > 0 ? t('acc_credit') : t('acc_debt'))}: ${eur(Math.abs(r.amount_cents))}`, Number(r.detail) && `${esc(t('rm_wait_log'))}: ${eur(Number(r.detail))}`].filter(Boolean).join(', ')})` : '');
     return `${a}: ${esc(r.action)}`;
   };

@@ -51,6 +51,15 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
     await t.test('Leere Einträge nennen den richtigen Bereich', async () => {
       for (const [design, x, name] of [['green', 'dart', 'Getränke'], ['', 'dart', 'Getränke'], ['green', 'strafe', 'Übersicht'], ['', 'strafe', 'Rangliste']]) { const g = await open('chef', design); await go(g, x); await g.click('[data-tab=log]'); assert.match(await g.innerText('#view'), new RegExp(`„${name}“`)); eq(await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=board]`).innerText(), name); eq((await g.locator(`${design ? '.mnav' : 'nav'} [data-tab=log]`).innerText()) === 'Verlauf', x === 'dart'); await g.context().close(); }
     });
+    for (const [design, w] of [['', 320], ['violet', 390]]) await t.test(`Einladungslink fragt nach, ${design || 'Standard'}`, async () => {
+      s.user('gast' + w); const code = (await s.api('chef', 'GET', C.strafe)).d.invite_code, g = await open('gast' + w, design, { w }), da = () => g.waitForFunction(() => !document.querySelector('dialog[open]'));
+      const n = count('memberships'); await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('dialog[open]'); assert.match(await g.innerText('dialog'), /Gruppe strafe/); eq(await g.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await g.click('#dc'); await da(); eq(count('memberships'), n, 'Abbrechen'); await g.reload(); await g.waitForSelector('#jf'); eq(await g.$('dialog[open]'), null, 'fragt nicht erneut');
+      await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('dialog[open]'); await g.click('#dok'); await da(); await g.waitForSelector('[data-tab]'); eq(count('memberships'), n + 1);
+      await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('[data-tab]'); eq(await g.$('dialog[open]'), null, 'schon Mitglied');
+      // „Nur anmelden“ kommt mit leerem join zurück: die gemerkte Einladung ist weg
+      await g.evaluate(() => LS.set('pendingJoin', 'x')); await g.goto(`${s.url}/?lang=de&join=`); await g.waitForSelector('[data-tab]'); eq(await g.evaluate(() => LS.get('pendingJoin')), null); await g.context().close();
+    });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();

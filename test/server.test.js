@@ -211,3 +211,27 @@ for (const [name, env, headers, codes] of [
 ]) mit('Absenderadresse: ' + name, async (s) => {
   const got = []; for (let i = 0; i < 3; i++) got.push((await anmelden(s, `z${i}@x.at`, headers(i))).s); assert.deepEqual(got, codes);
 }, { env: { TRUSTED_PROXY: '127.0.0.1,::1', LOGIN_IP_LIMIT: '2', ...env } });
+
+mit('Einladung: Gruppe steht vor dem Beitritt da, auch nur anmelden geht', async (s, { hans }) => {
+  const C = await s.club('strafe'), cid = Number(C.split('/').pop()), code = (await s.api('chef', 'GET', C)).d.invite_code;
+  const links = () => [...s.log().matchAll(/token=([\w-]+)/g)].map((x) => x[1]);
+  const link = async (b) => { const n = links().length; eq((await s.api('', 'POST', '/api/login', b)).s, 200); await warte(() => links().length > n, 'Link'); return links().at(-1); };
+  const seite = async (t) => (await s.api('', 'GET', '/auth/verify?token=' + t)).d, ein = (t, b) => s.api('', 'POST', '/auth/verify', { token: t, ...b });
+  const drin = (id) => !!s.db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, id), beitritte = () => s.db.prepare("SELECT actor_name n FROM audit_log WHERE club_id = ? AND action = 'member_join' ORDER BY id").all(cid).map((x) => x.n);
+  // Bekanntes Konto: Gruppe und beide Knöpfe; nur anmelden führt nicht in die Gruppe
+  let tok = await link({ email: 'hans@x.at', invite: code }), h = await seite(tok); assert.match(h, /Gruppe strafe/); assert.match(h, /name="nojoin"/);
+  let r = await ein(tok, { nojoin: '1' }); eq(r.s, 303); assert.match(r.h.get('location'), /&join=$/); assert.match(r.h.get('set-cookie'), /sid=/); eq(drin(hans), false); assert.deepEqual(beitritte(), []);
+  // Neues Konto: kein „nur anmelden“, und wer es trotzdem schickt, bekommt kein Konto
+  tok = await link({ email: 'neu@x.at', invite: code }); h = await seite(tok); assert.match(h, /Gruppe strafe/); assert.doesNotMatch(h, /nojoin/); eq((await ein(tok, { nojoin: '1' })).s, 403); eq(s.db.prepare("SELECT 1 FROM users WHERE email = 'neu@x.at'").get(), undefined);
+  tok = await link({ email: 'neu2@x.at', invite: code }); eq((await ein(tok)).s, 303); assert.deepEqual(beitritte(), ['neu2']);
+  // Persönlicher Link für ein fremdes Konto: ebenso
+  const p = (await s.api('chef', 'POST', C + '/people', { name: 'Pia' })).d; tok = await link({ email: 'eva@x.at', claim: p.claim_code }); assert.match(await seite(tok), /Gruppe strafe[\s\S]*nojoin/);
+  eq((await ein(tok, { nojoin: '1' })).s, 303); eq(s.db.prepare('SELECT pending p FROM users WHERE id = ?').get(p.id).p, 1, 'Person bleibt, wie sie ist');
+  tok = await link({ email: 'pia@x.at', claim: p.claim_code }); eq((await ein(tok)).s, 303); eq(drin(p.id), true); assert.deepEqual(beitritte(), ['neu2', 'Pia']);
+  // Angemeldet: nachsehen tritt nicht bei
+  r = await s.api('hans', 'POST', '/api/join', { code, check: true }); assert.deepEqual(r.d, { club_id: cid, club_name: 'Gruppe strafe', member: false }); eq(drin(hans), false);
+  await s.api('hans', 'POST', '/api/join', { code }); await s.api('hans', 'POST', '/api/join', { code }); eq(drin(hans), true); assert.deepEqual(beitritte(), ['neu2', 'Pia', 'Hans'], 'nur einmal im Protokoll');
+  eq((await s.api('hans', 'POST', '/api/join', { code, check: true })).d.member, true);
+  // Für Mitglieder bleibt die Seite wie bisher
+  tok = await link({ email: 'chef@x.at', invite: code }); h = await seite(tok); assert.doesNotMatch(h, /nojoin|Gruppe strafe/); assert.match(h, /Jetzt anmelden/);
+});
