@@ -1091,7 +1091,10 @@ async function renderLogin() {
   const only = state.cfg.inviteOnly !== false;
   const intro = claimInfo ? t('login_claim', { name: claimInfo.name, group: claimInfo.group }) : pending ? t('login_invited') : only ? t('login_only') : t('login_open');
   const codeField = (pending || claimInfo) ? '' : `<label for="ic">${esc(only ? t('invite_first') : t('invite_opt'))}</label><input id="ic" maxlength="200" autocomplete="off">`;
-  $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1>${esc(state.cfg.appName)}</h1>
+  // Persönlicher Link: die Gruppe steht oben, nicht der Name der App
+  const title = claimInfo ? claimInfo.group : state.cfg.appName;
+  document.title = title;
+  $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1 style="overflow-wrap:anywhere">${esc(title)}</h1>
     <p class="sub">${esc(intro)}</p>
     <form id="lf"><label for="em">${esc(t('email'))}</label><input id="em" type="email" required autocomplete="email">
     ${codeField}
