@@ -69,6 +69,6 @@ Ohne `SMTP_HOST` steht der Anmelde-Link in der Konsole. `test/helfer.js` startet
 - Am Ende melden: Version, was neu ist, was zu tun ist, Rückweg.
 
 ## Bekannte, bewusst offene Punkte
-- Fällt der Mailversand aus, unterscheidet sich die Antwort für bekannte und unbekannte Adressen.
+- Ist die Tagesgrenze für Anmeldemails erreicht, bekommen Betreiber trotzdem ihren Link. Nur in diesem Fall sind ihre Adressen an der Antwort erkennbar.
 - Vom Tablet nachgetragene Getränke zählen zum Preis beim Nachtragen.
 - Wird das Tablet mit einer anderen Gruppe verbunden, geht eine noch wartende Rücknahme verloren.

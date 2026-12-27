@@ -167,3 +167,47 @@ test('Texte: alle Sprachen vollständig, gleiche Platzhalter, Änderungsverlauf 
   for (const l of ['en', 'it']) { assert.deepEqual(Object.keys(t[l]).sort(), Object.keys(t.de).sort(), l); for (const k in t.de) eq(ph(t[l][k]), ph(t.de[k]), l + ' ' + k); }
   const ch = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/changelog.json'), 'utf8')); eq(ch[0].v, ''); ch.forEach((x, i) => { assert.ok(!i || x.v, 'Version fehlt'); for (const l of ['de', 'en', 'it']) assert.ok(x[l].length, l); });
 });
+
+// Mailserver, der jede Mail erst nach delay ms annimmt oder ablehnt (fail)
+const postamt = async ({ delay = 0, fail = false } = {}) => {
+  const mails = [], srv = require('node:net').createServer((c) => {
+    let buf = '', data = false; c.on('error', () => {}); c.write('220 x\r\n');
+    c.on('data', (d) => { buf += d; for (;;) {
+      const end = data ? '\r\n.\r\n' : '\r\n', i = buf.indexOf(end); if (i < 0) return;
+      const l = buf.slice(0, i); buf = buf.slice(i + end.length);
+      if (data) { data = false; mails.push(l); setTimeout(() => c.write(fail ? '554 nein\r\n' : '250 ok\r\n'), delay); } else if (l === 'DATA') { data = true; c.write('354 los\r\n'); } else if (l === 'QUIT') c.end('221 x\r\n'); else c.write('250 ok\r\n');
+    } });
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  return { mails, env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(srv.address().port), SMTP_USER: '', MAIL_FROM: 'kasse@x.at' }, stop: () => srv.close() };
+};
+const warte = async (f, was) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 50)); } assert.fail(was); };
+const anmelden = (s, email, h) => s.api('', 'POST', '/api/login', { email }, h);
+
+for (const fail of [false, true]) test(`Anmeldung verrät nicht, wer registriert ist${fail ? ' (Mailversand fällt aus)' : ''}`, async () => {
+  const p = await postamt({ delay: 1500, fail }), s = await start({ env: p.env });
+  try {
+    s.user('hans');
+    for (const m of ['hans@x.at', 'fremd@x.at']) { const t = Date.now(), r = await anmelden(s, m); eq(r.s, 200, m); assert.deepEqual(r.d, { ok: true }); assert.ok(Date.now() - t < 1000, m + ' wartet auf den Mailserver'); }
+    await warte(() => p.mails.length === 1, 'Mail kommt an'); assert.match(p.mails[0], /To: hans@x\.at/);
+    if (fail) await warte(() => s.log().includes('[Login] Mailversand fehlgeschlagen'), 'Fehler steht im Log');
+    for (const m of ['hans@x.at', 'fremd@x.at']) eq((await anmelden(s, m)).s, 429, m + ' gleich nochmal');
+    eq(s.alive(), true);
+  } finally { await s.stop(); p.stop(); }
+});
+mit('Tagesgrenze: gleiche Antwort für alle, Betreiber kommen durch, Adressänderungen zählen getrennt', async (s) => {
+  const neu = (who, x) => s.api(who, 'POST', '/api/me/email', { email: x + '@x.at' });
+  for (const x of ['a1', 'a2', 'a3']) eq((await neu('eva', x)).s, 200, x);
+  const r = await neu('eva', 'a4'); eq(r.s, 429); assert.match(r.d.error, /morgen/); eq((await neu('hans', 'b1')).s, 200, 'andere Person');
+  eq((await anmelden(s, 'hans@x.at')).s, 200, 'Kontingent der Anmeldung unberührt'); await warte(() => s.log().includes('[DEV] Login-Link'), 'Link');
+  eq((await anmelden(s, 'eva@x.at')).s, 429); eq((await anmelden(s, 'fremd@x.at')).s, 429); eq((await anmelden(s, 'chef@x.at')).s, 200);
+}, { env: { MAIL_DAILY_LIMIT: '1' } });
+for (const [name, env, headers, codes] of [
+  ['Cloudflare: Besucher getrennt', {}, (i) => ({ 'cf-connecting-ip': '5.5.5.' + i }), [200, 200, 200]],
+  ['Proxy hängt an, Besucher fälscht vorne', {}, (i) => ({ 'x-forwarded-for': `5.5.5.${i}, 9.9.9.9` }), [200, 200, 429]],
+  ['eigene Proxys in der Kette zählen nicht', { TRUSTED_PROXY: '127.0.0.1,::1,10.0.0.2' }, (i) => ({ 'x-forwarded-for': `5.5.5.${i}, 10.0.0.2` }), [200, 200, 200]],
+  ['PROXY_HEADER: fremde Kopfzeile zählt nicht', { PROXY_HEADER: 'x-forwarded-for' }, (i) => ({ 'cf-connecting-ip': '5.5.5.' + i, 'x-forwarded-for': '9.9.9.9' }), [200, 200, 429]],
+  ['nicht vertrauter Absender', { TRUSTED_PROXY: '10.0.0.1' }, (i) => ({ 'cf-connecting-ip': '5.5.5.' + i }), [200, 200, 429]],
+]) mit('Absenderadresse: ' + name, async (s) => {
+  const got = []; for (let i = 0; i < 3; i++) got.push((await anmelden(s, `z${i}@x.at`, headers(i))).s); assert.deepEqual(got, codes);
+}, { env: { TRUSTED_PROXY: '127.0.0.1,::1', LOGIN_IP_LIMIT: '2', ...env } });
