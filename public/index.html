@@ -1087,18 +1087,22 @@ async function renderLogin() {
     try { claimInfo = await api('GET', '/api/claim/' + encodeURIComponent(claim)); }
     catch { claimBad = true; LS.del('pendingClaim'); }
   }
-  const pending = claimInfo ? '' : (LS.get('pendingJoin') || '');
+  let pending = claimInfo ? '' : (LS.get('pendingJoin') || ''), group = claimInfo ? claimInfo.group : '', inviteBad = '';
+  if (pending) {
+    try { group = (await api('GET', '/api/invite/' + encodeURIComponent(pending))).group; }
+    catch (e) { if (e.status === 404) { LS.del('pendingJoin'); pending = ''; inviteBad = e.message; } } // sonst (Netz, Sperre) geht es ohne Gruppennamen weiter
+  }
   const only = state.cfg.inviteOnly !== false;
   const intro = claimInfo ? t('login_claim', { name: claimInfo.name, group: claimInfo.group }) : pending ? t('login_invited') : only ? t('login_only') : t('login_open');
   const codeField = (pending || claimInfo) ? '' : `<label for="ic">${esc(only ? t('invite_first') : t('invite_opt'))}</label><input id="ic" maxlength="200" autocomplete="off">`;
-  // Persönlicher Link: die Gruppe steht oben, nicht der Name der App
-  const title = claimInfo ? claimInfo.group : state.cfg.appName;
+  // Einladung oder persönlicher Link: die Gruppe steht oben, nicht der Name der App
+  const title = group || state.cfg.appName;
   document.title = title;
   $('#app').innerHTML = `<div class="login"><div class="langrow">${langSelect()}</div><h1 style="overflow-wrap:anywhere">${esc(title)}</h1>
     <p class="sub">${esc(intro)}</p>
     <form id="lf"><label for="em">${esc(t('email'))}</label><input id="em" type="email" required autocomplete="email">
     ${codeField}
-    <p class="err" id="le">${claimBad ? esc(t('claim_invalid')) : ''}</p><button class="btn">${esc(t('send_link'))}</button></form>
+    <p class="err" id="le">${esc(claimBad ? t('claim_invalid') : inviteBad)}</p><button class="btn">${esc(t('send_link'))}</button></form>
     <p class="sub" style="text-align:center;margin-top:24px"><a href="#" data-privacy>${esc(t('privacy'))}</a></p></div>`;
   bindLang();
   $('#lf').onsubmit = async (e) => {

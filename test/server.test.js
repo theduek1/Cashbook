@@ -239,7 +239,7 @@ mit('Einladung: Gruppe steht vor dem Beitritt da, auch nur anmelden geht', async
   const seite = async (t) => (await s.api('', 'GET', '/auth/verify?token=' + t)).d, ein = (t, b) => s.api('', 'POST', '/auth/verify', { token: t, ...b });
   const drin = (id) => !!s.db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, id), beitritte = () => s.db.prepare("SELECT actor_name n FROM audit_log WHERE club_id = ? AND action = 'member_join' ORDER BY id").all(cid).map((x) => x.n);
   // Bekanntes Konto: Gruppe und beide Knöpfe; nur anmelden führt nicht in die Gruppe
-  let tok = await link({ email: 'hans@x.at', invite: code }), h = await seite(tok); assert.match(h, /Gruppe strafe/); assert.match(h, /name="nojoin"/);
+  let tok = await link({ email: 'hans@x.at', invite: code }), h = await seite(tok); assert.match(h, /<h1>Gruppe strafe<\/h1>/); assert.match(h, /name="nojoin"/);
   let r = await ein(tok, { nojoin: '1' }); eq(r.s, 303); assert.match(r.h.get('location'), /&join=$/); assert.match(r.h.get('set-cookie'), /sid=/); eq(drin(hans), false); assert.deepEqual(beitritte(), []);
   // Neues Konto: kein „nur anmelden“, und wer es trotzdem schickt, bekommt kein Konto
   tok = await link({ email: 'neu@x.at', invite: code }); h = await seite(tok); assert.match(h, /Gruppe strafe/); assert.doesNotMatch(h, /nojoin/); eq((await ein(tok, { nojoin: '1' })).s, 403); eq(s.db.prepare("SELECT 1 FROM users WHERE email = 'neu@x.at'").get(), undefined);
@@ -253,5 +253,7 @@ mit('Einladung: Gruppe steht vor dem Beitritt da, auch nur anmelden geht', async
   await s.api('hans', 'POST', '/api/join', { code }); await s.api('hans', 'POST', '/api/join', { code }); eq(drin(hans), true); assert.deepEqual(beitritte(), ['neu2', 'Pia', 'Hans'], 'nur einmal im Protokoll');
   eq((await s.api('hans', 'POST', '/api/join', { code, check: true })).d.member, true);
   // Für Mitglieder bleibt die Seite wie bisher
-  tok = await link({ email: 'chef@x.at', invite: code }); h = await seite(tok); assert.doesNotMatch(h, /nojoin|Gruppe strafe/); assert.match(h, /Jetzt anmelden/);
+  tok = await link({ email: 'chef@x.at', invite: code }); h = await seite(tok); assert.doesNotMatch(h, /nojoin|Gruppe strafe/); assert.match(h, /<h1>Gruppenkasse<\/h1>/);
+  // Gruppenname für die Anmeldeseite, mit Sperre gegen Durchprobieren
+  assert.deepEqual((await s.api('', 'GET', '/api/invite/' + code)).d, { group: 'Gruppe strafe' }); for (let i = 0; i < 10; i++) eq((await s.api('', 'GET', '/api/invite/falsch')).s, 404); eq((await s.api('', 'GET', '/api/invite/' + code)).s, 429); assert.match(h, /Jetzt anmelden/);
 });

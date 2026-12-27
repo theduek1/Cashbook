@@ -60,11 +60,13 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       // „Nur anmelden“ kommt mit leerem join zurück: die gemerkte Einladung ist weg
       await g.evaluate(() => LS.set('pendingJoin', 'x')); await g.goto(`${s.url}/?lang=de&join=`); await g.waitForSelector('[data-tab]'); eq(await g.evaluate(() => LS.get('pendingJoin')), null); await g.context().close();
     });
-    await t.test('Persönlicher Link: Anmeldeseite trägt den Gruppennamen', async () => {
+    await t.test('Persönlicher Link und Einladung: Anmeldeseite trägt den Gruppennamen', async () => {
       const lang = 'Lang'.repeat(15); await s.api('chef', 'PATCH', C.strafe, { name: lang }); const { claim_code } = (await s.api('chef', 'POST', C.strafe + '/people', { name: 'Pia' })).d;
       const c = await b.newContext({ locale: 'de', viewport: { width: 320, height: 700 }, serviceWorkers: 'block' }), g = await c.newPage(); await g.goto(`${s.url}/?claim=${claim_code}`); await g.waitForSelector('#lf');
       eq(await g.innerText('h1'), lang); eq(await g.title(), lang); eq(await g.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      await g.goto(`${s.url}/?claim=`); await g.waitForSelector('#ic'); eq(await g.innerText('h1'), 'Gruppenkasse'); eq(await g.title(), 'Gruppenkasse'); await c.close(); await s.api('chef', 'PATCH', C.strafe, { name: 'Gruppe strafe' });
+      await g.goto(`${s.url}/?claim=`); await g.waitForSelector('#ic'); eq(await g.innerText('h1'), 'Gruppenkasse'); eq(await g.title(), 'Gruppenkasse');
+      const code = (await s.api('chef', 'GET', C.strafe)).d.invite_code; await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('#lf'); eq(await g.innerText('h1'), lang); eq(await g.$('#ic'), null);
+      await g.goto(`${s.url}/?join=falsch`); await g.waitForSelector('#ic'); eq(await g.innerText('h1'), 'Gruppenkasse'); assert.match(await g.innerText('#le'), /ungültig/); eq(await g.evaluate(() => LS.get('pendingJoin')), null); await c.close(); await s.api('chef', 'PATCH', C.strafe, { name: 'Gruppe strafe' });
     });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
