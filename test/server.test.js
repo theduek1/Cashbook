@@ -176,6 +176,10 @@ mit('Kennung: derselbe Vorgang bucht nur einmal', async (s, { chef, hans }) => {
   const f = { 'X-Key': 'schluessel-fehler' }; eq((await s.api('chef', 'POST', C + '/deposits', { amount_cents: 0 }, f)).s, 400); eq((await s.api('chef', 'POST', C + '/deposits', { amount_cents: 5 }, f)).s, 200);
   eq((await s.api('chef', 'DELETE', C, { confirm: 'Gruppe kaffee' })).s, 200);
 });
+mit('Kassenbuch: nur echte, vergangene Tage', async (s) => {
+  const C = await s.club('strafe', [], { cashbook: true }), heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' }), b = { kind: 'expense', amount_cents: 5, note: 'x' };
+  for (const [date, want] of [['2026-02-31', 400], ['2099-01-01', 400], ['1900-01-01', 400], ['2024-02-29', 200], [heute, 200], [undefined, 200]]) eq((await s.api('chef', 'POST', C + '/cash', { ...b, date })).s, want, String(date));
+});
 mit('Abrechnen: zwei Admins gleichzeitig zählen einmal', async (s) => {
   const C = await s.club('strafe'), id = (await s.api('chef', 'GET', C + '/seasons')).d[0].id, n = () => s.db.prepare('SELECT COUNT(*) n FROM seasons').get().n;
   eq((await s.api('chef', 'POST', C + '/seasons/close', { season_id: id })).s, 200); eq((await s.api('chef', 'POST', C + '/seasons/close', { season_id: id })).s, 409); eq(n(), 2);

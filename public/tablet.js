@@ -286,8 +286,11 @@ function who() {
   if ($('#back')) $('#back').onclick = home;
   bindFull();
 }
+// Doppeltipp: Der zweite Tipp trifft sonst schon den Knopf, der auf der nächsten Seite an derselben Stelle steht
+let calmH = null;
+const calm = () => { app.style.pointerEvents = 'none'; clearTimeout(calmH); calmH = setTimeout(() => { app.style.pointerEvents = ''; }, 600); };
 function drink(p) {
-  screen = 'drink';
+  screen = 'drink'; calm();
   const types = [...data.types].sort((a, b) => (b.id === p.usual) - (a.id === p.usual));
   app.innerHTML = `<header><div><h1>${esc(t('what', { name: p.name }))}</h1>${balance(p.balance_cents)}</div><button type="button" id="back">${esc(t('back'))}</button></header>
     <div class="grid drinks">${types.map((x) => `<button type="button" data-t="${x.id}" class="${x.id === p.usual ? 'go' : ''}"><span class="p">${x.id === p.usual ? esc(t('usual')) : ''}</span><span><span class="n">${esc(x.name)}</span><br><span class="p">${esc(eur(x.amount_cents))}</span></span></button>`).join('') || `<p class="sub">${esc(t('empty'))}</p>`}</div>
@@ -305,13 +308,13 @@ function drink(p) {
   }; });
 }
 function done(p, type, r) {
-  screen = 'done';
+  screen = 'done'; calm();
   app.innerHTML = `<div class="mid"><svg viewBox="0 0 112 112" fill="none" aria-hidden="true"><circle cx="56" cy="56" r="56" fill="var(--accent)"/><path d="M33 58l16 16 31-34" stroke="var(--on-accent)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h1 role="status">${esc(t('done', { item: type.name, name: p.name }))}</h1>${balance(r.balance_cents)}
     <div class="btns"><button type="button" id="undo">${esc(t('undo'))}</button><button type="button" class="go" id="ok">${esc(t('ok'))}</button></div></div>
     <footer style="justify-content:center"><div id="note" class="sub" role="status">${esc(t(r.queued ? 'queued' : 'auto'))}</div></footer>`;
   const back = () => { home(); refresh(); };
-  after(r.queued ? 9000 : 5000, back);
+  after(10000, back);
   $('#ok').onclick = back;
   $('#undo').onclick = async () => {
     if (busy) return; busy = true; clearTimeout(timer); $('#undo').disabled = true;

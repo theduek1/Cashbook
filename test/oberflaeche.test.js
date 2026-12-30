@@ -97,6 +97,51 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       assert.ok(await g.evaluate(() => document.querySelector('#rmn').offsetWidth) >= 12, 'Kästchen sichtbar'); await g.check('#rmn'); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('#rmn') && document.querySelector('dialog[open]')); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('dialog[open]')); await g.waitForFunction(() => /neue Einladungslink/.test(document.querySelector('#toast').textContent));
       assert.notEqual((await s.api('chef', 'GET', C.strafe)).d.invite_code, alt); await g.context().close();
     });
+    await t.test('Tippfehler in der Adresse: Einladung bleibt', async () => {
+      const code = (await s.api('chef', 'GET', C.strafe)).d.invite_code, g = await open('', undefined); await g.goto(`${s.url}/?join=${code}`); await g.waitForSelector('#lf'); let n = 0; g.on('request', (r) => { if (r.url().endsWith('/api/login')) n++; });
+      await g.fill('#em', 'pia@x'); await g.click('#lf button'); await g.waitForFunction(() => document.querySelector('#le').textContent); eq(await g.innerText('h1'), 'Gruppe strafe'); eq(await g.inputValue('#em'), 'pia@x'); eq(await g.$('#ic'), null);
+      await g.fill('#em', 'pia@x.at'); await g.dblclick('#lf button'); await g.waitForFunction(() => !document.querySelector('#lf')); eq(n, 2, 'Doppeltipp'); await g.waitForTimeout(300); assert.match(s.log(), /pi…@x\.at:\s+\S*token=/); await g.context().close();
+    });
+    for (const design of ['', 'green']) await t.test(`Zurück-Taste, ${design || 'Standard'}`, async () => {
+      const g = await open('chef', design), tab = () => g.evaluate(() => state.tab), auf = () => g.evaluate(() => document.querySelector('#dlg').open), zurueck = async () => { await g.goBack(); await g.waitForTimeout(250); };
+      await g.goto(s.url + '/api/config'); await go(g, 'dart'); const zu = async (k) => { if (design && !await g.$(`.mnav [data-tab=${k}]`)) await g.click('.mnav [data-tab=more]'); await g.click(`[data-tab=${k}]`); };
+      await zu('games'); await g.click('#gadd'); eq(await auf(), true); await zurueck(); eq(await auf(), false); eq(await tab(), 'games'); await zurueck(); eq(await tab(), 'board');
+      // Fenster selbst geschlossen: der übrige Eintrag kostet keinen zusätzlichen Druck
+      await zu('games'); await g.click('#gadd'); await g.click('#dc'); await zurueck(); eq(await tab(), 'board');
+      await zu('audit'); await zurueck(); eq(await tab(), design ? 'more' : 'board'); if (design) { await zurueck(); eq(await tab(), 'board'); }
+      await zurueck(); assert.match(g.url(), /api\/config$/, 'dann hinaus'); await g.context().close();
+    });
+    await t.test('Neues von anderen Geräten, Suche und Schalter', async () => {
+      const g = await open('chef', ''); await go(g, 'kaffee'); await s.api('hans', 'POST', C.kaffee + '/deposits', { amount_cents: 1234 }); const weg = await g.$('#pendbtn');
+      await g.click('[data-tab=log]'); await g.fill('#q', 'hans'); await g.click('[data-tab=board]'); eq(await g.inputValue('#q'), ''); if (!weg) await g.waitForSelector('#pendbtn'); await g.waitForFunction(() => state.users.some((u) => u.waiting_cents >= 1234));
+      await go(g, 'dart'); await g.click('[data-tab=games]'); await g.waitForSelector('#gbody *'); const d = (await s.api('chef', 'GET', C.dart + '/games')).d, ty = d.types.find((x) => x.name === 'Uno').id; const vor = await g.evaluate(() => state.games.list.length);
+      const id = (await s.api('hans', 'POST', C.dart + '/games', { type_id: ty, order: [chef, hans] })).d.id; assert.ok(id); await g.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await g.waitForFunction((x) => state.games.list.length === x + 1, vor); await s.api('hans', 'DELETE', `${C.dart}/games/${id}`);
+      await go(g, 'strafe'); await g.click('[data-tab=club]'); const an = async () => (await s.api('chef', 'GET', C.strafe)).d.self_claim, alt = !!await an(); await g.click('#scl'); await g.waitForFunction(() => /Gespeichert/.test(document.querySelector('#toast').textContent)); eq(!!await an(), !alt); await g.click('[data-tab=board]'); await g.click('[data-tab=club]'); eq(await g.isChecked('#scl'), !alt); await g.click('#scl'); await g.waitForTimeout(300); eq(!!await an(), alt);
+      await g.context().close();
+    });
+    await t.test('Rückkehr in die App: nichts doppelt, nichts veraltet, kein Sprung', async () => {
+      const g = await open('chef', ''), da = () => g.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))), warten = () => g.waitForTimeout(500), sum = () => g.evaluate(() => state.shown === snap()); await go(g, 'kaffee');
+      // Antwort verloren, Fokus im Suchfeld, Rückkehr: die Liste ist noch alt, der zweite Tipp also derselbe Vorgang
+      let weg = 1; await g.route('**/penalties', (r) => (r.request().method() === 'POST' && weg-- > 0 ? r.fetch().then(() => r.abort()) : r.continue())); const n = count('penalties'); await g.click('[data-quick]'); await g.waitForFunction(() => /Verbindung/.test(document.querySelector('#toast').textContent)); eq(count('penalties'), n + 1);
+      await g.focus('#q'); await da(); await warten(); eq(await sum(), false); await g.evaluate(() => document.querySelector('[data-quick]').click()); await g.waitForSelector('#undoBtn'); eq(count('penalties'), n + 1);
+      await g.focus('#q'); await s.api('hans', 'POST', C.kaffee + '/deposits', { amount_cents: 76 }); await da(); await warten(); eq(await sum(), false); await g.evaluate(() => document.activeElement.blur()); await g.waitForTimeout(700); eq(await sum(), true, 'nach dem Verlassen des Felds');
+      // Bei offenem Fenster Neues geladen: nach dem Schließen steht es da
+      await g.evaluate(() => document.activeElement.blur()); await g.click(`[data-acc="${hans}"]`); await s.api('hans', 'POST', C.kaffee + '/deposits', { amount_cents: 77 }); await da(); await warten(); await g.keyboard.press('Escape'); await warten(); eq(await sum(), true);
+      // Protokoll bleibt beim Zurückkehren an der Stelle, auch mit Neuem
+      for (let i = 0; i < 25; i++) await s.api('chef', 'POST', C.kaffee + '/cash', { kind: 'expense', amount_cents: 5, note: 'Zeile' + i });
+      for (const k of ['audit', 'cash']) { await g.click(`[data-tab=${k}]`); await warten(); await g.evaluate(() => scrollTo(0, 500)); await da(); await warten(); eq(await g.evaluate(() => scrollY), 500, k); await s.api('hans', 'POST', C.kaffee + '/deposits', { amount_cents: 78 }); await da(); await warten(); eq(await g.evaluate(() => scrollY), 500, k + ' mit Neuem'); }
+      // Schalter: ein später Fehler setzt auch das neu gezeichnete Kästchen zurück
+      await g.evaluate(() => scrollTo(0, 0)); await g.click('[data-tab=club]'); await warten(); const vor = await g.isChecked('#scl'), so = await g.isChecked('#gms'); let hold = 1; await g.route(`**${C.kaffee}`, async (r) => { if (r.request().method() === 'PATCH' && hold-- > 0) { await new Promise((x) => setTimeout(x, 700)); return r.abort(); } return r.continue(); });
+      await g.click('#scl'); await g.click('#gms'); await g.waitForTimeout(1200); eq(await g.isChecked('#scl'), vor); eq(await g.isChecked('#gms'), !so); await g.click('#gms'); await warten(); await g.context().close();
+    });
+    await t.test('Adresse passt nach „Zurück“ zur Gruppe', async () => {
+      const g = await open('chef', ''); await go(g, 'kaffee'); await g.click('[data-tab=audit]'); await g.selectOption('#clubsel', C.dart.split('/').pop()); await g.waitForFunction((x) => state.club.id === x, Number(C.dart.split('/').pop())); await g.waitForTimeout(200);
+      await g.evaluate(() => { history.back = () => {}; }); await g.goBack(); await g.waitForTimeout(200); assert.ok(g.url().endsWith(`/g/${C.dart.split('/').pop()}/`), g.url()); await g.context().close();
+    });
+    await t.test('Tablet: Doppeltipp auf den Namen bucht nichts', async () => {
+      const g = await open('', undefined, { w: 800 }); await g.goto((await s.api('chef', 'POST', C.kaffee + '/tablets')).d.link); await g.click('#set'); const n = count('penalties'), k = g.locator(`[data-p="${hans}"]`); await k.waitFor(); const x = await k.boundingBox(), p = [x.x + x.width / 2, x.y + x.height / 2];
+      await g.mouse.click(...p); await g.waitForTimeout(250); await g.mouse.click(...p); await g.waitForTimeout(300); eq(count('penalties'), n); await g.locator('[data-t]').first().click(); await g.click('#undo'); await g.waitForSelector(`[data-p="${hans}"]`); eq(count('penalties'), n); await g.context().close();
+    });
     await t.test('Spiel mit Gast', async () => {
       const g = await open('chef', ''); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gadd'); await g.click('[data-ag=b]'); await g.fill('#ggn', 'Tom'); await g.click('#gga'); await g.waitForFunction(() => document.querySelectorAll('[data-s=b][aria-pressed=true]').length === 1);
       await g.click('[data-st=a][data-d="1"]'); await g.click('#dok'); await g.waitForFunction(() => /Tom/.test(document.querySelector('#view').innerText)); eq(count('games'), 1); await g.context().close();

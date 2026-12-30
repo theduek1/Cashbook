@@ -82,7 +82,7 @@ const MSG = {
     email_page_title: 'E-Mail-Adresse bestätigen', email_page_btn: 'Neue E-Mail-Adresse bestätigen', email_page_done: 'Deine E-Mail-Adresse wurde geändert auf {email}.', email_page_bad: 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', email_page_open: 'Zur App',
     e_amount: 'Bitte einen Betrag zwischen 0,01 € und 10.000 € eingeben.', e_deposit_done: 'Diese Einzahlung wurde bereits bearbeitet.', e_account_off: 'In dieser Gruppe gibt es keine Konten.',
     og_desc: 'Gemeinsame Kasse für Strafen, Kaffee und Getränke.', og_join: 'Einladung zur Gruppe „{group}“. Zum Beitreten öffnen.', og_claim: 'Persönlicher Link für {name} in „{group}“. Zum Anmelden öffnen.',
-    e_cash_off: 'In dieser Gruppe ist das Kassenbuch nicht eingeschaltet.', e_cash_perm: 'Nur Admins und Kassiere dürfen das Kassenbuch bearbeiten.', e_cash_note: 'Bitte angeben, wofür die Ausgabe war.', e_date: 'Bitte ein gültiges Datum angeben.',
+    e_cash_off: 'In dieser Gruppe ist das Kassenbuch nicht eingeschaltet.', e_cash_perm: 'Nur Admins und Kassiere dürfen das Kassenbuch bearbeiten.', e_cash_note: 'Bitte angeben, wofür die Ausgabe war.', e_date: 'Bitte ein gültiges Datum angeben, das nicht in der Zukunft liegt.',
     e_bad: 'Ungültige Anfrage.', e_mail_quota: 'Heute wurden schon sehr viele Anmeldelinks verschickt. Bitte versuche es morgen wieder oder wende dich an einen Admin.',
     e_delete_confirm: 'Bitte zur Bestätigung deine E-Mail-Adresse eingeben.', e_delete_admin: 'Du bist einziger Admin in „{group}“. Ernenne dort zuerst eine andere Person zum Admin.', deleted_name: 'Gelöschtes Konto',
     mail_subject: 'Dein Login-Link für {app}', mail_text: 'Hier anmelden (15 Minuten gültig):\n\n{link}\n\nWenn du das nicht warst, ignoriere diese Mail.',
@@ -126,7 +126,7 @@ const MSG = {
     email_page_title: 'Confirm email address', email_page_btn: 'Confirm new email address', email_page_done: 'Your email address was changed to {email}.', email_page_bad: 'This confirmation link is invalid or has expired.', email_page_open: 'Open the app',
     e_amount: 'Please enter an amount between €0.01 and €10,000.', e_deposit_done: 'This deposit has already been handled.', e_account_off: 'This group has no accounts.',
     og_desc: 'A shared kitty for fines, coffee and drinks.', og_join: 'Invitation to the group “{group}”. Open to join.', og_claim: 'Personal link for {name} in “{group}”. Open to sign in.',
-    e_cash_off: 'The cash book is not enabled in this group.', e_cash_perm: 'Only admins and treasurers may edit the cash book.', e_cash_note: 'Please state what the expense was for.', e_date: 'Please enter a valid date.',
+    e_cash_off: 'The cash book is not enabled in this group.', e_cash_perm: 'Only admins and treasurers may edit the cash book.', e_cash_note: 'Please state what the expense was for.', e_date: 'Please enter a valid date that is not in the future.',
     e_bad: 'Invalid request.', e_mail_quota: 'A great many sign-in links have already been sent today. Please try again tomorrow or contact an admin.',
     e_delete_confirm: 'Please enter your email address to confirm.', e_delete_admin: 'You are the only admin of “{group}”. Make someone else an admin there first.', deleted_name: 'Deleted account',
     mail_subject: 'Your sign-in link for {app}', mail_text: 'Sign in here (valid for 15 minutes):\n\n{link}\n\nIf this was not you, please ignore this email.',
@@ -170,7 +170,7 @@ const MSG = {
     email_page_title: 'Conferma indirizzo e-mail', email_page_btn: 'Conferma il nuovo indirizzo e-mail', email_page_done: 'Il tuo indirizzo e-mail è stato cambiato in {email}.', email_page_bad: 'Questo link di conferma non è valido o è scaduto.', email_page_open: 'Apri l’app',
     e_amount: 'Inserisci un importo tra 0,01 € e 10.000 €.', e_deposit_done: 'Questo versamento è già stato gestito.', e_account_off: 'Questo gruppo non ha conti.',
     og_desc: 'Cassa comune per multe, caffè e bevande.', og_join: 'Invito al gruppo «{group}». Apri per unirti.', og_claim: 'Link personale per {name} in «{group}». Apri per accedere.',
-    e_cash_off: 'In questo gruppo il libro cassa non è attivo.', e_cash_perm: 'Solo amministratori e cassieri possono modificare il libro cassa.', e_cash_note: 'Indica per cosa è stata la spesa.', e_date: 'Inserisci una data valida.',
+    e_cash_off: 'In questo gruppo il libro cassa non è attivo.', e_cash_perm: 'Solo amministratori e cassieri possono modificare il libro cassa.', e_cash_note: 'Indica per cosa è stata la spesa.', e_date: 'Inserisci una data valida, non futura.',
     e_bad: 'Richiesta non valida.', e_mail_quota: 'Oggi sono già stati inviati moltissimi link di accesso. Riprova domani o contatta un amministratore.',
     e_delete_confirm: 'Per confermare inserisci il tuo indirizzo e-mail.', e_delete_admin: 'Sei l’unico amministratore di «{group}». Nomina prima un altro amministratore.', deleted_name: 'Account eliminato',
     mail_subject: 'Il tuo link di accesso per {app}', mail_text: 'Accedi qui (valido per 15 minuti):\n\n{link}\n\nSe non sei stato tu, ignora questa e-mail.',
@@ -742,7 +742,7 @@ app.post('/api/login', wrap(async (req, res) => {
     if (f.n >= 10) return res.status(429).json({ error: M(req, 'e_too_many') });
     if (!db.prepare('SELECT 1 FROM clubs WHERE invite_code = ?').get(invite)) {
       f.n++; inviteFails.set(ip, f);
-      return res.status(400).json({ error: M(req, 'e_invite_login') });
+      return res.status(400).json({ error: M(req, 'e_invite_login'), bad_invite: true });
     }
     inviteOk = true;
   }
@@ -1503,7 +1503,9 @@ club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
   const note = clean(req.body.note, 80) || null;
   if (kind === 'expense' && !note) return res.status(400).json({ error: M(req, 'e_cash_note') });
   const date = String(req.body.date || '').slice(0, 10) || iso().slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return res.status(400).json({ error: M(req, 'e_date') });
+  // Nur Tage, die es gibt (nicht 31.02.), und keine künftigen
+  const real = /^20\d{2}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+  if (!real || date > new Date().toLocaleDateString('sv-SE', { timeZone: TZ })) return res.status(400).json({ error: M(req, 'e_date') });
   const expected = kind === 'count' ? cashState(req.club.id).balance_cents : null;
   // Es gibt nur einen Anfangsbestand: ein neuer ersetzt den bisherigen
   if (kind === 'opening') for (const e of db.prepare("SELECT * FROM cash_entries WHERE club_id = ? AND kind = 'opening'").all(req.club.id)) {
