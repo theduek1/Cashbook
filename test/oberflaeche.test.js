@@ -36,7 +36,7 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
     for (const design of ['', 'violet']) await t.test(`Eintragen und Einzahlen, ${design || 'Standard'}`, async () => {
       const g = await open('chef', design); await go(g, 'kaffee');
       const n = count('penalties'); await g.dblclick('[data-quick]'); await g.waitForSelector('#undoBtn'); await g.waitForTimeout(300); eq(count('penalties'), n + 1, 'Doppeltipp'); await g.click('#undoBtn'); await g.waitForTimeout(500); eq(count('penalties'), n, 'rückgängig');
-      await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', 'abc'); await g.click('#dok'); assert.ok(await g.innerText('#dce')); await g.fill('#da', '1.000,50'); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('dialog[open]'));
+      const dep = count('deposits'); await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', 'abc'); await g.click('#dok'); assert.ok(await g.innerText('#dce')); await g.fill('#da', '1.000,50'); await g.click('#dok'); await g.waitForFunction(() => /ungewöhnlich viel/.test(document.querySelector('#dce').textContent)); eq(count('deposits'), dep, 'Rückfrage bei hohem Betrag'); await g.click('#dok'); await g.waitForFunction(() => !document.querySelector('dialog[open]'));
       eq(s.db.prepare('SELECT amount_cents c FROM deposits ORDER BY id DESC').get().c, 100050);
       await g.route('**/deposits', (r) => r.abort()); await g.click(`[data-acc="${hans}"]`); await g.click('#depbtn'); await g.fill('#da', '5'); await g.click('#dok'); await g.waitForFunction(() => document.querySelector('#dce').textContent); eq(await g.inputValue('#da'), '5', 'Eingabe bleibt');
       await g.context().close();
@@ -161,6 +161,17 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       const uno = s.db.prepare("SELECT id FROM game_types WHERE name = 'Uno'").get().id, wahl = async (x) => { await g.click('#add'); await g.click('#game'); await g.click(`[data-ty]:has-text("${x}")`); await g.click(`[data-p="${chef}"]`); await g.click(`[data-p="${hans}"]`); await g.click('#next'); };
       await wahl('Uno'); await g.click(`[data-w="${hans}"]`); await g.click('#save'); await g.waitForSelector('#again'); await s.api('chef', 'PUT', `${C.dart}/game-types/${uno}`, { active: false });
       await g.click('#again'); await g.waitForTimeout(400); await g.click(`[data-w="${hans}"]`); await g.waitForSelector('#add'); await wahl('Kniffel'); await g.waitForSelector('#undo'); eq(count('games'), n + 3); await g.context().close();
+    });
+    for (const design of ['', 'violet']) await t.test(`Ehemalige, Kassendifferenz, leeres Spieljahr, ${design || 'Standard'}`, async () => {
+      const ulf = 'ulf' + (design || 's'), id = s.user(ulf); await s.api(ulf, 'POST', '/api/join', { code: (await s.api('chef', 'GET', C.kaffee)).d.invite_code }); await s.api('chef', 'POST', C.kaffee + '/deposits', { user_id: id, amount_cents: 700 }); await s.api('chef', 'DELETE', `${C.kaffee}/users/${id}`, { force: true });
+      const g = await open('chef', design, { w: 320 }), da = () => g.waitForFunction(() => !document.querySelector('dialog[open]')), breit = async (x) => eq(await g.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#dlg').scrollWidth > document.querySelector('#dlg').clientWidth), false, x + ': zu breit'); await go(g, 'kaffee');
+      await g.click('#formbtn'); await g.waitForSelector(`[data-fo="${id}"]`); await breit('Ehemalige'); await g.locator(`[data-fo="${id}"]`).first().click(); await g.waitForSelector('#wobtn'); await breit('Konto'); await g.click('#wobtn'); await g.waitForSelector('text=Betrag ausbuchen?'); await g.click('#dok'); await da();
+      await g.waitForSelector('#formbtn', { state: 'detached' }); eq(s.db.prepare("SELECT amount_cents c FROM deposits WHERE user_id = ? AND status = 'writeoff'").get(id).c, -700);
+      const soll = (await s.api('chef', 'GET', C.kaffee + '/cash')).d.balance_cents; await g.click('[data-tab=cash]'); await g.click('#ccnt'); eq(await g.isVisible('#cfx'), false); await g.fill('#ca', ((soll + 250) / 100).toFixed(2).replace('.', ',')); assert.match(await g.innerText('#cfd'), /2,50/); await g.check('#cfc'); await g.click('#dok'); await da(); eq((await s.api('chef', 'GET', C.kaffee + '/cash')).d.balance_cents, soll + 250);
+      await g.click('#cinc'); await g.fill('#ca', '3'); await g.fill('#cn', 'Spende'); await g.click('#dok'); await da(); eq((await s.api('chef', 'GET', C.kaffee + '/cash')).d.balance_cents, soll + 550); await breit('Kassenbuch');
+      // Alle Spiele aus früheren Jahren: Hinweis mit Knopf statt leerer Tabelle
+      const at = s.db.prepare('SELECT id, created_at FROM games').all(); s.db.exec("UPDATE games SET created_at = '2020-05-01T10:00:00.000Z'"); await go(g, 'dart'); await g.click('[data-tab=games]'); await g.click('#gallt'); await g.waitForSelector('#gbody table, #gbody .row'); eq(await g.inputValue('#gfz'), 'all');
+      for (const x of at) s.db.prepare('UPDATE games SET created_at = ? WHERE id = ?').run(x.created_at, x.id); await g.context().close();
     });
     assert.deepEqual(errors, []);
   } finally { await b.close(); await s.stop(); }

@@ -63,6 +63,7 @@ const MSG = {
     e_qty: 'Die Anzahl muss zwischen 1 und 99 liegen.', e_archived: 'Archivierte Einträge können nicht gelöscht werden.', e_edit_archived: 'Archivierte Einträge können nicht geändert werden.', e_edit_perm: 'Nur die eintragende Person oder ein Administrator darf diesen Eintrag ändern.',
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_server: 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.', e_backup_fail: 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts gelöscht. Bitte den Betreiber informieren.', e_open_balance: '{name} hat noch Guthaben, offene Beträge oder eine wartende Einzahlung. Bitte die App neu laden, dann lässt sich das vor dem Entfernen klären.',
+    e_late: 'Alte Einträge (über 48 Stunden) kann nur noch ein Administrator ändern oder löschen.', e_changed: 'Der Betrag hat sich inzwischen geändert. Bitte nochmal ansehen.', e_not_former: 'Das geht nur bei Personen, die nicht mehr in der Gruppe sind.', cash_fixed: 'Differenz ausgebucht', cash_fix_note: 'Kassendifferenz',
     e_payout_max: 'So viel Guthaben ist nicht da. Höchstens das vorhandene Guthaben lässt sich auszahlen.',
     e_account_keep: 'Das Konto pro Person lässt sich nicht mehr ausschalten, weil es schon Einzahlungen gibt. Ohne Konten würden bezahlte Beträge wieder als offen gelten.',
     e_reopen_paid: 'In „{season}“ sind schon Personen als bezahlt markiert, das Geld steht in der Kasse. Setze diese Markierungen zuerst zurück, dann lässt sich die Abrechnung rückgängig machen.',
@@ -107,6 +108,7 @@ const MSG = {
     e_qty: 'The quantity must be between 1 and 99.', e_archived: 'Archived entries cannot be deleted.', e_edit_archived: 'Archived entries cannot be changed.', e_edit_perm: 'Only the person who made the entry or an administrator can change it.',
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_server: 'Something went wrong. Please try again.', e_backup_fail: 'The backup beforehand failed, so nothing was deleted. Please inform the operator.', e_open_balance: '{name} still has credit, open amounts or a waiting deposit. Please reload the app to settle this before removing.',
+    e_late: 'Entries older than 48 hours can only be changed or deleted by an administrator.', e_changed: 'The amount has changed in the meantime. Please take another look.', e_not_former: 'This is only possible for people who are no longer in the group.', cash_fixed: 'Difference written off', cash_fix_note: 'Cash difference',
     e_payout_max: 'There isn’t that much credit. At most the existing credit can be paid out.',
     e_account_keep: 'The account per person can no longer be switched off because there are already deposits. Without accounts, paid amounts would count as open again.',
     e_reopen_paid: 'In “{season}” people are already marked as paid and the money is in the cash book. Reset these marks first, then the settlement can be undone.',
@@ -151,6 +153,7 @@ const MSG = {
     e_qty: 'La quantità deve essere compresa tra 1 e 99.', e_archived: 'Le voci archiviate non possono essere eliminate.', e_edit_archived: 'Le voci archiviate non possono essere modificate.', e_edit_perm: 'Solo chi ha inserito la voce o un amministratore può modificarla.',
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_server: 'Qualcosa è andato storto. Riprova.', e_backup_fail: 'Il backup preliminare non è riuscito, quindi non è stato eliminato nulla. Informa il gestore.', e_open_balance: '{name} ha ancora un credito, importi aperti o un versamento in attesa. Ricarica l’app per chiarirlo prima di rimuovere.',
+    e_late: 'Le voci più vecchie di 48 ore possono essere modificate o eliminate solo da un amministratore.', e_changed: 'L’importo nel frattempo è cambiato. Ricontrolla.', e_not_former: 'È possibile solo per persone che non fanno più parte del gruppo.', cash_fixed: 'Differenza stornata', cash_fix_note: 'Differenza di cassa',
     e_payout_max: 'Il credito non basta. Si può pagare al massimo il credito disponibile.',
     e_account_keep: 'Il conto per persona non si può più disattivare perché ci sono già dei versamenti. Senza conti, gli importi pagati risulterebbero di nuovo aperti.',
     e_reopen_paid: 'In «{season}» ci sono già persone segnate come pagate e il denaro è nel libro cassa. Annulla prima questi segni, poi si può annullare la chiusura.',
@@ -1156,7 +1159,7 @@ app.use('/api/clubs/:cid', auth, (req, res, next) => {
 }, club);
 // Buchungen mit Kennung (X-Key): dieselbe Kennung bucht kein zweites Mal, sondern liefert die erste Antwort mit repeated: true.
 // Nur für Wege, die ohne Warten antworten: so liegt zwischen Buchen und Merken nichts dazwischen.
-const KEYED = /^\/(penalties|deposits|cash|games|accounts\/\d+\/payout|seasons\/(close|reopen))$/;
+const KEYED = /^\/(penalties|deposits|cash|games|accounts\/\d+\/(payout|writeoff)|seasons\/(close|reopen))$/;
 club.use((req, res, next) => {
   const key = req.headers['x-key'], id = [req.club.id, req.user.id, key];
   if (req.method !== 'POST' || !key || !KEYED.test(req.path)) return next();
@@ -1258,7 +1261,7 @@ club.get('/', (req, res) => res.json({
   games: !!req.club.games, win_points: req.club.win_points, stake_cents: req.club.stake_cents,
   tablet_ok: tabletOk(req.club), tablet_balance: !!req.club.tablet_balance, tablet_drinks: !!req.club.tablet_drinks, tablet_design: req.club.tablet_design, tablet_people: !!req.club.tablet_people,
   is_treasurer: !!req.club.is_treasurer,
-  ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n } : {}),
+  ...(req.club.account_mode && req.club.is_admin ? { deposits_pending: db.prepare("SELECT COUNT(*) n FROM deposits WHERE club_id = ? AND status = 'pending'").get(req.club.id).n, former_open: formerOpen(req.club.id).length } : {}),
   claimable: claimable(req),
   ...(req.club.is_admin ? { invite_code: req.club.invite_code } : {}),
 }));
@@ -1310,7 +1313,7 @@ club.patch('/', adminOnly, jsonOnly, (req, res) => {
   }
   const keys = Object.keys(up);
   if (!keys.length) return res.status(400).json({ error: M(req, 'e_nothing') });
-  if (up.account_mode === 0 && req.club.account_mode && db.prepare("SELECT 1 FROM deposits WHERE club_id = ? AND status IN ('confirmed', 'pending')").get(req.club.id))
+  if (up.account_mode === 0 && req.club.account_mode && db.prepare("SELECT 1 FROM deposits WHERE club_id = ? AND status IN ('confirmed', 'pending', 'writeoff')").get(req.club.id))
     return res.status(400).json({ error: M(req, 'e_account_keep') });
   // Eine Markierung im laufenden Zeitraum würde sonst auch alle künftigen Einträge dieser Person verdecken
   if (up.account_mode && !req.club.account_mode && db.prepare('SELECT 1 FROM season_payments WHERE season_id = ?').get(currentSeason(req.club.id).id))
@@ -1370,8 +1373,8 @@ function accounts(cid) {
   const m = new Map();
   const get = (id) => m.get(id) || m.set(id, { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0 }).get(id);
   for (const r of db.prepare(`SELECT p.receiver_id id, SUM(p.amount_cents) c ${OPEN_PEN} GROUP BY p.receiver_id`).all(cid)) get(r.id).open_cents = r.c;
-  for (const r of db.prepare(`SELECT user_id id, status, SUM(amount_cents) c FROM deposits WHERE club_id = ? AND status IN ('confirmed','pending') GROUP BY user_id, status`).all(cid))
-    get(r.id)[r.status === 'confirmed' ? 'deposit_cents' : 'waiting_cents'] = r.c;
+  for (const r of db.prepare(`SELECT user_id id, status, SUM(amount_cents) c FROM deposits WHERE club_id = ? AND status IN ('confirmed','pending','writeoff') GROUP BY user_id, status`).all(cid))
+    get(r.id)[r.status === 'pending' ? 'waiting_cents' : 'deposit_cents'] += r.c; // writeoff: ausgebucht, ohne dass Geld geflossen ist
   for (const a of m.values()) a.balance_cents = a.deposit_cents - a.open_cents;
   // Anzahl offener Stück: Einzahlungen decken die ältesten Einträge zuerst, Stück für Stück; der Rest ist offen
   const credit = new Map([...m].map(([id, a]) => [id, a.deposit_cents]));
@@ -1399,13 +1402,24 @@ const DEP_SELECT = `SELECT d.*, COALESCE(mc.display_name, uc.name) created_by_na
   FROM deposits d LEFT JOIN users uc ON uc.id = d.created_by LEFT JOIN memberships mc ON mc.club_id = d.club_id AND mc.user_id = d.created_by
   LEFT JOIN users ud ON ud.id = d.decided_by LEFT JOIN memberships md ON md.club_id = d.club_id AND md.user_id = d.decided_by`;
 
+// Entfernte Personen, deren Konto nicht ausgeglichen ist
+const isMember = (cid, uid) => !!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid);
+const formerOpen = (cid) => {
+  const here = new Set(db.prepare('SELECT user_id FROM memberships WHERE club_id = ?').all(cid).map((m) => m.user_id));
+  return [...accounts(cid)].filter(([id, a]) => !here.has(id) && (a.balance_cents || a.waiting_cents)).map(([id, a]) => ({ id, name: mName(cid, id), balance_cents: a.balance_cents, waiting_cents: a.waiting_cents }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+};
+// Admins erreichen auch die Konten entfernter Personen, alle anderen nur die der Mitglieder
+const hasAccount = (req, uid) => isMember(req.club.id, uid) || (!!req.club.is_admin && accounts(req.club.id).has(uid));
+club.get('/accounts/former', accountOnly, adminOnly, (req, res) => res.json(formerOpen(req.club.id)));
 // Verlauf eines Kontos: offene Einträge und Einzahlungen, neueste zuerst
 club.get('/accounts/:uid', accountOnly, (req, res) => {
   const uid = Number(req.params.uid), cid = req.club.id;
-  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(cid, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
-  const pens = db.prepare(`SELECT p.id, p.created_at, p.type_name, p.quantity, p.amount_cents ${OPEN_PEN} AND p.receiver_id = ? ORDER BY p.created_at DESC, p.id DESC`).all(cid, uid);
+  if (!hasAccount(req, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  const pens = db.prepare(`SELECT p.id, p.created_at, p.type_name, p.quantity, p.amount_cents, p.giver_id, p.tablet_id ${OPEN_PEN} AND p.receiver_id = ? ORDER BY p.created_at DESC, p.id DESC`).all(cid, uid)
+    .map(({ giver_id, tablet_id, ...p }) => ({ ...p, ...(tablet_id ? { tablet: true } : giver_id !== uid ? { by: mName(cid, giver_id) } : {}) }));
   const deps = db.prepare(`${DEP_SELECT} WHERE d.club_id = ? AND d.user_id = ? ORDER BY d.created_at DESC, d.id DESC`).all(cid, uid).map(depRow);
-  res.json({ ...(accounts(cid).get(uid) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0, open_count: 0 }), entries: pens, deposits: deps });
+  res.json({ ...(accounts(cid).get(uid) || { balance_cents: 0, open_cents: 0, deposit_cents: 0, waiting_cents: 0, open_count: 0 }), name: mName(cid, uid), ...(isMember(cid, uid) ? {} : { former: true }), entries: pens, deposits: deps });
 });
 // Offene Einzahlungsmeldungen der Gruppe (für Admins)
 club.get('/deposits/pending', accountOnly, adminOnly, (req, res) => {
@@ -1419,7 +1433,7 @@ club.post('/deposits', accountOnly, jsonOnly, (req, res) => {
   if (!cents) return res.status(400).json({ error: M(req, 'e_amount') });
   const admin = !!req.club.is_admin;
   const uid = admin && req.body.user_id ? Number(req.body.user_id) : req.user.id;
-  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (!hasAccount(req, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
   const note = clean(req.body.note, 80) || null, t = iso();
   const info = db.prepare('INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_by, created_at, decided_by, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(req.club.id, uid, cents, note, admin ? 'confirmed' : 'pending', req.user.id, t, admin ? req.user.id : null, admin ? t : null);
@@ -1430,13 +1444,25 @@ club.post('/deposits', accountOnly, jsonOnly, (req, res) => {
 club.post('/accounts/:uid/payout', accountOnly, adminOnly, jsonOnly, (req, res) => {
   const uid = Number(req.params.uid), cents = centsOf(req.body.amount_cents), t = iso();
   if (!cents) return res.status(400).json({ error: M(req, 'e_amount') });
-  if (!db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (!hasAccount(req, uid)) return res.status(404).json({ error: M(req, 'e_member_nf') });
   if (cents > (accounts(req.club.id).get(uid) || { balance_cents: 0 }).balance_cents) return res.status(400).json({ error: M(req, 'e_payout_max') });
   const note = clean(req.body.note, 80) || null;
   const info = db.prepare("INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_by, created_at, decided_by, decided_at) VALUES (?, ?, ?, ?, 'confirmed', ?, ?, ?, ?)")
     .run(req.club.id, uid, -cents, note, req.user.id, t, req.user.id, t);
   logEvent(req.club.id, 'payout_add', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, uid), amount_cents: cents, detail: note });
   res.json({ ok: true, id: info.lastInsertRowid });
+});
+// Offenen Betrag einer entfernten Person ausbuchen: ihr Konto steht danach auf null, der Kassenstand ändert sich nicht.
+// Eigener Status, damit das Kassenbuch (nur 'confirmed') ihn nicht als Geld zählt.
+club.post('/accounts/:uid/writeoff', accountOnly, adminOnly, jsonOnly, (req, res) => {
+  const uid = Number(req.params.uid), cid = req.club.id, t = iso(), a = accounts(cid).get(uid);
+  if (isMember(cid, uid)) return res.status(400).json({ error: M(req, 'e_not_former') });
+  if (!a) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (!a.balance_cents || req.body.balance_cents !== a.balance_cents) return res.status(400).json({ error: M(req, 'e_changed') });
+  db.prepare("INSERT INTO deposits (club_id, user_id, amount_cents, note, status, created_by, created_at, decided_by, decided_at) VALUES (?, ?, ?, NULL, 'writeoff', ?, ?, ?, ?)")
+    .run(cid, uid, -a.balance_cents, req.user.id, t, req.user.id, t);
+  logEvent(cid, 'writeoff_add', mName(cid, req.user.id), { receiver_name: mName(cid, uid), amount_cents: a.balance_cents });
+  res.json({ ok: true });
 });
 // Admin: gemeldete Einzahlung bestätigen oder ablehnen
 club.post('/deposits/:id/:decision(confirm|reject)', accountOnly, adminOnly, jsonOnly, (req, res) => {
@@ -1454,7 +1480,7 @@ club.delete('/deposits/:id', accountOnly, jsonOnly, (req, res) => {
   if (!d) return res.status(404).json({ error: M(req, 'e_nf') });
   if (!req.club.is_admin && !(d.status === 'pending' && d.created_by === req.user.id)) return res.status(403).json({ error: M(req, 'e_admin_only') });
   db.prepare('DELETE FROM deposits WHERE id = ?').run(d.id);
-  logEvent(req.club.id, d.amount_cents < 0 ? 'payout_delete' : 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: Math.abs(d.amount_cents), detail: d.status });
+  logEvent(req.club.id, d.status === 'writeoff' ? 'writeoff_delete' : d.amount_cents < 0 ? 'payout_delete' : 'deposit_delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, d.user_id), amount_cents: Math.abs(d.amount_cents), detail: d.status });
   res.json({ ok: true });
 });
 
@@ -1482,7 +1508,9 @@ function cashState(cid) {
   const manual = db.prepare(`SELECT e.*, COALESCE(m.display_name, u.name) who FROM cash_entries e LEFT JOIN users u ON u.id = e.created_by
     LEFT JOIN memberships m ON m.club_id = e.club_id AND m.user_id = e.created_by WHERE e.club_id = ?`).all(cid);
   const sum = (a) => a.reduce((x, y) => x + y.amount_cents, 0);
-  const opening = sum(manual.filter((e) => e.kind === 'opening')), expenses = sum(manual.filter((e) => e.kind === 'expense')) + sum(payouts), inc = sum(income);
+  // Einnahmen von Hand (z. B. Spenden) sind Ausgaben mit negativem Betrag: so stimmt der Kassenstand auch mit der vorigen Version
+  for (const e of manual) if (e.kind === 'expense' && e.amount_cents < 0) { e.kind = 'income'; e.amount_cents = -e.amount_cents; }
+  const opening = sum(manual.filter((e) => e.kind === 'opening')), expenses = sum(manual.filter((e) => e.kind === 'expense')) + sum(payouts), inc = sum(income) + sum(manual.filter((e) => e.kind === 'income'));
   const consumed = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) c FROM penalties WHERE club_id = ? AND created_at >= ?').get(cid, since).c;
   const counts = manual.filter((e) => e.kind === 'count').sort((a, b) => b.created_at.localeCompare(a.created_at));
   const entries = [
@@ -1490,18 +1518,18 @@ function cashState(cid) {
     ...manual.map((e) => ({ id: e.id, kind: e.kind, amount_cents: e.amount_cents, expected_cents: e.expected_cents, date: e.entry_date, at: e.created_at, who: e.who, note: e.note })),
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || '').localeCompare(String(a.at || '')));
   return { since: c.cashbook_since, balance_cents: opening + inc - expenses, opening_cents: opening, income_cents: inc, expense_cents: expenses, payout_cents: sum(payouts),
-    consumed_cents: consumed, last_count: counts[0] ? { counted_cents: counts[0].amount_cents, expected_cents: counts[0].expected_cents, date: counts[0].entry_date, who: counts[0].who } : null,
+    consumed_cents: consumed, last_count: counts[0] ? { counted_cents: counts[0].amount_cents, expected_cents: counts[0].expected_cents, date: counts[0].entry_date, who: counts[0].who, note: counts[0].note } : null,
     entries: entries.slice(0, 300) };
 }
 club.get('/cash', cashOnly, (req, res) => res.json(cashState(req.club.id)));
 // Ausgabe, Anfangsbestand oder Kassensturz erfassen
 club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
-  const kind = ['expense', 'opening', 'count'].includes(req.body.kind) ? req.body.kind : null;
+  const kind = ['expense', 'income', 'opening', 'count'].includes(req.body.kind) ? req.body.kind : null;
   if (!kind) return res.status(400).json({ error: M(req, 'e_bad') });
   const c = typeof req.body.amount_cents === 'number' ? Math.round(req.body.amount_cents) : NaN; // fehlender Betrag ist nicht 0
-  if (!(Number.isInteger(c) && c >= (kind === 'expense' ? 1 : 0) && c <= 10000000)) return res.status(400).json({ error: M(req, 'e_amount') });
+  if (!(Number.isInteger(c) && c >= (kind === 'expense' || kind === 'income' ? 1 : 0) && c <= 10000000)) return res.status(400).json({ error: M(req, 'e_amount') });
   const note = clean(req.body.note, 80) || null;
-  if (kind === 'expense' && !note) return res.status(400).json({ error: M(req, 'e_cash_note') });
+  if ((kind === 'expense' || kind === 'income') && !note) return res.status(400).json({ error: M(req, 'e_cash_note') });
   const date = String(req.body.date || '').slice(0, 10) || iso().slice(0, 10);
   // Nur Tage, die es gibt (nicht 31.02.), und keine künftigen
   const real = /^20\d{2}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
@@ -1512,16 +1540,25 @@ club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
     db.prepare('DELETE FROM cash_entries WHERE id = ?').run(e.id);
     logEvent(req.club.id, 'cash_delete', mName(req.club.id, req.user.id), { amount_cents: e.amount_cents, detail: JSON.stringify({ kind: e.kind, note: e.note }) });
   }
-  const info = db.prepare('INSERT INTO cash_entries (club_id, kind, amount_cents, expected_cents, note, entry_date, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(req.club.id, kind, c, expected, note, date, req.user.id, iso());
-  logEvent(req.club.id, 'cash_' + kind, mName(req.club.id, req.user.id), { amount_cents: c, detail: kind === 'count' ? JSON.stringify({ expected }) : note });
-  res.json({ ok: true, id: info.lastInsertRowid, ...(kind === 'count' ? { expected_cents: expected, diff_cents: c - expected } : {}) });
+  const ins = db.prepare('INSERT INTO cash_entries (club_id, kind, amount_cents, expected_cents, note, entry_date, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  const me = mName(req.club.id, req.user.id), diff = kind === 'count' ? c - expected : 0, fix = diff !== 0 && req.body.fix === true;
+  const id = db.transaction(() => {
+    const nr = ins.run(req.club.id, kind === 'income' ? 'expense' : kind, kind === 'income' ? -c : c, expected, fix ? M(req, 'cash_fixed') : note, date, req.user.id, iso()).lastInsertRowid;
+    logEvent(req.club.id, 'cash_' + kind, me, { amount_cents: c, detail: kind === 'count' ? JSON.stringify({ expected }) : note });
+    // Differenz ausbuchen: eine Buchung über den Unterschied, danach stimmt das Soll mit dem gezählten Geld überein
+    if (fix) {
+      ins.run(req.club.id, 'expense', -diff, null, M(req, 'cash_fix_note'), date, req.user.id, iso());
+      logEvent(req.club.id, diff > 0 ? 'cash_income' : 'cash_expense', me, { amount_cents: Math.abs(diff), detail: M(req, 'cash_fix_note') });
+    }
+    return nr;
+  })();
+  res.json({ ok: true, id, ...(kind === 'count' ? { expected_cents: expected, diff_cents: diff, ...(fix ? { fixed: true } : {}) } : {}) });
 });
 club.delete('/cash/:id', cashOnly, cashEdit, jsonOnly, (req, res) => {
   const e = db.prepare('SELECT * FROM cash_entries WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
   if (!e) return res.status(404).json({ error: M(req, 'e_nf') });
   db.prepare('DELETE FROM cash_entries WHERE id = ?').run(e.id);
-  logEvent(req.club.id, 'cash_delete', mName(req.club.id, req.user.id), { amount_cents: e.amount_cents, detail: JSON.stringify({ kind: e.kind, note: e.note }) });
+  logEvent(req.club.id, 'cash_delete', mName(req.club.id, req.user.id), { amount_cents: Math.abs(e.amount_cents), detail: JSON.stringify({ kind: e.amount_cents < 0 ? 'income' : e.kind, note: e.note }) });
   res.json({ ok: true });
 });
 // Rolle Kassier vergeben oder entziehen (nur Admins)
@@ -1690,12 +1727,15 @@ club.post('/penalties', jsonOnly, (req, res) => {
 });
 
 // Eintrag ändern (Art, Anzahl, Ort): nur im laufenden Zeitraum, nur durch die eintragende Person oder einen Admin
+// Beim Konto pro Person wären alte Einträge ein Weg zu Guthaben: Mitglieder ändern und löschen nur 48 Stunden lang, danach nur Admins
+const tooLate = (req, at) => !!req.club.account_mode && !req.club.is_admin && now() - Date.parse(at) > 48 * 3600 * 1000;
 club.put('/penalties/:id', jsonOnly, (req, res) => {
   const p = db.prepare('SELECT * FROM penalties WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
   if (!p) return res.status(404).json({ error: M(req, 'e_nf') });
   if (p.season_id !== currentSeason(req.club.id).id) return res.status(403).json({ error: M(req, 'e_edit_archived') });
   if (p.game_id) return res.status(400).json({ error: M(req, 'e_game_entry') });
   if (p.giver_id !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_edit_perm') });
+  if (tooLate(req, p.created_at)) return res.status(403).json({ error: M(req, 'e_late') });
   const qty = req.body.quantity === undefined ? p.quantity : Number(req.body.quantity);
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: M(req, 'e_qty') });
   const location = req.body.location === undefined ? p.location : (clean(req.body.location, 100) || null);
@@ -1720,6 +1760,7 @@ club.delete('/penalties/:id', jsonOnly, (req, res) => {
   if (p.game_id) return res.status(400).json({ error: M(req, 'e_game_entry') });
   if (p.giver_id !== req.user.id && !req.club.is_admin)
     return res.status(403).json({ error: M(req, 'e_del_perm') });
+  if (tooLate(req, p.created_at)) return res.status(403).json({ error: M(req, 'e_late') });
   db.prepare('DELETE FROM penalties WHERE id = ?').run(p.id);
   logEvent(req.club.id, 'delete', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, p.receiver_id), giver_name: mName(req.club.id, p.giver_id), type_name: p.type_name, quantity: p.quantity, amount_cents: p.amount_cents, location: p.location });
   res.json({ ok: true });
@@ -1807,6 +1848,11 @@ function parseGame(cid, b) {
   }
   return { type, A, B, la: b.la, lb: b.lb, all, extra };
 }
+// Wer durch ein Spiel wie viel zahlt, fürs Protokoll: Summe und (im Feld location) die Aufteilung
+const gameMoney = (cid, gid) => {
+  const l = db.prepare('SELECT receiver_id u, SUM(amount_cents) c FROM penalties WHERE game_id = ? GROUP BY receiver_id ORDER BY MIN(id)').all(gid).filter((x) => x.c);
+  return l.length ? { amount_cents: l.reduce((s, x) => s + x.c, 0), location: JSON.stringify(l.map((x) => [mName(cid, x.u), x.c])) } : {};
+};
 function insertGame(cid, { type, A, la, lb, all, extra }, { stake = 0, round = null, payer = null, by, tablet = null, at }) {
   const gid = Number(db.prepare('INSERT INTO games (club_id, type_id, type_name, score_a, score_b, stake_cents, round_name, created_by, created_at, tablet_id, kind, payer_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(cid, type.id, type.name, la, lb, stake, round, by, at, tablet, type.kind, payer).lastInsertRowid);
@@ -1817,7 +1863,7 @@ function insertGame(cid, { type, A, la, lb, all, extra }, { stake = 0, round = n
 function removeGame(g, actor) {
   const side = (x) => db.prepare('SELECT user_id FROM game_players WHERE game_id = ? AND side = ? ORDER BY place, rowid').all(g.id, x).map((p) => p.user_id);
   db.transaction(() => {
-    logEvent(g.club_id, 'game_delete', actor, { detail: gameText(g.club_id, g.type_name, side('a'), side('b'), g.score_a, g.score_b, g.kind) });
+    logEvent(g.club_id, 'game_delete', actor, { detail: gameText(g.club_id, g.type_name, side('a'), side('b'), g.score_a, g.score_b, g.kind), ...gameMoney(g.club_id, g.id) });
     db.prepare('DELETE FROM penalties WHERE game_id = ?').run(g.id);
     db.prepare('DELETE FROM games WHERE id = ?').run(g.id);
   })();
@@ -1877,7 +1923,7 @@ club.post('/games', gamesOnly, jsonOnly, (req, res) => {
       const total = drink.amount_cents * n, name = M(req, type.kind === 'side' ? 'game_round' : 'game_round_m', { type: type.name, drink: (n > 1 ? n + '× ' : '') + drink.name });
       lose.forEach((u, i) => !guest(u) && book.run(cid, sid, u, req.user.id, name, Math.floor(total / lose.length) + (i < total % lose.length ? 1 : 0), at, gid));
     }
-    logEvent(cid, 'game_add', mName(cid, req.user.id), { detail: gameText(cid, type.name, A, B, la, lb, type.kind) });
+    logEvent(cid, 'game_add', mName(cid, req.user.id), { detail: gameText(cid, type.name, A, B, la, lb, type.kind), ...gameMoney(cid, gid) });
     return gid;
   })();
   res.json({ ok: true, id });
@@ -1886,6 +1932,7 @@ club.delete('/games/:id', gamesOnly, jsonOnly, (req, res) => {
   const cid = req.club.id, g = db.prepare('SELECT * FROM games WHERE id = ? AND club_id = ?').get(Number(req.params.id), cid);
   if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
   if (g.created_by !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_game_perm') });
+  if (tooLate(req, g.created_at) && db.prepare('SELECT 1 FROM penalties WHERE game_id = ?').get(g.id)) return res.status(403).json({ error: M(req, 'e_late') });
   if (db.prepare('SELECT 1 FROM penalties WHERE game_id = ? AND season_id != ?').get(g.id, currentSeason(cid).id)) return res.status(400).json({ error: M(req, 'e_game_archived') });
   removeGame(g, mName(cid, req.user.id));
   res.json({ ok: true });
@@ -2067,16 +2114,18 @@ club.post('/seasons/close', adminOnly, jsonOnly, sameSeason, (req, res) => {
   res.json({ ok: true });
 });
 
-// Sicherung der ganzen Datenbank vor dem Leeren oder Löschen einer Gruppe (die letzten 5 bleiben). Ohne Sicherung wird nichts gelöscht.
-function safetyCopy(prefix, label) {
+// Sicherung der ganzen Datenbank vor dem Leeren oder Löschen einer Gruppe (die letzten 5 je Gruppe, zusammen höchstens 40). Ohne Sicherung wird nichts gelöscht.
+function safetyCopy(kind, label, cid) {
+  const prefix = `${kind}-g${cid}`;
   try {
     const fs = require('fs');
     const dir = process.env.PRE_UPDATE_DIR || path.join(path.dirname(path.resolve(DB_FILE)), 'pre-update');
     fs.mkdirSync(dir, { recursive: true });
     db.prepare('VACUUM INTO ?').run(path.join(dir, `${prefix}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`));
     try {
-      const old = fs.readdirSync(dir).filter((f) => f.startsWith(prefix + '-') && f.endsWith('.sqlite')).sort();
-      for (const f of old.slice(0, Math.max(0, old.length - 5))) fs.unlinkSync(path.join(dir, f));
+      // Sortiert wird nach dem Zeitpunkt am Ende des Namens; ältere Dateien ohne Gruppennummer zählen nur für die Obergrenze
+      const at = (f) => f.slice(-31), list = (p) => fs.readdirSync(dir).filter((f) => p.test(f) && f.endsWith('.sqlite')).sort((a, b) => at(a).localeCompare(at(b)));
+      for (const [p, keep] of [[new RegExp(`^${prefix}-`), 5], [/^vor-(leeren|loeschen)-/, 40]]) { const l = list(p); for (const f of l.slice(0, Math.max(0, l.length - keep))) fs.unlinkSync(path.join(dir, f)); }
     } catch (e) { console.error(`[${label}] Alte Sicherungen nicht aufgeräumt:`, e.message); }
     return true;
   } catch (e) { console.error(`[${label}] Sicherung fehlgeschlagen, nichts gelöscht:`, e.message); return false; }
@@ -2086,7 +2135,7 @@ function safetyCopy(prefix, label) {
 club.post('/reset', adminOnly, jsonOnly, (req, res) => {
   const norm = (x) => String(x || '').trim().toLowerCase();
   if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
-  if (!safetyCopy('vor-leeren', 'Leeren')) return res.status(500).json({ error: M(req, 'e_backup_fail') });
+  if (!safetyCopy('vor-leeren', 'Leeren', req.club.id)) return res.status(500).json({ error: M(req, 'e_backup_fail') });
   const cid = req.club.id;
   db.transaction(() => {
     const cur = currentSeason(cid);
@@ -2109,7 +2158,7 @@ club.post('/reset', adminOnly, jsonOnly, (req, res) => {
 club.delete('/', adminOnly, jsonOnly, (req, res) => {
   const norm = (x) => String(x || '').trim().toLowerCase();
   if (norm(req.body.confirm) !== norm(req.club.name)) return res.status(400).json({ error: M(req, 'e_reset_confirm') });
-  if (!safetyCopy('vor-loeschen', 'Löschen')) return res.status(500).json({ error: M(req, 'e_backup_fail') });
+  if (!safetyCopy('vor-loeschen', 'Löschen', req.club.id)) return res.status(500).json({ error: M(req, 'e_backup_fail') });
   const cid = req.club.id, name = req.club.name;
   // Alle Tabellen mit club_id (außer clubs), Einträge zuerst, Zeiträume und Katalog zuletzt (Fremdschlüssel)
   const order = ['season_payments', 'penalties', 'deposits', 'audit_log', 'memberships'];

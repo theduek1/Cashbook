@@ -293,3 +293,63 @@ mit('Einladung: Gruppe steht vor dem Beitritt da, auch nur anmelden geht', async
   // Gruppenname für die Anmeldeseite, mit Sperre gegen Durchprobieren
   assert.deepEqual((await s.api('', 'GET', '/api/invite/' + code)).d, { group: 'Gruppe strafe' }); for (let i = 0; i < 10; i++) eq((await s.api('', 'GET', '/api/invite/falsch')).s, 404); eq((await s.api('', 'GET', '/api/invite/' + code)).s, 429); assert.match(h, /Jetzt anmelden/);
 });
+
+mit('Konto pro Person: Mitglieder ändern und löschen nur 48 Stunden lang', async (s, { hans }) => {
+  const K = await s.club('kaffee', ['hans']), F = await s.club('strafe', ['hans']), alt = (h) => new Date(Date.now() - h * 36e5).toISOString();
+  const neu = async (C) => { const ty = (await s.api('chef', 'GET', C + '/penalty-types')).d[0].id; return (await s.api('hans', 'POST', C + '/penalties', { receiver_id: hans, receiver_ids: [hans], type_id: ty })).s === 200 && s.db.prepare('SELECT MAX(id) i FROM penalties').get().i; };
+  const vor = (id, h) => s.db.prepare('UPDATE penalties SET created_at = ? WHERE id = ?').run(alt(h), id);
+  let id = await neu(K); vor(id, 49); const r = await s.api('hans', 'DELETE', `${K}/penalties/${id}`); eq(r.s, 403); assert.match(r.d.error, /48 Stunden/); eq((await s.api('hans', 'PUT', `${K}/penalties/${id}`, { quantity: 2 })).s, 403);
+  eq((await s.api('chef', 'PUT', `${K}/penalties/${id}`, { quantity: 2 })).s, 200); eq((await s.api('chef', 'DELETE', `${K}/penalties/${id}`)).s, 200);
+  id = await neu(K); vor(id, 47); eq((await s.api('hans', 'DELETE', `${K}/penalties/${id}`)).s, 200);
+  id = await neu(F); vor(id, 500); eq((await s.api('hans', 'DELETE', `${F}/penalties/${id}`)).s, 200, 'ohne Konto wie bisher');
+  // Spiele mit Geld ebenso, Spiele ohne Geld nicht
+  const D = await s.club('dart', ['hans'], { account_mode: true }), ty = (await s.api('hans', 'GET', D + '/games')).d.types[0].id, chef = s.db.prepare("SELECT id FROM users WHERE email = 'chef@x.at'").get().id;
+  for (const [stake, want] of [[true, 403], [false, 200]]) { const g = (await s.api('hans', 'POST', D + '/games', { type_id: ty, a: [hans], b: [chef], la: 1, lb: 0, stake })).d.id; s.db.prepare('UPDATE games SET created_at = ? WHERE id = ?').run(alt(49), g); eq((await s.api('hans', 'DELETE', `${D}/games/${g}`)).s, want); }
+});
+
+mit('Ehemalige mit offenem Betrag: sehen, auszahlen, ausbuchen', async (s, { hans, eva }) => {
+  const C = await s.club('kaffee', ['hans', 'eva'], { cashbook: true }), ty = (await s.api('chef', 'GET', C + '/penalty-types')).d.find((x) => x.amount_cents > 0), former = async () => (await s.api('chef', 'GET', C + '/accounts/former')).d;
+  await s.api('hans', 'POST', C + '/penalties', { receiver_id: hans, receiver_ids: [hans], type_id: ty.id, quantity: 2 }); await s.api('chef', 'POST', C + '/deposits', { user_id: eva, amount_cents: 500 }); const debt = -2 * ty.amount_cents;
+  assert.deepEqual(await former(), []);
+  for (const u of [hans, eva]) eq((await s.api('chef', 'DELETE', `${C}/users/${u}`, { force: true })).s, 200);
+  assert.deepEqual((await former()).map((x) => [x.name, x.balance_cents]), [['Eva', 500], ['Hans', debt]]); eq((await s.api('chef', 'GET', C)).d.former_open, 2);
+  eq((await s.api('chef', 'GET', `${C}/accounts/${hans}`)).d.former, true); const k = await kasse(s, C); eq(k, 500);
+  // Ausbuchen: nur Admins, nur Entfernte, nur der angezeigte Betrag, Kassenstand bleibt
+  await s.api('hans', 'POST', '/api/join', { code: (await s.api('chef', 'GET', C)).d.invite_code });
+  for (const p of ['/accounts/former', `/accounts/${eva}`]) assert.ok([403, 404].includes((await s.api('hans', 'GET', C + p)).s), p);
+  eq((await s.api('hans', 'POST', `${C}/accounts/${eva}/writeoff`, { balance_cents: 500 })).s, 403); eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/writeoff`, { balance_cents: debt })).s, 400, 'wieder Mitglied');
+  eq((await s.api('chef', 'DELETE', `${C}/users/${hans}`, { force: true })).s, 200);
+  eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/writeoff`, { balance_cents: debt - 1 })).s, 400); eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/writeoff`, { balance_cents: debt })).s, 200); eq((await s.api('chef', 'POST', `${C}/accounts/${hans}/writeoff`, { balance_cents: debt })).s, 400, 'nicht zweimal');
+  eq(await kasse(s, C), k); eq((await s.api('chef', 'POST', `${C}/accounts/${eva}/payout`, { amount_cents: 500 })).s, 200); eq(await kasse(s, C), 0); assert.deepEqual(await former(), []);
+  // Ausbuchung löschen stellt den Betrag wieder her
+  const w = (await s.api('chef', 'GET', `${C}/accounts/${hans}`)).d.deposits.find((x) => x.status === 'writeoff'); eq((await s.api('chef', 'DELETE', `${C}/deposits/${w.id}`)).s, 200); eq((await former())[0].balance_cents, debt);
+  assert.deepEqual((await s.api('chef', 'GET', C + '/log')).d.slice(0, 1).map((x) => x.action), ['writeoff_delete']); eq((await s.api('chef', 'GET', C + '/accounts/99999')).s, 404); eq((await s.api('chef', 'POST', C + '/accounts/99999/writeoff', { balance_cents: 1 })).s, 404);
+});
+
+mit('Kassenbuch: Einnahme und Differenz ausbuchen', async (s, { hans }) => {
+  const C = await s.club('kaffee', ['hans'], { cashbook: true }), post = (b) => s.api('chef', 'POST', C + '/cash', b), letzte = async () => (await s.api('chef', 'GET', C + '/cash')).d;
+  eq((await post({ kind: 'income', amount_cents: 1000 })).s, 400, 'ohne Angabe woher'); eq((await post({ kind: 'income', amount_cents: 0, note: 'x' })).s, 400); eq((await s.api('hans', 'POST', C + '/cash', { kind: 'income', amount_cents: 1000, note: 'x' })).s, 403);
+  const id = (await post({ kind: 'income', amount_cents: 1000, note: 'Spende' })).d.id; let c = await letzte(); eq(c.balance_cents, 1000); eq(c.income_cents, 1000); eq(c.expense_cents, 0); assert.deepEqual([c.entries[0].kind, c.entries[0].amount_cents, c.entries[0].note], ['income', 1000, 'Spende']);
+  // Auch die vorige Version rechnet damit richtig: gespeichert als Ausgabe mit negativem Betrag
+  assert.deepEqual(s.db.prepare('SELECT kind, amount_cents FROM cash_entries WHERE id = ?').get(id), { kind: 'expense', amount_cents: -1000 });
+  for (const [n, d] of [[900, -100], [950, 50]]) { const r = (await post({ kind: 'count', amount_cents: n, fix: true })).d; eq(r.diff_cents, d); eq(r.fixed, true); c = await letzte(); eq(c.balance_cents, n); eq(c.last_count.counted_cents, n); assert.ok(c.last_count.note); }
+  const n = c.entries.length; await post({ kind: 'count', amount_cents: 950, fix: true }); eq((await letzte()).entries.length, n + 1, 'stimmt: keine Ausbuchung'); await post({ kind: 'count', amount_cents: 1 }); eq((await letzte()).balance_cents, 950, 'ohne Haken bleibt der Stand');
+  eq((await s.api('chef', 'DELETE', `${C}/cash/${id}`)).s, 200); eq((await letzte()).balance_cents, -50); const l = (await s.api('chef', 'GET', C + '/log')).d[0]; eq(l.amount_cents, 1000); eq(JSON.parse(l.detail).kind, 'income');
+});
+
+mit('Wer hat eingetragen, wer zahlt beim Spiel', async (s, { chef, hans }) => {
+  const C = await s.club('dart', ['hans'], { account_mode: true, stake_cents: 50 }), g = (await s.api('chef', 'GET', C + '/games')).d.types[0].id;
+  const id = (await s.api('chef', 'POST', C + '/games', { type_id: g, a: [chef], b: [hans], la: 2, lb: 1, stake: true })).d.id, e = (await s.api('hans', 'GET', `${C}/accounts/${hans}`)).d.entries[0]; eq(e.by, 'Chef'); eq((await s.api('hans', 'GET', `${C}/accounts/${chef}`)).d.entries[0].by, undefined, 'selbst eingetragen');
+  await s.api('chef', 'DELETE', `${C}/games/${id}`); const l = (await s.api('hans', 'GET', C + '/log')).d;
+  for (const a of ['game_add', 'game_delete']) { const x = l.find((y) => y.action === a); eq(x.amount_cents, 100, a); assert.deepEqual(JSON.parse(x.location), [['Chef', 50], ['Hans', 50]]); }
+});
+
+mit('Sicherungen vor dem Leeren zählen je Gruppe', async (s) => {
+  const A = await s.club('strafe'), B = await s.club('kaffee'), dir = path.join(s.dir, 'pre-update'), nr = (C) => C.split('/').pop(), l = (C) => fs.readdirSync(dir).filter((f) => f.startsWith(`vor-leeren-g${nr(C)}-`));
+  eq((await s.api('chef', 'POST', B + '/reset', { confirm: 'Gruppe kaffee' })).s, 200); const [b] = l(B);
+  for (let i = 0; i < 7; i++) eq((await s.api('chef', 'POST', A + '/reset', { confirm: 'Gruppe strafe' })).s, 200);
+  eq(l(A).length, 5); assert.deepEqual(l(B), [b]);
+  // Obergrenze über alle Gruppen: die ältesten gehen zuerst, auch die ohne Gruppennummer
+  for (let i = 10; i < 50; i++) fs.writeFileSync(path.join(dir, `vor-leeren-2020-01-01T00-00-${i}-000Z.sqlite`), ''); fs.writeFileSync(path.join(dir, 'fremd.sqlite'), '');
+  await s.api('chef', 'POST', B + '/reset', { confirm: 'Gruppe kaffee' }); const all = fs.readdirSync(dir); eq(all.filter((f) => f.startsWith('vor-')).length, 40); eq(l(A).length, 5); eq(l(B).length, 2); assert.ok(all.includes('fremd.sqlite'));
+});
