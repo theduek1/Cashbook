@@ -48,7 +48,7 @@ cp .env.example .env      # APP_NAME, SMTP und BASE_URL eintragen
 export $(grep -v '^#' .env | xargs)
 npm start
 ```
-Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen).
+Ohne `SMTP_HOST` wird der Login-Link in der Konsole ausgegeben (zum Testen). Mit `SMTP_USER` werden Mails nur verschlüsselt verschickt. Kann ein eigener Mailserver das nicht, `SMTP_TLS=off` in die `.env` eintragen.
 
 ## Tests
 ```
@@ -133,7 +133,7 @@ Oben steht der Name der gewählten Gruppe statt des App-Namens; dasselbe gilt f�
 - **Proxy-Vertrauen:** Mit `TRUSTED_PROXY=<Adresse>` glaubt die App die von Cloudflare weitergereichte Besucheradresse nur, wenn die Anfrage vom Tunnel kommt. Die richtige Adresse steht beim ersten Aufruf als `[Hinweis] Weitergeleitete Anfragen kommen von …` im Log. Zusätzlich sollte der Port (Standard 3010) in der Firewall des NAS nur für das Gerät mit dem Tunnel offen sein. Ohne Cloudflare, also hinter nginx, Caddy oder dem Proxy des NAS, gehört zusätzlich `PROXY_HEADER=x-forwarded-for` in die `.env`; stehen mehrere Proxys hintereinander, alle ihre Adressen mit Komma in `TRUSTED_PROXY` eintragen.
 - **Browser-Schutz:** Content-Security-Policy (nur eigene Skripte), HSTS bei `https://`-BASE_URL, Permissions-Policy. Die Bestätigung der Anmeldung wird nur von der eigenen Seite angenommen.
 - **Protokoll:** Zusätzlich zu Einträgen und Abrechnungen werden Bezahlt-Markierungen, Katalogänderungen, Standard-Getränk, Admin-Rechte, hinzugefügte, umbenannte, beigetretene, entfernte und ausgetretene Personen, neue Einladungs- und persönliche Links, geänderte Gruppeneinstellungen und gelöschte Konten protokolliert.
-- **Datenschutz:** Ein Hinweis „Datenschutz“ steht auf der Anmeldeseite und unten in der App. Dort kann jede Person ihr Konto löschen: Mailadresse und Name werden entfernt, Mitgliedschaften und Anmeldungen gelöscht, die Einträge bleiben für die Abrechnung als „Gelöschtes Konto“. Protokollzeilen von davor bleiben unverändert und enthalten den damaligen Namen; so steht es auch im Datenschutzhinweis. Wer einziger Admin einer Gruppe mit weiteren Mitgliedern ist, muss vorher jemand anderen zum Admin machen. Mailadressen erscheinen in Logs nur gekürzt.
+- **Datenschutz:** Ein Hinweis „Datenschutz“ steht auf der Anmeldeseite und unten in der App. Dort kann jede Person ihr Konto löschen: Mailadresse und Name werden entfernt, Mitgliedschaften und Anmeldungen gelöscht, die Einträge bleiben für die Abrechnung als „Gelöschtes Konto“. Auch im Protokoll wird der Name ersetzt. Ausnahmen: In dieser Gruppe ist noch ein Betrag offen, oder dort heißt noch jemand genauso. Wer einziger Admin einer Gruppe mit weiteren Mitgliedern ist, muss vorher jemand anderen zum Admin machen. Mailadressen erscheinen in Logs nur gekürzt.
 - **Angemeldete Geräte:** Unten in der App unter „Angemeldete Geräte“ sieht jede Person, wo sie angemeldet ist (Browser und System, angemeldet am, zuletzt aktiv), und kann einzelne oder alle anderen Geräte abmelden, etwa bei einem verlorenen Handy. Eine Anmeldung gilt 30 Tage ab der letzten Nutzung, wer die App benutzt, bleibt angemeldet; abgelaufene Anmeldungen und Anmeldelinks werden stündlich gelöscht. Gespeichert wird nur eine kurze Beschreibung wie „Chrome · Android“, nicht die vollständige Browserkennung.
 
 ## Statistik
@@ -165,7 +165,7 @@ Statt nach Zeiträumen kann eine Gruppe pro Person als Konto abrechnen (Reiter �
 Pro Gruppe zuschaltbar (Reiter „Gruppe“: „Kassenbuch“). Der neue Reiter „Kasse“ ist für alle Mitglieder sichtbar und zeigt den Kassenstand = Anfangsbestand + Einnahmen − Ausgaben.
 
 - Einnahmen kommen automatisch ab dem Einschalten: in Gruppen mit Konto pro Person die bestätigten Einzahlungen, sonst die als bezahlt markierten Zeiträume.
-- Ausgaben (Betrag, wofür, Datum), Anfangsbestand und Kassensturz (gezähltes Bargeld, die App zeigt die Differenz zum Soll) erfassen Admins und Kassiere. Buchungen lassen sich löschen; alles steht im Protokoll.
+- Einnahmen von Hand (z. B. Spenden), Ausgaben (Betrag, wofür, Datum), Anfangsbestand und Kassensturz (gezähltes Bargeld, die App zeigt die Differenz zum Soll und bucht sie auf Wunsch aus) erfassen Admins und Kassiere. Buchungen lassen sich löschen; alles steht im Protokoll.
 - Bei Getränkegruppen zeigt die Kasse zusätzlich, zu wie viel Prozent die eingetragenen Getränke die Ausgaben decken.
 - Die Rolle „Kassier“ vergeben Admins im Reiter „Gruppe“ (nur bei eingeschaltetem Kassenbuch). Kassiere dürfen das Kassenbuch bearbeiten, aber die Gruppe nicht verwalten.
 
@@ -180,7 +180,7 @@ Betreiber (`ADMIN_EMAILS`) finden ganz unten auf der Seite den Punkt „Texte pf
 
 ## Spiele
 Die Vorlage „Spiele“ legt eine Gruppe mit Spielen, Getränken, Strafen, Konto pro Person und Kassenbuch an, mit den Kategorien Dart, Gesellschaftsspiele und Kartenspiele. In bestehenden Gruppen ist der Reiter „Spiele“ aus; Admins schalten ihn unter „Gruppe“ mit „Spiele erfassen“ ein.
-- Jedes Mitglied trägt Ergebnisse ein. Das Spiel wählt man in einem Feld mit Suche, die Wertung hängt am Spiel (`game_types.kind`): **zwei Seiten** (`side`, Einzel oder Team mit gewonnenen Runden, bei Dart freiwillig 180er und höchstes Finish), **ein Sieger** (`one`) oder **Reihenfolge** (`rank`). Löschen dürfen die eintragende Person und Admins.
+- Jedes Mitglied trägt Ergebnisse ein. Das Spiel wählt man in einem Feld mit Suche, die Wertung hängt am Spiel (`game_types.kind`): **zwei Seiten** (`side`, Einzel oder Team mit gewonnenen Runden, bei Dart freiwillig 180er und höchstes Finish), **ein Sieger** (`one`) oder **Reihenfolge** (`rank`). Löschen dürfen die eintragende Person und Admins. Unentschieden gibt es bei zwei Seiten außer beim Dart: beide bekommen die halben Punkte (abgerundet), Getränke zahlt niemand.
 - **Spiele verwalten** (nur Admins, unter „Mehr“, im Katalog und bei den Spielen): Kategorien und Spiele anlegen, ändern, sortieren und entfernen. Spiele mit Ergebnissen werden beim Entfernen nur ausgeblendet, ihre Wertung lässt sich nicht mehr ändern. Fehlen die fertigen Kategorien, stehen sie dort zum Hinzufügen.
 - Beim Update kommen bisherige Spieltypen in die Kategorie „Dart“, Ergebnisse und Buchungen bleiben unverändert. Bei „ein Sieger“ und „Reihenfolge“ steht der Sieger auf Seite a und alle anderen auf Seite b (1:0). Deshalb kann auch eine ältere Version die Datenbank weiter lesen.
 - Mehrere Mitspieler: Getränke zahlt der Letzte oder, bei einem Sieger, die angetippte Person, entweder eines für den Sieger oder eine Runde für alle.
@@ -208,9 +208,12 @@ Technisch: `users.design` und `clubs.tablet_design`, in der Oberfläche `data-de
 In der App legt jedes Mitglied beim Eintragen eines Spiels mit „+ Gast“ einen Gast an, Admins auch unter „Gruppe“. Mit „Spieler am Tablet verwalten“ (anfangs aus) lassen sich am Tablet Gäste anlegen und Personen ausblenden. Gäste (`memberships.guest`) zahlen weder Einsatz noch Runde und erscheinen nicht bei den Getränken. Ein Gast ohne Spiele wird ganz gelöscht, sonst nur ausgeblendet (`memberships.tablet_hidden`). Meldet sich ein Gast über seinen persönlichen Link an, wird er normales Mitglied.
 
 ## Geld klären, Verbindung und Nachtragen
+- **48 Stunden:** In Gruppen mit Konto pro Person ändern und löschen Mitglieder eigene Einträge (und Spiele mit Geld) nur 48 Stunden lang, danach nur noch Admins.
+- **Ehemalige mit offenem Betrag:** Hat eine entfernte Person noch Guthaben oder Schulden, sehen Admins das in der Übersicht. Sie können einzahlen, auszahlen oder ausbuchen. Ausbuchen gleicht das Konto aus, der Kassenstand bleibt gleich.
 - **Auszahlung:** In Gruppen mit Konto pro Person zahlt ein Admin Guthaben im Konto der Person aus (höchstens das vorhandene). Gespeichert wird eine Einzahlung mit negativem Betrag, im Kassenbuch steht sie als Ausgabe.
 - **Entfernen oder verlassen:** Ist noch Geld offen oder wartet eine Einzahlung, fragt die App nach. Der Betrag steht danach im Protokoll.
 - **Konto pro Person ausschalten** geht nicht mehr, sobald es Einzahlungen gibt. Beim Einschalten bleibt das Geld aus bezahlten Zeiträumen in der Kasse. Gibt es dann noch Bezahlt-Markierungen, sehen Admins weiter das Archiv, um sie zurückzusetzen.
+- **Sicherung vor „Gruppe leeren“ und „Gruppe löschen“:** unter `pre-update/`, die letzten 5 je Gruppe, zusammen höchstens 40.
 - **Abrechnung rückgängig** geht mit Kassenbuch erst, wenn die Bezahlt-Markierungen zurückgesetzt sind.
 - **Zusammenführen** einer angelegten Person mit einem bestehenden Konto wird abgelehnt, wenn beide im selben Spiel vorkommen oder in einem Zeitraum nur eine Seite bezahlt ist.
 - **Tablet ohne Verbindung:** Spiele und Getränke bleiben am Tablet gespeichert und werden mit der ursprünglichen Zeit nachgetragen (`client_key` verhindert Doppeltes). Wurde inzwischen abgerechnet, zählen nachgetragene Getränke zum neuen Zeitraum. Es gilt der Preis zum Zeitpunkt des Nachtragens. Seite neu laden geht nur mit Verbindung, die Warteliste bleibt dabei erhalten.

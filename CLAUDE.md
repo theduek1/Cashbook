@@ -32,6 +32,7 @@ Ohne `SMTP_HOST` steht der Anmelde-Link in der Konsole. `test/helfer.js` startet
 **Datenbank**
 - Nur ergänzen (`addCol`, `CREATE TABLE IF NOT EXISTS`), nie Spalten löschen oder umdeuten. Die vorige Version muss mit der neuen Datenbank weiterlaufen, das ist der Rückweg.
 - Bei jeder Änderung am Aufbau `SCHEMA_VERSION` erhöhen. Dann legt der Server vor dem Update selbst eine Sicherung in `pre-update/` an.
+- Einnahmen von Hand stehen in `cash_entries` als Ausgabe mit negativem Betrag, Ausbuchungen in `deposits` mit `status = 'writeoff'` (zählen fürs Konto, nicht für die Kasse). So rechnet auch die vorige Version den Kassenstand richtig.
 - Beträge sind ganze Cent. Zeitzone ist `Europe/Vienna`.
 
 **Server**
@@ -52,7 +53,7 @@ Ohne `SMTP_HOST` steht der Anmelde-Link in der Konsole. `test/helfer.js` startet
 
 **Spiele**
 - `game_types.kind`: `side` (zwei Seiten), `one` (ein Sieger), `rank` (Reihenfolge). Bei `one` und `rank` steht der Sieger auf Seite a, alle anderen auf Seite b, Ergebnis 1:0.
-- Gäste zahlen nie.
+- Gäste zahlen nie. Unentschieden nur bei `side` ohne `x01`, mindestens 1:1: halbe Punkte (abgerundet), niemand zahlt Getränke.
 
 ## Vor dem Hochladen
 1. `git fetch` und vergleichen. Haben andere etwas hochgeladen, zuerst Bescheid geben.

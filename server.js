@@ -64,6 +64,7 @@ const MSG = {
     e_del_perm: 'Nur der Vergebende oder ein Administrator darf löschen.', e_season_nf: 'Zeitraum nicht gefunden.',
     e_server: 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.', e_backup_fail: 'Die Sicherung davor hat nicht geklappt, deshalb wurde nichts gelöscht. Bitte den Betreiber informieren.', e_open_balance: '{name} hat noch Guthaben, offene Beträge oder eine wartende Einzahlung. Bitte die App neu laden, dann lässt sich das vor dem Entfernen klären.',
     e_late: 'Alte Einträge (über 48 Stunden) kann nur noch ein Administrator ändern oder löschen.', e_changed: 'Der Betrag hat sich inzwischen geändert. Bitte nochmal ansehen.', e_not_former: 'Das geht nur bei Personen, die nicht mehr in der Gruppe sind.', cash_fixed: 'Differenz ausgebucht', cash_fix_note: 'Kassendifferenz',
+    e_game_zero: 'Ein Unentschieden bitte mindestens als 1:1 eintragen.', e_game_tie_round: 'Bei einem Unentschieden zahlt niemand Getränke. Bitte ohne Getränke eintragen.', e_admin_pending: '{name} hat sich noch nicht angemeldet und kann deshalb kein Admin sein.',
     e_payout_max: 'So viel Guthaben ist nicht da. Höchstens das vorhandene Guthaben lässt sich auszahlen.',
     e_account_keep: 'Das Konto pro Person lässt sich nicht mehr ausschalten, weil es schon Einzahlungen gibt. Ohne Konten würden bezahlte Beträge wieder als offen gelten.',
     e_reopen_paid: 'In „{season}“ sind schon Personen als bezahlt markiert, das Geld steht in der Kasse. Setze diese Markierungen zuerst zurück, dann lässt sich die Abrechnung rückgängig machen.',
@@ -109,6 +110,7 @@ const MSG = {
     e_del_perm: 'Only the person who entered it or an administrator can delete it.', e_season_nf: 'Period not found.',
     e_server: 'Something went wrong. Please try again.', e_backup_fail: 'The backup beforehand failed, so nothing was deleted. Please inform the operator.', e_open_balance: '{name} still has credit, open amounts or a waiting deposit. Please reload the app to settle this before removing.',
     e_late: 'Entries older than 48 hours can only be changed or deleted by an administrator.', e_changed: 'The amount has changed in the meantime. Please take another look.', e_not_former: 'This is only possible for people who are no longer in the group.', cash_fixed: 'Difference written off', cash_fix_note: 'Cash difference',
+    e_game_zero: 'Please enter a draw as at least 1:1.', e_game_tie_round: 'Nobody pays for drinks in a draw. Please record it without drinks.', e_admin_pending: '{name} has not signed in yet and therefore cannot be an admin.',
     e_payout_max: 'There isn’t that much credit. At most the existing credit can be paid out.',
     e_account_keep: 'The account per person can no longer be switched off because there are already deposits. Without accounts, paid amounts would count as open again.',
     e_reopen_paid: 'In “{season}” people are already marked as paid and the money is in the cash book. Reset these marks first, then the settlement can be undone.',
@@ -154,6 +156,7 @@ const MSG = {
     e_del_perm: 'Solo chi l\u2019ha inserita o un amministratore può eliminarla.', e_season_nf: 'Periodo non trovato.',
     e_server: 'Qualcosa è andato storto. Riprova.', e_backup_fail: 'Il backup preliminare non è riuscito, quindi non è stato eliminato nulla. Informa il gestore.', e_open_balance: '{name} ha ancora un credito, importi aperti o un versamento in attesa. Ricarica l’app per chiarirlo prima di rimuovere.',
     e_late: 'Le voci più vecchie di 48 ore possono essere modificate o eliminate solo da un amministratore.', e_changed: 'L’importo nel frattempo è cambiato. Ricontrolla.', e_not_former: 'È possibile solo per persone che non fanno più parte del gruppo.', cash_fixed: 'Differenza stornata', cash_fix_note: 'Differenza di cassa',
+    e_game_zero: 'Inserisci un pareggio almeno come 1:1.', e_game_tie_round: 'In caso di pareggio nessuno paga le bevande. Registra la partita senza bevande.', e_admin_pending: '{name} non ha ancora effettuato l’accesso e quindi non può essere amministratore.',
     e_payout_max: 'Il credito non basta. Si può pagare al massimo il credito disponibile.',
     e_account_keep: 'Il conto per persona non si può più disattivare perché ci sono già dei versamenti. Senza conti, gli importi pagati risulterebbero di nuovo aperti.',
     e_reopen_paid: 'In «{season}» ci sono già persone segnate come pagate e il denaro è nel libro cassa. Annulla prima questi segni, poi si può annullare la chiusura.',
@@ -608,6 +611,8 @@ const mailer = process.env.SMTP_HOST
   ? nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT || 587),
+      // Mit Zugangsdaten nur verschlüsselt senden. Kann der Mailserver das nicht (eigenes Netz), hilft SMTP_TLS=off
+      requireTLS: !!process.env.SMTP_USER && process.env.SMTP_TLS !== 'off',
       auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
     })
   : null;
@@ -1070,6 +1075,29 @@ app.post('/auth/email', wrap(async (req, res) => {
 
 // Eigenes Konto löschen (Datenschutz): Mailadresse und Name werden entfernt, Mitgliedschaften und Sitzungen gelöscht.
 // Einträge bleiben für die Abrechnung der Gruppen erhalten, erscheinen aber als „Gelöschtes Konto“.
+// Gruppen, in denen die Person Mitglied ist oder Spuren hinterlassen hat
+const clubsOf = (uid) => db.prepare(`SELECT club_id c FROM memberships WHERE user_id = @u UNION SELECT club_id FROM penalties WHERE receiver_id = @u OR giver_id = @u
+  UNION SELECT club_id FROM deposits WHERE user_id = @u OR created_by = @u UNION SELECT club_id FROM game_players WHERE user_id = @u`).all({ u: uid }).map((x) => x.c);
+// Name (auch frühere) im Protokoll einer Gruppe durch „Gelöschtes Konto“ ersetzen. Heißt dort noch jemand so, bleibt der Name stehen.
+function forgetName(cid, uid, to) {
+  const rows = db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC').all(cid), names = new Set([mName(cid, uid), db.prepare('SELECT name FROM users WHERE id = ?').get(uid).name]);
+  for (const x of rows) if (x.action === 'rename' && names.has(x.receiver_name) && x.detail) names.add(x.detail);
+  const others = db.prepare('SELECT DISTINCT user_id u FROM memberships WHERE club_id = @c UNION SELECT receiver_id FROM penalties WHERE club_id = @c UNION SELECT user_id FROM deposits WHERE club_id = @c UNION SELECT user_id FROM game_players WHERE club_id = @c').all({ c: cid }).filter((x) => x.u !== uid);
+  for (const o of others) names.delete(mName(cid, o.u));
+  if (!names.size) return;
+  // In Spieltexten stehen Namen nur zwischen festen Trennzeichen, so wird „Hans“ nicht in „Hans Peter“ ersetzt
+  const re = new RegExp(`(?<=^|: |& |, |\\d\\. |\\d:\\d+ )(${[...names].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=$| & |, | \\d+:\\d+( |$))`, 'g');
+  const one = (v) => (names.has(v) ? to : v), up = db.prepare('UPDATE audit_log SET actor_name = ?, receiver_name = ?, giver_name = ?, detail = ?, location = ? WHERE id = ?');
+  for (const x of rows) {
+    const n = { ...x, actor_name: one(x.actor_name), receiver_name: one(x.receiver_name), giver_name: one(x.giver_name) };
+    if (['rename', 'unclaim', 'self_claim'].includes(x.action)) n.detail = one(x.detail);
+    if (x.action === 'game_add' || x.action === 'game_delete') {
+      n.detail = x.detail && x.detail.replace(re, to);
+      try { if (x.location) n.location = JSON.stringify(JSON.parse(x.location).map(([a, c]) => [one(a), c])); } catch {}
+    }
+    if (['actor_name', 'receiver_name', 'giver_name', 'detail', 'location'].some((k) => n[k] !== x[k])) up.run(n.actor_name, n.receiver_name, n.giver_name, n.detail, n.location, x.id);
+  }
+}
 app.delete('/api/me', auth, jsonOnly, (req, res) => {
   if (String(req.body.confirm || '').trim().toLowerCase() !== req.user.email.toLowerCase())
     return res.status(400).json({ error: M(req, 'e_delete_confirm') });
@@ -1079,10 +1107,13 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
   if (sole) return res.status(400).json({ error: M(req, 'e_delete_admin', { group: sole.name }) });
   const uid = req.user.id, email = req.user.email;
   db.transaction(() => {
+    const open = new Map(clubsOf(uid).map((cid) => [cid, openMoney(cid, uid)]));
     for (const m of db.prepare('SELECT club_id FROM memberships WHERE user_id = ?').all(uid)) {
       const o = openMoney(m.club_id, uid);
       logEvent(m.club_id, 'account_delete', mName(m.club_id, uid), { ...(o.balance_cents ? { amount_cents: o.balance_cents } : {}), ...(o.waiting_cents ? { detail: String(o.waiting_cents) } : {}) });
     }
+    // Namen aus dem Protokoll nehmen. Ist noch Geld offen, bleibt er in dieser Gruppe stehen, sonst wüsste niemand mehr, um wen es geht
+    for (const [cid, o] of open) if (!o.balance_cents && !o.waiting_cents) forgetName(cid, uid, M(req, 'deleted_name'));
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM login_tokens WHERE email = ?').run(email);
@@ -1255,6 +1286,7 @@ club.get('/', (req, res) => res.json({
   self_only: !!req.club.self_only,
   default_type_id: req.club.default_type_id || null,
   quick_type_id: req.club.quick_type_id || req.club.default_type_id || null,
+  usual: !!req.club.quick_type_id, // aus den eigenen Einträgen gelernt, nicht bloß die Vorgabe der Gruppe
   self_claim: !!req.club.self_claim,
   account_mode: !!req.club.account_mode,
   cashbook: !!req.club.cashbook,
@@ -1574,6 +1606,7 @@ club.put('/users/:id/admin', adminOnly, jsonOnly, (req, res) => {
   const id = Number(req.params.id), make = req.body.is_admin ? 1 : 0;
   const m = db.prepare('SELECT 1 FROM memberships WHERE club_id = ? AND user_id = ?').get(req.club.id, id);
   if (!m) return res.status(404).json({ error: M(req, 'e_member_nf') });
+  if (make && db.prepare('SELECT pending FROM users WHERE id = ?').get(id).pending) return res.status(400).json({ error: M(req, 'e_admin_pending', { name: mName(req.club.id, id) }) });
   if (!make && otherAdmins(req.club.id, id) === 0) return res.status(400).json({ error: M(req, 'e_one_admin') });
   db.prepare('UPDATE memberships SET is_admin = ? WHERE club_id = ? AND user_id = ?').run(make, req.club.id, id);
   logEvent(req.club.id, make ? 'admin_on' : 'admin_off', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id) });
@@ -1839,7 +1872,9 @@ function parseGame(cid, b) {
   const A = Array.isArray(b.a) ? b.a : [], B = Array.isArray(b.b) ? b.b : [], all = [...A, ...B];
   if (!A.length || !B.length || all.length > 40 || new Set(all).size !== all.length || !all.every((u) => Number.isInteger(u) && member.get(cid, u))) return bad('e_game_sides');
   const ok = (n) => Number.isInteger(n) && n >= 0 && n <= 99;
-  if (!ok(b.la) || !ok(b.lb) || b.la === b.lb) return bad('e_game_score');
+  if (!ok(b.la) || !ok(b.lb) || (b.la === b.lb && type.x01)) return bad('e_game_score');
+  // Unentschieden geht außer beim Darten. 0:0 nicht, das ist fast immer ein vergessenes Ergebnis
+  if (b.la === b.lb && !b.la) return bad('e_game_zero');
   const extra = {};
   if (type.x01) for (const u of all) {
     const x = (b.extra && typeof b.extra === 'object' && b.extra[u]) || {}, n180 = x.n180 || 0, fin = x.fin || 0;
@@ -1900,6 +1935,7 @@ club.post('/games', gamesOnly, jsonOnly, (req, res) => {
   if (b.round_type_id) {
     drink = db.prepare("SELECT * FROM penalty_types WHERE id = ? AND club_id = ? AND active = 1 AND kind = 'drink'").get(Number(b.round_type_id), cid);
     if (!drink) return bad('e_person_type');
+    if (la === lb) return bad('e_game_tie_round');
   }
   const stake = b.stake === true ? req.club.stake_cents : 0, at = iso(), sid = currentSeason(cid).id;
   const win = la > lb ? A : B;
@@ -1928,7 +1964,8 @@ club.post('/games', gamesOnly, jsonOnly, (req, res) => {
   })();
   res.json({ ok: true, id });
 });
-club.delete('/games/:id', gamesOnly, jsonOnly, (req, res) => {
+// Auch bei ausgeschalteten Spielen: sonst ließen sich deren Buchungen nicht mehr entfernen
+club.delete('/games/:id', jsonOnly, (req, res) => {
   const cid = req.club.id, g = db.prepare('SELECT * FROM games WHERE id = ? AND club_id = ?').get(Number(req.params.id), cid);
   if (!g) return res.status(404).json({ error: M(req, 'e_nf') });
   if (g.created_by !== req.user.id && !req.club.is_admin) return res.status(403).json({ error: M(req, 'e_game_perm') });
@@ -2227,8 +2264,8 @@ function tabletGames(c) {
   const st = new Map(), rounds = new Map(); // Kategorie -> Person -> Werte; Runden gibt es nur, wenn alle Spiele zwei Seiten haben
   for (const p of db.prepare('SELECT p.user_id, p.side, g.type_id, g.kind, g.score_a, g.score_b FROM game_players p JOIN games g ON g.id = p.game_id WHERE p.club_id = ? AND g.created_at >= ?').all(c.id, from)) {
     const gid = groupOf.get(p.type_id), G = st.get(gid) || st.set(gid, new Map()).get(gid);
-    const x = G.get(p.user_id) || G.set(p.user_id, { n: 0, w: 0, lf: 0, la: 0 }).get(p.user_id), [f, a] = p.side === 'a' ? [p.score_a, p.score_b] : [p.score_b, p.score_a];
-    x.n++; x.w += f > a ? 1 : 0;
+    const x = G.get(p.user_id) || G.set(p.user_id, { n: 0, w: 0, d: 0, lf: 0, la: 0 }).get(p.user_id), [f, a] = p.side === 'a' ? [p.score_a, p.score_b] : [p.score_b, p.score_a];
+    x.n++; x.w += f > a ? 1 : 0; x.d += f === a ? 1 : 0;
     if (p.kind === 'side') { x.lf += f; x.la += a; }
     rounds.set(gid, rounds.get(gid) !== false && p.kind === 'side');
   }
@@ -2240,7 +2277,7 @@ function tabletGames(c) {
     group: latest ? groupOf.get(latest.type_id) : undefined,
     groups: gameGroups(c.id).filter((g) => types.some((x) => x.group_id === g.id && (x.active || st.has(g.id)))).map((g) => ({
       id: g.id, name: g.name, rounds: rounds.get(g.id) !== false,
-      table: [...(st.get(g.id) || [])].map(([id, x]) => ({ name: mName(c.id, id), ...x, pts: x.w * c.win_points })).sort((a, b) => b.pts - a.pts || q(b) - q(a) || (b.lf - b.la) - (a.lf - a.la)),
+      table: [...(st.get(g.id) || [])].map(([id, x]) => ({ name: mName(c.id, id), ...x, pts: x.w * c.win_points + x.d * Math.floor(c.win_points / 2) })).sort((a, b) => b.pts - a.pts || q(b) - q(a) || (b.lf - b.la) - (a.lf - a.la)),
       recent: last.all(c.id, g.id).map((x) => ({ type: title.get(x.type_id) || x.type_name, kind: x.kind, at: x.created_at, a: ps.all(x.id, 'a').map((p) => mName(c.id, p.user_id)), b: ps.all(x.id, 'b').map((p) => mName(c.id, p.user_id)), la: x.score_a, lb: x.score_b })),
     })),
   };

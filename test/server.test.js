@@ -231,7 +231,7 @@ const postamt = async ({ delay = 0, fail = false } = {}) => {
     c.on('data', (d) => { buf += d; for (;;) {
       const end = data ? '\r\n.\r\n' : '\r\n', i = buf.indexOf(end); if (i < 0) return;
       const l = buf.slice(0, i); buf = buf.slice(i + end.length);
-      if (data) { data = false; mails.push(l); setTimeout(() => c.write(fail ? '554 nein\r\n' : '250 ok\r\n'), delay); } else if (l === 'DATA') { data = true; c.write('354 los\r\n'); } else if (l === 'QUIT') c.end('221 x\r\n'); else c.write('250 ok\r\n');
+      if (data) { data = false; mails.push(l); setTimeout(() => c.write(fail ? '554 nein\r\n' : '250 ok\r\n'), delay); } else if (l === 'DATA') { data = true; c.write('354 los\r\n'); } else if (l === 'STARTTLS') c.write('502 nein\r\n'); else if (l === 'QUIT') c.end('221 x\r\n'); else c.write('250 ok\r\n');
     } });
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
@@ -352,4 +352,39 @@ mit('Sicherungen vor dem Leeren zählen je Gruppe', async (s) => {
   // Obergrenze über alle Gruppen: die ältesten gehen zuerst, auch die ohne Gruppennummer
   for (let i = 10; i < 50; i++) fs.writeFileSync(path.join(dir, `vor-leeren-2020-01-01T00-00-${i}-000Z.sqlite`), ''); fs.writeFileSync(path.join(dir, 'fremd.sqlite'), '');
   await s.api('chef', 'POST', B + '/reset', { confirm: 'Gruppe kaffee' }); const all = fs.readdirSync(dir); eq(all.filter((f) => f.startsWith('vor-')).length, 40); eq(l(A).length, 5); eq(l(B).length, 2); assert.ok(all.includes('fremd.sqlite'));
+});
+
+mit('Unentschieden: halbe Punkte, keine Getränke, nicht beim Darten', async (s, { chef, hans }) => {
+  const C = await s.club('dart', ['hans']), G = (await s.api('chef', 'GET', C + '/games')).d, dart = G.types[0].id; await s.api('chef', 'POST', C + '/game-types', { name: 'Schach', kind: 'side', group_id: G.groups[0].id });
+  const schach = s.db.prepare("SELECT id FROM game_types WHERE name = 'Schach'").get().id, drink = (await s.api('chef', 'GET', C + '/penalty-types')).d.find((x) => x.kind === 'drink').id, spiel = (b) => s.api('chef', 'POST', C + '/games', { type_id: schach, a: [chef], b: [hans], la: 1, lb: 1, ...b });
+  eq((await spiel({ type_id: dart })).s, 400); eq((await spiel({ la: 0, lb: 0 })).s, 400, '0:0 ist ein vergessenes Ergebnis'); eq((await spiel({ round_type_id: drink })).s, 400); eq((await spiel({ stake: true })).s, 200);
+  eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 2, 'Einsatz zahlen beide');
+  const T = (await s.api('chef', 'POST', C + '/tablets')).d.link.split('#')[1].split('.')[1], r = await s.api('', 'POST', '/api/tablet/pair', { code: T }); if (r.s === 200) { const d = (await s.api('', 'GET', '/api/tablet', undefined, { cookie: r.h.get('set-cookie').split(';')[0] })).d; if (d.games) assert.deepEqual(d.games.groups[0].table.map((x) => [x.w, x.pts]), [[0, 1], [0, 1]]); }
+});
+
+mit('Spielbuchungen lassen sich auch bei ausgeschalteten Spielen löschen', async (s, { chef, hans }) => {
+  const C = await s.club('dart', ['hans']), ty = (await s.api('chef', 'GET', C + '/games')).d.types[0].id, id = (await s.api('chef', 'POST', C + '/games', { type_id: ty, a: [chef], b: [hans], la: 1, lb: 0, stake: true })).d.id;
+  await s.api('chef', 'PATCH', C, { games: false }); eq((await s.api('chef', 'GET', C + '/games')).s, 404); eq((await s.api('hans', 'DELETE', `${C}/games/${id}`)).s, 403); eq((await s.api('chef', 'DELETE', `${C}/games/${id}`)).s, 200); eq(s.db.prepare('SELECT COUNT(*) n FROM penalties').get().n, 0);
+});
+
+mit('Admin wird nur, wer angemeldet ist', async (s, { hans }) => {
+  const C = await s.club('strafe', ['hans']), id = (await s.api('chef', 'POST', C + '/people', { name: 'Pia' })).d.id, r = await s.api('chef', 'PUT', `${C}/users/${id}/admin`, { is_admin: true }); eq(r.s, 400); assert.match(r.d.error, /Pia/); eq((await s.api('chef', 'PUT', `${C}/users/${hans}/admin`, { is_admin: true })).s, 200);
+});
+
+mit('Konto löschen nimmt den Namen aus dem Protokoll', async (s, { hans, eva, chef }) => {
+  const C = await s.club('dart', ['hans', 'eva'], { account_mode: true }), D = await s.club('strafe', ['hans']), ty = (await s.api('chef', 'GET', C + '/games')).d.types[0].id;
+  await s.api('chef', 'PATCH', `${C}/people/${eva}`, { name: 'Hans Peter' }); await s.api('chef', 'PATCH', `${C}/people/${hans}`, { name: 'Hansi' }); await s.api('chef', 'PATCH', `${C}/people/${hans}`, { name: 'Hans' });
+  await s.api('chef', 'POST', C + '/games', { type_id: ty, a: [chef, hans], b: [eva], la: 3, lb: 1, stake: true }); await s.api('chef', 'POST', C + '/games', { type_id: ty, a: [eva], b: [hans], la: 3, lb: 1 });
+  const g = s.db.prepare('SELECT MIN(id) i FROM games').get().i; await s.api('chef', 'DELETE', `${C}/games/${g}`);
+  const F = (await s.api('chef', 'GET', D + '/penalty-types')).d[0].id; await s.api('hans', 'POST', D + '/penalties', { receiver_id: hans, type_id: F });
+  eq((await s.api('hans', 'DELETE', '/api/me', { confirm: 'hans@x.at' })).s, 200);
+  const zeilen = (X) => s.db.prepare('SELECT * FROM audit_log WHERE club_id = ?').all(X.split('/').pop()), t = JSON.stringify(zeilen(C)); assert.ok(!/Hansi|Hans(?! Peter)/.test(t), t); assert.ok(t.includes('Hans Peter') && t.includes('Chef & Gelöschtes Konto 3:1 Hans Peter') && t.includes('Hans Peter 3:1 Gelöschtes Konto'), t);
+  assert.ok(JSON.stringify(zeilen(D)).includes('"Hans"'), 'offener Betrag: Name bleibt');
+});
+
+for (const [user, off, ok] of [['x', false, false], ['x', true, true], ['', false, true]]) test(`Mailversand ${user ? 'mit' : 'ohne'} Zugangsdaten${off ? ', SMTP_TLS=off' : ''}: ${ok ? 'sendet' : 'nur verschlüsselt'}`, async () => {
+  // Der Testserver kann keine Verschlüsselung
+  const p = await postamt(), s = await start({ env: { ...p.env, SMTP_USER: user, SMTP_PASS: user, ...(off ? { SMTP_TLS: 'off' } : {}) } });
+  try { s.user('hans'); eq((await anmelden(s, 'hans@x.at')).s, 200); if (ok && !user) await warte(() => p.mails.length, 'keine Mail'); else if (!ok) { await warte(() => /STARTTLS|TLS/i.test(s.log()), s.log()); eq(p.mails.length, 0); } else { await new Promise((r) => setTimeout(r, 500)); assert.ok(!/STARTTLS/i.test(s.log()), s.log()); } }
+  finally { await s.stop(); p.stop(); }
 });

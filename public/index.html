@@ -116,7 +116,7 @@ dialog .chips .addg{border-style:dashed;color:var(--accent)}#ggf[hidden]{display
 [data-quick]:disabled{opacity:.5;cursor:default}
 dialog .chips button:disabled{opacity:.35;cursor:default}
 .legs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
-.step{display:flex;align-items:center;justify-content:center;gap:4px}.step output{font-size:28px;font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;justify-content:center;gap:4px}.step .scr{width:52px;height:44px;box-sizing:border-box;padding:0;margin:0;text-align:center}.step output,.step .scr{font-size:28px;font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}
 dialog .step button{background:none;color:var(--ink);border-color:var(--line);width:44px;height:44px;padding:0;font-size:20px}
 .pl{display:grid;grid-template-columns:1fr 76px 92px;gap:6px;align-items:center;margin-bottom:6px}
 .res{font-weight:600;margin:12px 0 0;min-height:1.45em}
@@ -228,7 +228,7 @@ dialog .seg button{background:none;color:var(--ink)}dialog .seg button[aria-pres
   .row>button,.row .btns{margin-left:auto}
   .login{margin-top:4vh}
 }
-@media(max-width:360px){dialog .step button{width:38px}.legs{gap:4px}.gch h2,[data-design] .gch h2{font-size:14px}.gch,.gr{gap:6px}.gch .small,.gr .small{padding:4px 8px}[data-design] .gch .small,[data-design] .gr .small{padding:4px 9px}.upb{width:34px;height:34px}.gch .ico{display:none}}
+@media(max-width:360px){dialog .step button{width:36px}.step .scr{width:40px;font-size:24px}.step{gap:2px}.legs{gap:4px}.gch h2,[data-design] .gch h2{font-size:14px}.gch,.gr{gap:6px}.gch .small,.gr .small{padding:4px 8px}[data-design] .gch .small,[data-design] .gr .small{padding:4px 9px}.upb{width:34px;height:34px}.gch .ico{display:none}}
 </style>
 </head>
 <body>
@@ -378,6 +378,48 @@ de: {
     g_none_time: 'In diesem Zeitraum gibt es hier keine Spiele. Frühere Spiele sind nicht weg.',
     g_show_all: 'Gesamt anzeigen',
     late_note: 'Eigene Einträge kannst du 48 Stunden lang ändern oder löschen, danach nur noch ein Admin.',
+    tb_g_draw: 'Unentschieden',
+    mail_sent_next: 'Öffne dein Postfach und tippe in der Mail auf den Link. Das kann ein bis zwei Minuten dauern.',
+    mail_sent_spam: 'Nichts angekommen? Schau auch im Spam-Ordner nach und prüfe, ob die Adresse stimmt.',
+    mail_other: 'Andere Adresse',
+    you_owe: 'Du schuldest {amount}.',
+    you_credit: 'Du hast {amount} Guthaben.',
+    you_even: 'Dein Konto ist ausgeglichen.',
+    del_done: 'Eintrag gelöscht.',
+    settle_done: 'Abgerechnet. Im Archiv kannst du jetzt markieren, wer bezahlt hat.',
+    reopen_done: 'Abrechnung zurückgenommen.',
+    adm_title: '{name} zum Admin machen?',
+    adm_text: 'Admins sehen alle E-Mail-Adressen, können Einträge und Einzahlungen ändern, Personen entfernen und die ganze Gruppe löschen.',
+    logout_text: 'Zum Anmelden brauchst du danach wieder einen Link per E-Mail.',
+    name_title: 'Wie heißt du?',
+    name_text: 'Unter diesem Namen sehen dich die anderen in der Gruppe.',
+    name_same: '„{name}“ gibt es in dieser Gruppe schon. Besser zu unterscheiden ist zum Beispiel „{name} M.“. Zum Beibehalten nochmal auf den Knopf tippen.',
+    dup_title: 'Name gibt es schon',
+    dup_text: 'In der Gruppe gibt es schon „{name}“. Trotzdem noch eine Person mit diesem Namen hinzufügen?',
+    dup_ok: 'Trotzdem hinzufügen',
+    many_btn: 'Mehrere auf einmal',
+    many_hint: 'Ein Name pro Zeile. Die persönlichen Links findest du danach bei den Mitgliedern.',
+    many_done: '{n} Personen hinzugefügt.',
+    many_dup: 'Diese Namen gibt es doppelt: {names}. Bitte ändern oder nochmal auf den Knopf tippen.',
+    many_part: '{n} hinzugefügt, die übrigen stehen noch im Feld. {why}',
+    many_none: 'Bitte mindestens einen Namen eingeben, höchstens 40 Zeichen je Name.',
+    start_title: 'Nächste Schritte',
+    start_1: 'Katalog prüfen: Was gibt es, und was kostet es?',
+    start_2: 'Personen hinzufügen oder den Einladungslink verschicken',
+    start_3: 'Den ersten Eintrag machen',
+    start_hide: 'Ausblenden',
+    rm_net: 'Keine Verbindung. Ob {name} schon entfernt ist, siehst du in der Mitgliederliste, sobald die Verbindung wieder da ist. Du kannst es gefahrlos nochmal versuchen.',
+    rm_done: '{name} ist nicht mehr in der Gruppe.',
+    g_draw: 'Unentschieden',
+    g_draw_s: 'U',
+    g_draws: 'Remis: {n}',
+    g_legend_d: 'Punkte bei Unentschieden: {n}.',
+    g_draw_free: 'Bei einem Unentschieden zahlt niemand Getränke.',
+    g_zero: 'Bitte das Ergebnis eintragen. Ein Unentschieden ohne Punkte als 1:1.',
+    g_again: 'Revanche',
+    g_everyone: 'Alle Personen',
+    g_who: 'Person',
+    g_more_n: 'Weitere anzeigen ({n})',
     cash_opening_replace: 'Bisher eingetragen: {amount}. Der neue Betrag ersetzt ihn.',
     audit_payout_add: '{a} hat {r} Guthaben ausgezahlt: {amount}',
     audit_payout_delete: '{a} hat eine Auszahlung an {r} gelöscht: {amount}',
@@ -402,7 +444,7 @@ de: {
     demote_ok: 'Rechte abgeben',
     g_all: 'Alle Spiele', g_all_sub: 'Alle Kategorien zusammen', g_cat_sub: 'Alle Spiele der Kategorie', g_pick_game: 'Spiel wählen', g_search: 'Spiel oder Kategorie suchen', g_search_none: 'Kein Spiel gefunden.', g_who_m: 'Wer spielt mit?', g_who_won: 'Wer hat gewonnen?', g_order: 'In der Reihenfolge des Ziels antippen, der Sieger zuerst', g_order_hint: 'Falsch getippt? Nochmal antippen nimmt die Person wieder heraus.', g_win1: '{name} gewinnt', g_win_last: '{name} gewinnt, {last} auf Platz {n}', g_need2: 'Tippe mindestens zwei Personen an.', g_round_last: 'Der Letzte zahlt Getränke', g_round_one: 'Jemand zahlt Getränke', g_for_win: 'Für den Sieger', g_for_all: 'Runde für alle', g_who_pays: 'Wer zahlt?', g_pay_win: '{l} zahlt {n}× {d} für {w} ({a})', g_pay_guest: 'Gäste zahlen nichts, es werden keine Getränke gebucht.', g_booked_p: '{name} zahlt {d}', g_before: 'vor {l}', g_place: 'Platz {n}', g_legend_m: 'Sp = Spiele, S = Siege. {n} Punkte pro Sieg. Tippe auf eine Person für Details.', g_legend_t: 'Gesamtansicht: Hier zählen die Siege. Punkte gibt es je Kategorie.', g_wins_n: '{n} Siege', g_wins_1: '1 Sieg', gm_title: 'Spiele verwalten', md_s_gadmin: 'Kategorien, Spiele und Wertung', gm_hint: 'Kategorien und Spiele anlegen, ändern oder entfernen.', gm_info: 'Tippe auf ein Spiel, um es zu ändern. Spiele mit Ergebnissen werden beim Entfernen nur ausgeblendet, die Ergebnisse bleiben.', gm_side: 'Zwei Seiten', gm_side_h: 'Seite gegen Seite, mit gewonnenen Runden', gm_one: 'Ein Sieger', gm_one_h: 'Alle Mitspieler antippen, dann den Sieger', gm_rank: 'Reihenfolge', gm_rank_h: '1., 2., 3. Platz und so weiter', gm_hidden: 'ausgeblendet', gm_add: '+ Spiel', gm_new: 'Spiel hinzufügen', gm_edit: 'Spiel ändern', gm_sug: 'Vorschläge', gm_name: 'Name', gm_name_ph: 'z. B. Kniffel', gm_cat: 'Kategorie', gm_kind: 'Wertung', gm_kind_used: 'Es gibt schon Ergebnisse, deshalb bleibt die Wertung, wie sie ist.', gm_remove: 'Entfernen', gm_rm_t: '„{name}“ entfernen?', gm_rm_x: 'Es gibt noch keine Ergebnisse. Das Spiel wird gelöscht.', gm_hide_x: 'Zu diesem Spiel gibt es Ergebnisse. Es verschwindet aus der Auswahl, die Ergebnisse bleiben. Du kannst es jederzeit wieder einblenden.', gm_crm_x: 'Die Kategorie ist leer und wird gelöscht.', gm_cadd: '+ Kategorie', gm_cnew: 'Kategorie hinzufügen', gm_cedit: 'Kategorie ändern', gm_cph: 'z. B. Tischspiele', gm_icon: 'Zeichen', gm_i_target: 'Zielscheibe', gm_i_die: 'Würfel', gm_i_cards: 'Karten', gm_i_ball: 'Ball', gm_i_games: 'Pokal', gm_change: 'Ändern', gm_up: '{name} nach oben', gm_none: 'Noch keine Spiele.', gm_kits: 'Fertige Kategorien hinzufügen', gm_saved: '{name} gespeichert', gm_removed: '{name} entfernt', gm_hid: '{name} ausgeblendet', audit_game_type_edit: '{a} hat das Spiel geändert: {what}', audit_game_type_delete: '{a} hat das Spiel {what} gelöscht', audit_game_group_add: '{a} hat die Spielkategorie {what} angelegt', audit_game_group_edit: '{a} hat die Spielkategorie umbenannt: {what}', audit_game_group_delete: '{a} hat die Spielkategorie {what} gelöscht', tb_g_choose: 'Was spielt ihr?', tb_g_find: 'Spiel suchen', tb_g_nofind: 'Kein Spiel gefunden.', tb_g_change: 'Anderes Spiel', tb_g_hm: 'Tippe alle an, die mitspielen', tb_g_hr: 'Tippe in der Reihenfolge des Ziels, der Sieger zuerst', tb_g_in: 'spielt mit', tb_g_whowon: 'Wer hat gewonnen?', tb_g_won: 'gewinnt', tb_g_gone: 'Dieses Spiel gibt es nicht mehr. Bitte wähle ein anderes.', tb_g_beat: 'vor {l}', g_name_need: 'Bitte einen Namen eingeben.', 
     bad_amount: 'Bitte einen gültigen Betrag eingeben.', bad_amount_short: 'Ungültiger Betrag.',
-  back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Bezahlt', reset: 'Zurücksetzen',
+  back_archive: 'Zurück zum Archiv', period_line: 'Zeitraum: {from} bis {to}', today_running: 'heute (laufend)', settlement: 'Abrechnung', paid_on: 'bezahlt am {d}', mark_paid: 'Als bezahlt markieren', reset: 'Zurücksetzen',
   still_open: 'Noch offen', none_in_period: 'In diesem Zeitraum gab es keine {items}.', single_entries: 'Einzelne Einträge', settle_btn: '{period} abrechnen', undo_btn: 'Letzte Abrechnung rückgängig',
   running: 'laufend', to_today: 'heute', paid_of: '{p} von {n} bezahlt', view: 'Ansehen',
   reopen_title: 'Abrechnung rückgängig machen', reopen_text: '„{last}“ wird wieder der laufende Zeitraum, mit dem Namen vor der Abrechnung. Der aktuelle Zeitraum „{cur}“ wird aufgelöst. Seine Einträge ({n}, zusammen {sum}) wandern in den wieder geöffneten Zeitraum. Bezahlt-Markierungen beider Zeiträume werden zurückgesetzt, weil sich die Beträge ändern.', reopen_ok: 'Rückgängig machen',
@@ -423,7 +465,7 @@ de: {
   audit_pay: '{a} hat {r} für „{season}“ als bezahlt markiert ({amount})', audit_unpay: '{a} hat die Bezahlt-Markierung von {r} für „{season}“ zurückgenommen', audit_account_delete: '{a} hat das eigene Konto gelöscht',
   devices: 'Angemeldete Geräte', this_device: 'dieses Gerät', unknown_device: 'Unbekanntes Gerät', signed_in_at: 'angemeldet am {d}', last_used: 'zuletzt aktiv {d}', sign_out: 'Abmelden', sign_out_others: 'Alle anderen Geräte abmelden', signed_out_n: '{n} Geräte abgemeldet.', devices_note: 'Eine Anmeldung endet erst nach 30 Tagen ohne Nutzung. Ein Gerät verloren? Gleich hier abmelden.', no_other_devices: 'Keine weiteren Geräte angemeldet.',
   privacy: 'Datenschutz', close: 'Schließen',
-  privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich angemeldet, bis du die App 30 Tage lang nicht benutzt hast. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, frühere Protokollzeilen bleiben unverändert.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
+  privacy_text: 'Diese App wird privat von den Betreibern dieser Installation betrieben. Gespeichert werden deine E-Mail-Adresse, dein Name, deine Gruppen, die Einträge (mit optionalem Ort) und ein Protokoll der Vorgänge in jeder Gruppe.\n\nDie Daten dienen nur der Anmeldung per Link und der Abrechnung in der Gruppe. Alle Mitglieder einer Gruppe sehen Namen, Einträge und das Protokoll dieser Gruppe; Admins sehen zusätzlich die E-Mail-Adressen der Mitglieder.\n\nAnmeldelinks werden über einen Mail-Dienst verschickt, die Seite kann über einen vorgeschalteten Dienst wie Cloudflare ausgeliefert werden. Ein Cookie hält dich angemeldet, bis du die App 30 Tage lang nicht benutzt hast. Es gibt keine Werbung, kein Tracking und keine Analyse.\n\nSicherungen der Datenbank werden für begrenzte Zeit aufbewahrt (standardmäßig 14 Tage). Löschst du dein Konto, werden E-Mail-Adresse und Name entfernt; deine Einträge bleiben für die Abrechnung erhalten und erscheinen als „Gelöschtes Konto“, auch im Protokoll. Ist in einer Gruppe noch ein Betrag offen, bleibt dein Name dort im Protokoll stehen.\n\nFür Auskunft oder Fragen wende dich an einen Admin deiner Gruppe.',
   delete_btn: 'Konto löschen', delete_title: 'Konto wirklich löschen?', delete_text: 'Deine E-Mail-Adresse und dein Name werden entfernt, du verlässt alle Gruppen und wirst abgemeldet. Deine Einträge bleiben als „Gelöschtes Konto“ erhalten. Das lässt sich nicht rückgängig machen.', delete_label: 'Zur Bestätigung deine E-Mail-Adresse:', delete_done: 'Dein Konto wurde gelöscht.',
   delgrp_btn: 'Gruppe löschen', delgrp_hint: 'Löscht die Gruppe mit allen Einträgen, Katalog, Archiv, Konten, Einladungen und Protokoll. Die Konten der Mitglieder bleiben bestehen, sie sind nur nicht mehr in dieser Gruppe.', delgrp_title: 'Gruppe „{name}“ endgültig löschen?', delgrp_text: 'Die Gruppe verschwindet für alle Mitglieder, mit allen Daten. Das lässt sich in der App nicht rückgängig machen; auf dem Server entsteht vorher automatisch eine Sicherung. Zur Bestätigung den Gruppennamen eingeben:', delgrp_ok: 'Endgültig löschen', delgrp_done: 'Gruppe „{name}“ gelöscht.',
   danger_zone: 'Gefahrenzone', reset_btn: 'Gruppe leeren', reset_hint: 'Löscht alle Einträge, Spiele, das Archiv und das Protokoll. Mitglieder, Katalog und Einstellungen bleiben.', reset_title: 'Gruppe komplett leeren?', reset_text: 'Alle Einträge, alle archivierten Zeiträume mit Bezahlt-Markierungen und das Protokoll dieser Gruppe werden unwiderruflich gelöscht. Es entsteht automatisch eine Sicherung auf dem Server. Zur Bestätigung den Gruppennamen eingeben:', reset_ok: 'Alles löschen', reset_done: 'Die Gruppe wurde geleert.', audit_reset: '{a} hat die Gruppe geleert',
@@ -566,6 +608,48 @@ en: {
     g_none_time: 'There are no games here in this period. Earlier games are not gone.',
     g_show_all: 'Show all time',
     late_note: 'You can change or delete your own entries for 48 hours; after that only an admin can.',
+    tb_g_draw: 'Draw',
+    mail_sent_next: 'Open your inbox and tap the link in the email. It can take a minute or two.',
+    mail_sent_spam: 'Nothing there? Check your spam folder too and make sure the address is correct.',
+    mail_other: 'Different address',
+    you_owe: 'You owe {amount}.',
+    you_credit: 'You have {amount} credit.',
+    you_even: 'Your account is settled.',
+    del_done: 'Entry deleted.',
+    settle_done: 'Settled. In the archive you can now mark who has paid.',
+    reopen_done: 'Settlement undone.',
+    adm_title: 'Make {name} an admin?',
+    adm_text: 'Admins see all email addresses and can change entries and deposits, remove people and delete the whole group.',
+    logout_text: 'To sign in again you will need a new link by email.',
+    name_title: 'What is your name?',
+    name_text: 'This is the name the others in the group will see.',
+    name_same: '“{name}” already exists in this group. Something like “{name} M.” is easier to tell apart. Tap the button again to keep it.',
+    dup_title: 'Name already exists',
+    dup_text: 'The group already has “{name}”. Add another person with this name anyway?',
+    dup_ok: 'Add anyway',
+    many_btn: 'Several at once',
+    many_hint: 'One name per line. You will find the personal links in the member list afterwards.',
+    many_done: '{n} people added.',
+    many_dup: 'These names appear twice: {names}. Please change them or tap the button again.',
+    many_part: '{n} added, the rest are still in the field. {why}',
+    many_none: 'Please enter at least one name, with no more than 40 characters each.',
+    start_title: 'Next steps',
+    start_1: 'Check the catalogue: what is there and what does it cost?',
+    start_2: 'Add people or send the invitation link',
+    start_3: 'Make the first entry',
+    start_hide: 'Hide',
+    rm_net: 'No connection. Once you are back online, the member list shows whether {name} has already been removed. It is safe to try again.',
+    rm_done: '{name} is no longer in the group.',
+    g_draw: 'Draw',
+    g_draw_s: 'D',
+    g_draws: 'drawn: {n}',
+    g_legend_d: 'Points for a draw: {n}.',
+    g_draw_free: 'Nobody pays for drinks in a draw.',
+    g_zero: 'Please enter the result. Record a scoreless draw as 1:1.',
+    g_again: 'Rematch',
+    g_everyone: 'Everyone',
+    g_who: 'Person',
+    g_more_n: 'Show more ({n})',
     cash_opening_replace: 'Entered so far: {amount}. The new amount replaces it.',
     audit_payout_add: '{a} paid out credit to {r}: {amount}',
     audit_payout_delete: '{a} deleted a payout to {r}: {amount}',
@@ -590,7 +674,7 @@ en: {
     demote_ok: 'Give up rights',
     g_all: 'All games', g_all_sub: 'All categories together', g_cat_sub: 'All games in this category', g_pick_game: 'Choose a game', g_search: 'Search game or category', g_search_none: 'No game found.', g_who_m: 'Who is playing?', g_who_won: 'Who won?', g_order: 'Tap in finishing order, winner first', g_order_hint: 'Tapped wrong? Tap again to remove the person.', g_win1: '{name} wins', g_win_last: '{name} wins, {last} in place {n}', g_need2: 'Tap at least two people.', g_round_last: 'Last place pays for drinks', g_round_one: 'Someone pays for drinks', g_for_win: 'For the winner', g_for_all: 'Round for everyone', g_who_pays: 'Who pays?', g_pay_win: '{l} pays {n}× {d} for {w} ({a})', g_pay_guest: 'Guests do not pay, no drinks will be recorded.', g_booked_p: '{name} pays {d}', g_before: 'ahead of {l}', g_place: 'Place {n}', g_legend_m: 'P = games played, W = wins. {n} points per win. Tap a person for details.', g_legend_t: 'Overall view: this counts wins. Points are shown per category.', g_wins_n: '{n} wins', g_wins_1: '1 win', gm_title: 'Manage games', md_s_gadmin: 'Categories, games and scoring', gm_hint: 'Add, change or remove categories and games.', gm_info: 'Tap a game to change it. Games with results are only hidden when removed, the results stay.', gm_side: 'Two sides', gm_side_h: 'Side against side, with rounds won', gm_one: 'One winner', gm_one_h: 'Tap all players, then the winner', gm_rank: 'Ranking', gm_rank_h: '1st, 2nd, 3rd place and so on', gm_hidden: 'hidden', gm_add: '+ Game', gm_new: 'Add game', gm_edit: 'Change game', gm_sug: 'Suggestions', gm_name: 'Name', gm_name_ph: 'e.g. Yahtzee', gm_cat: 'Category', gm_kind: 'Scoring', gm_kind_used: 'There are already results, so the scoring stays as it is.', gm_remove: 'Remove', gm_rm_t: 'Remove “{name}”?', gm_rm_x: 'There are no results yet. The game will be deleted.', gm_hide_x: 'This game has results. It disappears from the selection, the results stay. You can show it again at any time.', gm_crm_x: 'The category is empty and will be deleted.', gm_cadd: '+ Category', gm_cnew: 'Add category', gm_cedit: 'Change category', gm_cph: 'e.g. Table games', gm_icon: 'Symbol', gm_i_target: 'Target', gm_i_die: 'Die', gm_i_cards: 'Cards', gm_i_ball: 'Ball', gm_i_games: 'Trophy', gm_change: 'Change', gm_up: 'Move {name} up', gm_none: 'No games yet.', gm_kits: 'Add ready-made categories', gm_saved: '{name} saved', gm_removed: '{name} removed', gm_hid: '{name} hidden', audit_game_type_edit: '{a} changed the game: {what}', audit_game_type_delete: '{a} deleted the game {what}', audit_game_group_add: '{a} added the game category {what}', audit_game_group_edit: '{a} renamed the game category: {what}', audit_game_group_delete: '{a} deleted the game category {what}', tb_g_choose: 'What are you playing?', tb_g_find: 'Search game', tb_g_nofind: 'No game found.', tb_g_change: 'Other game', tb_g_hm: 'Tap everyone who is playing', tb_g_hr: 'Tap in finishing order, winner first', tb_g_in: 'playing', tb_g_whowon: 'Who won?', tb_g_won: 'wins', tb_g_gone: 'This game is no longer available. Please choose another one.', tb_g_beat: 'ahead of {l}', g_name_need: 'Please enter a name.', 
     bad_amount: 'Please enter a valid amount.', bad_amount_short: 'Invalid amount.',
-  back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Paid', reset: 'Reset',
+  back_archive: 'Back to archive', period_line: 'Period: {from} to {to}', today_running: 'today (running)', settlement: 'Settlement', paid_on: 'paid on {d}', mark_paid: 'Mark as paid', reset: 'Reset',
   still_open: 'Still open', none_in_period: 'There were no {items} in this period.', single_entries: 'Individual entries', settle_btn: 'Settle {period}', undo_btn: 'Undo last settlement',
   running: 'running', to_today: 'today', paid_of: '{p} of {n} paid', view: 'View',
   reopen_title: 'Undo settlement', reopen_text: '“{last}” becomes the running period again, with its name from before the settlement. The current period “{cur}” is dissolved. Its entries ({n}, total {sum}) move into the reopened period. Paid markers of both periods are reset because the amounts change.', reopen_ok: 'Undo',
@@ -611,7 +695,7 @@ en: {
   audit_pay: '{a} marked {r} as paid for “{season}” ({amount})', audit_unpay: '{a} withdrew the paid mark of {r} for “{season}”', audit_account_delete: '{a} deleted their account',
   devices: 'Signed-in devices', this_device: 'this device', unknown_device: 'Unknown device', signed_in_at: 'signed in on {d}', last_used: 'last active {d}', sign_out: 'Sign out', sign_out_others: 'Sign out all other devices', signed_out_n: '{n} devices signed out.', devices_note: 'A sign-in only ends after 30 days without use. Lost a device? Sign it out here right away.', no_other_devices: 'No other devices are signed in.',
   privacy: 'Privacy', close: 'Close',
-  privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in until you have not used the app for 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, earlier log lines remain unchanged.\n\nFor information or questions, contact an admin of your group.',
+  privacy_text: 'This app is run privately by the operators of this installation. It stores your email address, your name, your groups, the entries (with an optional location) and a log of actions in each group.\n\nThe data is only used for signing in by link and for settling up within the group. All members of a group see the names, entries and log of that group; admins also see the members’ email addresses.\n\nSign-in links are sent through an email service, and the site may be delivered through a service such as Cloudflare. A cookie keeps you signed in until you have not used the app for 30 days. There are no ads, no tracking and no analytics.\n\nDatabase backups are kept for a limited time (14 days by default). If you delete your account, your email address and name are removed; your entries stay for settling up and appear as “Deleted account”, in the log as well. If an amount is still open in a group, your name stays in the log of that group.\n\nFor information or questions, contact an admin of your group.',
   delete_btn: 'Delete account', delete_title: 'Really delete your account?', delete_text: 'Your email address and name are removed, you leave all groups and are signed out. Your entries remain as “Deleted account”. This cannot be undone.', delete_label: 'Enter your email address to confirm:', delete_done: 'Your account has been deleted.',
   delgrp_btn: 'Delete group', delgrp_hint: 'Deletes the group with all entries, catalog, archive, accounts, invitations and log. Members keep their accounts; they are just no longer in this group.', delgrp_title: 'Permanently delete the group “{name}”?', delgrp_text: 'The group disappears for all members, with all its data. This cannot be undone in the app; a backup is created on the server beforehand. Enter the group name to confirm:', delgrp_ok: 'Delete permanently', delgrp_done: 'Group “{name}” deleted.',
   danger_zone: 'Danger zone', reset_btn: 'Clear group', reset_hint: 'Deletes all entries, games, the archive and the log. Members, catalog and settings are kept.', reset_title: 'Clear the whole group?', reset_text: 'All entries, all archived periods with their paid marks and the log of this group will be deleted permanently. A backup is created on the server automatically. To confirm, enter the group name:', reset_ok: 'Delete everything', reset_done: 'The group has been cleared.', audit_reset: '{a} cleared the group',
@@ -754,6 +838,48 @@ it: {
     g_none_time: 'In questo periodo qui non ci sono partite. Quelle precedenti non sono andate perse.',
     g_show_all: 'Mostra tutto',
     late_note: 'Puoi modificare o eliminare le tue voci per 48 ore; dopo può farlo solo un amministratore.',
+    tb_g_draw: 'Pareggio',
+    mail_sent_next: 'Apri la tua casella e tocca il link nell’e-mail. Può volerci un minuto o due.',
+    mail_sent_spam: 'Non è arrivato nulla? Controlla anche la cartella spam e verifica che l’indirizzo sia corretto.',
+    mail_other: 'Altro indirizzo',
+    you_owe: 'Devi {amount}.',
+    you_credit: 'Hai {amount} di credito.',
+    you_even: 'Il tuo conto è in pari.',
+    del_done: 'Voce eliminata.',
+    settle_done: 'Conteggio chiuso. Nell’archivio puoi ora segnare chi ha pagato.',
+    reopen_done: 'Conteggio annullato.',
+    adm_title: 'Rendere {name} amministratore?',
+    adm_text: 'Gli amministratori vedono tutti gli indirizzi e-mail e possono modificare voci e versamenti, rimuovere persone ed eliminare l’intero gruppo.',
+    logout_text: 'Per accedere di nuovo ti servirà un nuovo link via e-mail.',
+    name_title: 'Come ti chiami?',
+    name_text: 'Gli altri nel gruppo ti vedranno con questo nome.',
+    name_same: '«{name}» esiste già in questo gruppo. Per distinguersi meglio va bene ad esempio «{name} M.». Tocca di nuovo il pulsante per mantenerlo.',
+    dup_title: 'Il nome esiste già',
+    dup_text: 'Nel gruppo c’è già «{name}». Aggiungere comunque un’altra persona con questo nome?',
+    dup_ok: 'Aggiungi comunque',
+    many_btn: 'Più persone insieme',
+    many_hint: 'Un nome per riga. Troverai i link personali nell’elenco dei membri.',
+    many_done: '{n} persone aggiunte.',
+    many_dup: 'Questi nomi sono doppi: {names}. Modificali o tocca di nuovo il pulsante.',
+    many_part: '{n} aggiunte, le altre sono ancora nel campo. {why}',
+    many_none: 'Inserisci almeno un nome, al massimo 40 caratteri ciascuno.',
+    start_title: 'Prossimi passi',
+    start_1: 'Controlla il catalogo: cosa c’è e quanto costa?',
+    start_2: 'Aggiungi persone o invia il link d’invito',
+    start_3: 'Inserisci la prima voce',
+    start_hide: 'Nascondi',
+    rm_net: 'Nessuna connessione. Quando torni online, l’elenco dei membri mostra se {name} è già stato rimosso. Puoi riprovare senza rischi.',
+    rm_done: '{name} non fa più parte del gruppo.',
+    g_draw: 'Pareggio',
+    g_draw_s: 'N',
+    g_draws: 'pareggi: {n}',
+    g_legend_d: 'Punti in caso di pareggio: {n}.',
+    g_draw_free: 'In caso di pareggio nessuno paga le bevande.',
+    g_zero: 'Inserisci il risultato. Un pareggio senza punti va inserito come 1:1.',
+    g_again: 'Rivincita',
+    g_everyone: 'Tutte le persone',
+    g_who: 'Persona',
+    g_more_n: 'Mostra altre ({n})',
     cash_opening_replace: 'Finora inserito: {amount}. Il nuovo importo lo sostituisce.',
     audit_payout_add: '{a} ha pagato il credito a {r}: {amount}',
     audit_payout_delete: '{a} ha eliminato un pagamento a {r}: {amount}',
@@ -778,7 +904,7 @@ it: {
     demote_ok: 'Rinuncia',
     g_all: 'Tutti i giochi', g_all_sub: 'Tutte le categorie insieme', g_cat_sub: 'Tutti i giochi della categoria', g_pick_game: 'Scegli un gioco', g_search: 'Cerca gioco o categoria', g_search_none: 'Nessun gioco trovato.', g_who_m: 'Chi gioca?', g_who_won: 'Chi ha vinto?', g_order: 'Tocca in ordine d’arrivo, prima chi ha vinto', g_order_hint: 'Hai sbagliato? Tocca di nuovo per togliere la persona.', g_win1: '{name} vince', g_win_last: '{name} vince, {last} al posto {n}', g_need2: 'Tocca almeno due persone.', g_round_last: 'L’ultimo paga le bevande', g_round_one: 'Qualcuno paga le bevande', g_for_win: 'Per chi vince', g_for_all: 'Un giro per tutti', g_who_pays: 'Chi paga?', g_pay_win: '{l} paga {n}× {d} per {w} ({a})', g_pay_guest: 'Gli ospiti non pagano, non viene registrata nessuna bevanda.', g_booked_p: '{name} paga {d}', g_before: 'davanti a {l}', g_place: 'Posto {n}', g_legend_m: 'G = partite giocate, V = vittorie. {n} punti per vittoria. Tocca una persona per i dettagli.', g_legend_t: 'Vista totale: qui contano le vittorie. I punti sono divisi per categoria.', g_wins_n: '{n} vittorie', g_wins_1: '1 vittoria', gm_title: 'Gestisci giochi', md_s_gadmin: 'Categorie, giochi e punteggio', gm_hint: 'Aggiungi, modifica o rimuovi categorie e giochi.', gm_info: 'Tocca un gioco per modificarlo. I giochi con risultati vengono solo nascosti, i risultati restano.', gm_side: 'Due lati', gm_side_h: 'Un lato contro l’altro, con i round vinti', gm_one: 'Un vincitore', gm_one_h: 'Tocca tutti i giocatori, poi chi ha vinto', gm_rank: 'Classifica', gm_rank_h: '1º, 2º, 3º posto e così via', gm_hidden: 'nascosto', gm_add: '+ Gioco', gm_new: 'Aggiungi gioco', gm_edit: 'Modifica gioco', gm_sug: 'Suggerimenti', gm_name: 'Nome', gm_name_ph: 'ad es. Yahtzee', gm_cat: 'Categoria', gm_kind: 'Punteggio', gm_kind_used: 'Ci sono già risultati, quindi il punteggio resta com’è.', gm_remove: 'Rimuovi', gm_rm_t: 'Rimuovere «{name}»?', gm_rm_x: 'Non ci sono ancora risultati. Il gioco verrà eliminato.', gm_hide_x: 'Questo gioco ha dei risultati. Sparisce dalla scelta, i risultati restano. Puoi mostrarlo di nuovo quando vuoi.', gm_crm_x: 'La categoria è vuota e verrà eliminata.', gm_cadd: '+ Categoria', gm_cnew: 'Aggiungi categoria', gm_cedit: 'Modifica categoria', gm_cph: 'ad es. Giochi da tavolo', gm_icon: 'Simbolo', gm_i_target: 'Bersaglio', gm_i_die: 'Dado', gm_i_cards: 'Carte', gm_i_ball: 'Palla', gm_i_games: 'Coppa', gm_change: 'Modifica', gm_up: 'Sposta su {name}', gm_none: 'Ancora nessun gioco.', gm_kits: 'Aggiungi categorie pronte', gm_saved: '{name} salvato', gm_removed: '{name} rimosso', gm_hid: '{name} nascosto', audit_game_type_edit: '{a} ha modificato il gioco: {what}', audit_game_type_delete: '{a} ha eliminato il gioco {what}', audit_game_group_add: '{a} ha aggiunto la categoria di giochi {what}', audit_game_group_edit: '{a} ha rinominato la categoria di giochi: {what}', audit_game_group_delete: '{a} ha eliminato la categoria di giochi {what}', tb_g_choose: 'A cosa giocate?', tb_g_find: 'Cerca gioco', tb_g_nofind: 'Nessun gioco trovato.', tb_g_change: 'Altro gioco', tb_g_hm: 'Tocca tutti quelli che giocano', tb_g_hr: 'Tocca in ordine d’arrivo, prima chi ha vinto', tb_g_in: 'gioca', tb_g_whowon: 'Chi ha vinto?', tb_g_won: 'vince', tb_g_gone: 'Questo gioco non c’è più. Scegline un altro.', tb_g_beat: 'davanti a {l}', g_name_need: 'Inserisci un nome.', 
     bad_amount: 'Inserisci un importo valido.', bad_amount_short: 'Importo non valido.',
-  back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Pagato', reset: 'Reimposta',
+  back_archive: 'Torna all’archivio', period_line: 'Periodo: dal {from} al {to}', today_running: 'oggi (in corso)', settlement: 'Conteggio', paid_on: 'pagato il {d}', mark_paid: 'Segna come pagato', reset: 'Reimposta',
   still_open: 'Ancora aperto', none_in_period: 'In questo periodo non c’erano {items}.', single_entries: 'Singole voci', settle_btn: 'Chiudi {period}', undo_btn: 'Annulla ultimo conteggio',
   running: 'in corso', to_today: 'oggi', paid_of: '{p} su {n} pagati', view: 'Apri',
   reopen_title: 'Annulla conteggio', reopen_text: '«{last}» torna a essere il periodo in corso, con il nome precedente al conteggio. Il periodo attuale «{cur}» viene sciolto. Le sue voci ({n}, in totale {sum}) passano al periodo riaperto. I segni di pagamento di entrambi i periodi vengono azzerati perché gli importi cambiano.', reopen_ok: 'Annulla conteggio',
@@ -799,7 +925,7 @@ it: {
   audit_pay: '{a} ha segnato {r} come pagato per «{season}» ({amount})', audit_unpay: '{a} ha annullato il pagamento di {r} per «{season}»', audit_account_delete: '{a} ha eliminato il proprio account',
   devices: 'Dispositivi connessi', this_device: 'questo dispositivo', unknown_device: 'Dispositivo sconosciuto', signed_in_at: 'accesso il {d}', last_used: 'ultima attività {d}', sign_out: 'Esci', sign_out_others: 'Disconnetti tutti gli altri dispositivi', signed_out_n: '{n} dispositivi disconnessi.', devices_note: 'Un accesso termina solo dopo 30 giorni senza utilizzo. Hai perso un dispositivo? Disconnettilo subito qui.', no_other_devices: 'Nessun altro dispositivo connesso.',
   privacy: 'Privacy', close: 'Chiudi',
-  privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso finché non passano 30 giorni senza usare l’app. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», le righe del registro precedenti restano invariate.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
+  privacy_text: 'Questa app è gestita privatamente dagli operatori di questa installazione. Vengono salvati il tuo indirizzo e-mail, il tuo nome, i tuoi gruppi, le voci (con luogo facoltativo) e un registro delle operazioni di ogni gruppo.\n\nI dati servono solo per l’accesso tramite link e per i conteggi all’interno del gruppo. Tutti i membri di un gruppo vedono nomi, voci e registro di quel gruppo; gli amministratori vedono anche gli indirizzi e-mail dei membri.\n\nI link di accesso vengono inviati tramite un servizio e-mail e il sito può essere distribuito tramite un servizio come Cloudflare. Un cookie ti mantiene connesso finché non passano 30 giorni senza usare l’app. Nessuna pubblicità, nessun tracciamento, nessuna analisi.\n\nI backup del database vengono conservati per un tempo limitato (di norma 14 giorni). Se elimini il tuo account, indirizzo e-mail e nome vengono rimossi; le tue voci restano per i conteggi e compaiono come «Account eliminato», anche nel registro. Se in un gruppo c’è ancora un importo aperto, il tuo nome resta nel registro di quel gruppo.\n\nPer informazioni o domande rivolgiti a un amministratore del tuo gruppo.',
   delete_btn: 'Elimina account', delete_title: 'Eliminare davvero l’account?', delete_text: 'Il tuo indirizzo e-mail e il tuo nome vengono rimossi, lasci tutti i gruppi e vieni disconnesso. Le tue voci restano come «Account eliminato». L’operazione non è reversibile.', delete_label: 'Per confermare inserisci il tuo indirizzo e-mail:', delete_done: 'Il tuo account è stato eliminato.',
   delgrp_btn: 'Elimina gruppo', delgrp_hint: 'Elimina il gruppo con tutte le voci, catalogo, archivio, conti, inviti e registro. I membri mantengono il loro account, semplicemente non fanno più parte di questo gruppo.', delgrp_title: 'Eliminare definitivamente il gruppo «{name}»?', delgrp_text: 'Il gruppo scompare per tutti i membri, con tutti i dati. Non si può annullare nell’app; prima viene creato automaticamente un backup sul server. Per confermare inserisci il nome del gruppo:', delgrp_ok: 'Elimina definitivamente', delgrp_done: 'Gruppo «{name}» eliminato.',
   danger_zone: 'Zona pericolosa', reset_btn: 'Svuota gruppo', reset_hint: 'Elimina tutte le voci, le partite, l’archivio e il registro. Membri, catalogo e impostazioni restano.', reset_title: 'Svuotare l’intero gruppo?', reset_text: 'Tutte le voci, tutti i periodi archiviati con i segni di pagamento e il registro di questo gruppo verranno eliminati definitivamente. Sul server viene creato automaticamente un backup. Per confermare, inserisci il nome del gruppo:', reset_ok: 'Elimina tutto', reset_done: 'Il gruppo è stato svuotato.', audit_reset: '{a} ha svuotato il gruppo',
@@ -842,10 +968,11 @@ const toCents = (v) => {
 const money = (c) => (c / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ',');
 // Hinweis „nicht doppelt gebucht“: hängt sich an die Erfolgsmeldung, die gleich danach kommt, sonst würde sie ihn überdecken
 const withTwice = (m) => { const on = toast.twice && Date.now() - toast.twice < 2000; toast.twice = 0; return on ? m.replace(/[^.!?]$/, '$&.') + ' ' + t('net_twice') : m; };
-function toastUndo(msg, fn) {
+function toastUndo(msg, fn, more) {
   msg = withTwice(msg);
-  const el = $('#toast'); el.innerHTML = `${esc(msg)} <button class="ghost small" id="undoBtn" style="color:inherit;border-color:currentColor;margin-left:8px">${esc(t('undo'))}</button>`;
+  const el = $('#toast'); el.innerHTML = `${esc(msg)} <button class="ghost small" id="undoBtn" style="color:inherit;border-color:currentColor;margin-left:8px">${esc(t('undo'))}</button>${more ? ` <button class="ghost small" id="moreBtn" style="color:inherit;border-color:currentColor;margin-left:8px">${esc(more[0])}</button>` : ''}`;
   el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 7000);
+  if (more) $('#moreBtn').onclick = () => { el.style.display = 'none'; clearTimeout(toast.h); more[1](); };
   $('#undoBtn').onclick = () => { el.style.display = 'none'; clearTimeout(toast.h); fn(); };
 }
 function toast(m) { m = withTwice(m); const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
@@ -949,7 +1076,7 @@ function addSheet() {
   if (!state.types.length) return toast(t('catalog_empty'));
   const me = state.me.id, q = quickType(), it = T();
   if (state.club.self_only) {
-    openDialog(`<h2 style="margin-top:0">${esc(t('md_what'))}</h2><div class="mtiles">${[...state.types].sort((a, b) => (b === q) - (a === q)).map(x => `<button type="button" data-ty="${x.id}" class="${x === q ? 'go' : ''}"><small>${x === q ? esc(t('md_usual')) : ''}</small><span><b>${esc(x.name)}</b>${eur(x.amount_cents)}</span></button>`).join('')}</div>
+    openDialog(`<h2 style="margin-top:0">${esc(t('md_what'))}</h2><div class="mtiles">${[...state.types].sort((a, b) => (b === q) - (a === q)).map(x => `<button type="button" data-ty="${x.id}" class="${x === q ? 'go' : ''}"><small>${x === q && state.club.usual && x.id === state.club.quick_type_id ? esc(t('md_usual')) : ''}</small><span><b>${esc(x.name)}</b>${eur(x.amount_cents)}</span></button>`).join('')}</div>
       <p style="margin-bottom:0"><button type="button" class="ghost" id="mother">${esc(t('md_other'))}</button></p>`, t('close'), () => {});
     document.querySelectorAll('#dlg [data-ty]').forEach(b => b.onclick = () => { $('#dlg').close(); quickAdd(me, state.types.find(x => x.id === Number(b.dataset.ty))); });
     $('#mother').onclick = () => { $('#dlg').close(); giveDialog(me); };
@@ -959,7 +1086,7 @@ function addSheet() {
     <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(q)}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
-    () => dact(() => capi('POST', '/penalties', { receiver_id: Number($('#gp').value), type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
+    () => dact(() => give(Number($('#gp').value))));
 }
 
 // Als App geöffnet? (vom Startbildschirm bzw. als eigenes Fenster)
@@ -1013,7 +1140,8 @@ async function request(method, url, body, key) {
 }
 /*END-API*/
 /*LOGOUT*/
-async function doLogout() { try { await api('POST', '/api/logout'); } catch (e) { if (e.status !== 401) return toast(e.message); } state.me = null; renderLogin(); }
+const doLogout = () => openDialog(`<h2 style="margin-top:0">${esc(t('logout'))}?</h2><p>${esc(t('logout_text'))}</p>`, t('logout'), logoutNow);
+async function logoutNow() { try { await api('POST', '/api/logout'); } catch (e) { if (e.status !== 401) return e.message; } state.me = null; renderLogin(); }
 /*END-LOGOUT*/
 
 const state = { cfg: { appName: 'Gruppenkasse' }, me: null, clubId: null, club: null, users: [], types: [], allTypes: [], penalties: [], seasons: [], tab: 'board', seasonView: null, screen: 'login', q: '', sort: (['sum', 'first', 'last'].includes(LS.get('sort')) ? LS.get('sort') : 'sum') };
@@ -1058,6 +1186,9 @@ async function boot() {
   if (!ask) return;
   if (!['app', 'welcome', 'claim'].includes(state.screen)) return LS.set('pendingJoin', pj); // Netz weg oder abgemeldet: beim nächsten Mal fragen
   // Ein Einladungslink allein genügt nicht zum Beitreten, er könnte von irgendwem stammen
+  joinDialog(ask, pj);
+}
+function joinDialog(ask, pj) {
   openDialog(`<h2 style="margin-top:0">${esc(t('join_ask'))}</h2><p style="font-size:1.2em;font-weight:700;overflow-wrap:anywhere">${esc(ask.club_name)}</p><p class="sub">${esc(t('join_ask_note'))}</p>`, t('join'), async () => {
     try { const r = await api('POST', '/api/join', { code: pj }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); enter(); }
     catch (e) { if (e.status !== 401) return e.message; LS.set('pendingJoin', pj); renderLogin(); } // Einladung für die neue Anmeldung merken
@@ -1092,7 +1223,18 @@ async function enter() {
   state.tab = 'board'; state.seasonView = null; state.q = ''; state.penN = 1000; state.logN = 500;
   try { if (await load() === false) return; } catch (e) { if (e.status === 401) return renderLogin(); if (!e.net) toast(e.message); return renderOffline(); }
   if (state.club.claimable && state.club.claimable.length) return renderClaim();
-  render();
+  render(); askName();
+}
+// Neue Konten heißen zunächst wie der Teil vor dem @. Einmal nach dem richtigen Namen fragen.
+const sameName = (n, not) => (state.users || []).some(u => u.id !== not && norm(u.name).trim() === norm(n).trim());
+function askName() {
+  const me = state.me, key = 'named_' + me.id;
+  if (me.name !== me.email.split('@')[0].slice(0, 40) || LS.get(key) || $('#dlg').open || mineUser().name !== me.name) return;
+  LS.set(key, '1'); let sure = '';
+  openDialog(`<h2 style="margin-top:0">${esc(t('name_title'))}</h2><p class="sub">${esc(t('name_text'))}</p><label for="nn">${esc(t('person_name_ph'))}</label><input id="nn" maxlength="40" autocomplete="name" value="${esc(me.name)}">`, t('save'),
+    () => dact(() => api('PATCH', '/api/me', { name: $('#nn').value })),
+    () => { const n = $('#nn').value.trim(); if (!n || !sameName(n, me.id) || sure === n) return ''; sure = n; return t('name_same', { name: n }); });
+  $('#nn').select();
 }
 
 // Nach dem Beitritt über den allgemeinen Link: „Wer bist du?“ aus den noch nicht angemeldeten Personen der Gruppe
@@ -1194,7 +1336,7 @@ function renderOffline() {
   clearTimeout(offlineTimer); offlineTimer = setTimeout(again, 5000);
 }
 
-async function renderLogin() {
+async function renderLogin(typed = '') {
   applyBrand();
   state.screen = 'login';
   const claim = LS.get('pendingClaim') || '';
@@ -1221,13 +1363,16 @@ async function renderLogin() {
     <p class="err" id="le">${esc(claimBad ? t('claim_invalid') : inviteBad)}</p><button class="btn">${esc(t('send_link'))}</button></form>
     <p class="sub" style="text-align:center;margin-top:24px"><a href="#" data-privacy>${esc(t('privacy'))}</a></p></div>`;
   bindLang();
+  if (typeof typed === 'string' && typed) { $('#em').value = typed; $('#em').focus(); }
   $('#lf').onsubmit = async (e) => {
     e.preventDefault();
     const mail = $('#em').value, btn = $('#lf button'); if (btn.disabled) return; // Doppeltipp
     btn.disabled = true;
     const invite = pending || ($('#ic') ? $('#ic').value.trim() : '');
     try { await api('POST', '/api/login', { email: mail, invite, claim: claimInfo ? claim : '' });
-      $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${tHtml('mail_sent_text', { mail: `<b>${esc(mail)}</b>` })}</p></div>`;
+      $('#app').innerHTML = `<div class="login"><h1>${esc(t('mail_sent_title'))}</h1><p>${tHtml('mail_sent_text', { mail: `<b style="overflow-wrap:anywhere">${esc(mail)}</b>` })}</p>
+        <p>${esc(t('mail_sent_next'))}</p><p class="sub">${esc(t('mail_sent_spam'))}</p><p><button class="ghost" id="mother">${esc(t('mail_other'))}</button></p></div>`;
+      const code = $('#ic') ? '' : invite; $('#mother').onclick = async () => { await renderLogin(mail); if ($('#ic')) $('#ic').value = code; };
     } catch (er) {
       // Nur eine ungültige Einladung wird vergessen. Bei einem Tippfehler in der Adresse oder ohne Netz bleibt sie erhalten.
       if (pending && er.data && er.data.bad_invite) { LS.del('pendingJoin'); await renderLogin(); $('#em').value = mail; } else btn.disabled = false;
@@ -1309,7 +1454,7 @@ function renderWelcome() {
     catch (er) { toast(er.message); } }); };
   $('#jf').onsubmit = async (e) => { e.preventDefault();
     const code = $('#jc').value.trim().split('join=').pop().trim();
-    try { const r = await api('POST', '/api/join', { code }); state.me = await api('GET', '/api/me'); state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); await enter(); }
+    try { const r = await api('POST', '/api/join', { code, check: true }); if (r.member) { state.me = await api('GET', '/api/me'); state.clubId = r.club_id; await enter(); } else joinDialog(r, code); }
     catch (er) { toast(er.message); } };
 }
 
@@ -1370,6 +1515,18 @@ function sortUsers(list) {
 const countLine = () => { const n = state.users.length, r = state.users.filter(u => !u.pending).length;
   return t(n === 1 && r === 1 ? 'count_one' : r === n ? 'count_all' : 'count_line', { n, r }); };
 
+// Standard: der eigene Stand als ganzer Satz mit Knopf (in Modern gibt es dafür die Karte)
+function oweLine() {
+  const b = mineUser().balance_cents || 0;
+  return `<div class="notice" id="owe"><b>${esc(t(b < 0 ? 'you_owe' : b > 0 ? 'you_credit' : 'you_even', { amount: eur(Math.abs(b)) }))}</b><button class="btn" id="mdep">${esc(t('md_dep'))}</button></div>`;
+}
+// Neue Gruppe, in der noch nichts passiert ist: was als Nächstes zu tun ist (nur Admins)
+function startCard() {
+  if (!isAdmin() || state.users.length > 1 || state.penalties.length || LS.get('nostart_' + state.clubId)) return '';
+  return `<div class="notice" id="start" style="display:block"><b>${esc(t('start_title'))}</b><ol style="margin:8px 0;padding-left:20px">
+    <li><button class="who-link" data-tab="catalog" style="text-decoration:underline;vertical-align:top">${esc(t('start_1'))}</button></li><li><button class="who-link" data-tab="club" style="text-decoration:underline;vertical-align:top">${esc(t('start_2'))}</button></li><li>${esc(t('start_3'))}</li></ol>
+    <button class="ghost small" id="nostart">${esc(t('start_hide'))}</button></div>`;
+}
 function viewBoard() {
   const it = T(), me = state.me.id;
   // In Gruppen mit „nur eigene Einträge“ (z. B. Kaffee) steht die angemeldete Person immer ganz oben
@@ -1379,8 +1536,9 @@ function viewBoard() {
     <select id="sortsel" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>
     ${state.club.account_mode && isAdmin() && state.club.deposits_pending ? `<div class="notice"><span>${esc(t(state.club.deposits_pending === 1 ? 'acc_pending_1' : 'acc_pending_n', { n: state.club.deposits_pending }))}</span><button class="btn" id="pendbtn">${esc(t('acc_confirm'))}</button></div>` : ''}
     ${state.club.account_mode && isAdmin() && state.club.former_open ? `<div class="notice"><span>${esc(t(state.club.former_open === 1 ? 'former_1' : 'former_n', { n: state.club.former_open }))}</span><button class="btn" id="formbtn">${esc(t('former_btn'))}</button></div>` : ''}
-    ${modern() ? mineCard() : ''}<p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
+    ${startCard()}${modern() ? mineCard() : state.club.account_mode ? oweLine() : ''}<p class="sub" id="cnt">${esc(countLine())}</p><div id="list"></div>`;
   if (modern()) $('#cnt').before($('#q').closest('.filterrow')); // Filter gehört zur Liste, nicht über die eigene Karte
+  if ($('#start')) { $('#nostart').onclick = () => { LS.set('nostart_' + state.clubId, '1'); $('#start').remove(); }; document.querySelectorAll('#start [data-tab]').forEach(b => b.onclick = () => goTab(b.dataset.tab, true)); }
   if ($('#mdep')) $('#mdep').onclick = () => depositDialog(me, Math.max(0, -(mineUser().balance_cents || 0)));
   if ($('#mgive')) $('#mgive').onclick = () => giveDialog(me);
   if ($('#pendbtn')) $('#pendbtn').onclick = pendingDialog;
@@ -1579,7 +1737,13 @@ function giveDialog(receiverId) {
     <label for="gt">${esc(t('choice'))}</label><select id="gt">${typeOptions(quickType())}</select>
     <label for="gq">${esc(t('quantity'))}</label><input id="gq" type="number" inputmode="numeric" min="1" max="99" step="1" value="1">
     <label for="gl">${esc(t('place_opt'))}</label><input id="gl" maxlength="100" placeholder="${esc(t('place_ph'))}">`, t('enter'),
-    () => dact(() => capi('POST', '/penalties', { receiver_id: receiverId, type_id: Number($('#gt').value), quantity: Number($('#gq').value) || 1, location: $('#gl').value })));
+    () => dact(() => give(receiverId)));
+}
+// Eintrag aus dem offenen Fenster speichern, danach kurz bestätigen und „Rückgängig“ anbieten
+async function give(receiver_id) {
+  const ty = state.types.find(x => x.id === Number($('#gt').value)) || { name: '' }, n = Number($('#gq').value) || 1;
+  const r = await capi('POST', '/penalties', { receiver_id, type_id: ty.id, quantity: n, location: $('#gl').value });
+  toastUndo(t('quick_done', { name: (n > 1 ? n + '× ' : '') + ty.name }), () => act(async () => { await capi('DELETE', '/penalties/' + r.id); toast(t('undone')); }));
 }
 
 // Beim Konto pro Person ändern und löschen Mitglieder nur 48 Stunden lang (der Server prüft es)
@@ -1588,7 +1752,7 @@ const penRow = (p, del, byDay) => `<div class="row">${penIcon(p)}<div class="gro
   <div class="name">${esc(p.receiver_name)}: ${p.quantity > 1 ? p.quantity + '× ' : ''}${esc(p.type_name)}</div>
   <div class="sub">${esc(t('by_line', { name: p.giver_name, when: byDay ? clock(p.created_at) : when(p.created_at) }))}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
   <div class="sum">${eur(p.amount_cents)}</div>
-  ${del && !p.game_id ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
+  ${del && p.game_id && !state.club.games ? `<div class="btns"><button class="danger small" data-gx="${p.game_id}">${esc(t('g_del'))}</button></div>` : ''}${del && !p.game_id ? `<div class="btns"><button class="ghost small" data-edit="${p.id}">${esc(t('edit_btn'))}</button><button class="danger small" data-del="${p.id}" aria-label="${esc(t('del_aria'))}">${esc(t('delete'))}</button></div>` : ''}</div>`;
 
 function editDialog(p) {
   const opts = state.types.some(x => x.id === p.type_id) ? state.types : [{ id: p.type_id, name: p.type_name, amount_cents: p.amount_cents / p.quantity }, ...state.types];
@@ -1612,7 +1776,8 @@ function viewLog() {
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDialog(state.penalties.find(x => x.id === Number(b.dataset.edit))));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () =>
       openDialog(`<h2 style="margin-top:0">${esc(t('del_title'))}</h2><p class="sub">${esc(t('del_text'))}</p>`, t('delete'),
-        () => dact(() => capi('DELETE', '/penalties/' + b.dataset.del))));
+        () => dact(async () => { await capi('DELETE', '/penalties/' + b.dataset.del); toast(t('del_done')); })));
+    document.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => delGame(b.dataset.gx));
   };
   filterBox(draw); draw();
 }
@@ -1761,7 +1926,7 @@ function reopenDialog() {
   const c = curSeason(), last = state.seasons.find(x => x.closed_at);
   openDialog(`<h2 style="margin-top:0">${esc(t('reopen_title'))}</h2>
     <p class="sub">${esc(t('reopen_text', { last: last.name, cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>`, t('reopen_ok'),
-    () => dact(async () => { await capi('POST', '/seasons/reopen', { season_id: c.id }); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/reopen', { season_id: c.id }); state.seasonView = null; toast(t('reopen_done')); }));
 }
 
 function settleDialog() {
@@ -1771,9 +1936,24 @@ function settleDialog() {
     <p class="sub">${esc(t('settle_text', { cur: c.name, n: nItems(c.count), sum: eur(c.total_cents) }))}</p>
     <label for="sc">${esc(t('settle_closed_name'))}</label><input id="sc" maxlength="60" value="${esc(c.name)}">
     <label for="sn">${esc(t('settle_new_name'))}</label><input id="sn" maxlength="60" value="${esc(next)}" placeholder="${esc(t('settle_ph', { period: it.term_period, year: new Date().getFullYear() + 1 }))}">`, t('settle_ok'),
-    () => dact(async () => { await capi('POST', '/seasons/close', { season_id: c.id, closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; }));
+    () => dact(async () => { await capi('POST', '/seasons/close', { season_id: c.id, closed_name: $('#sc').value, new_name: $('#sn').value }); state.seasonView = null; toast(t('settle_done')); }));
 }
 
+// Mehrere Personen ohne Anmeldung auf einmal: ein Name pro Zeile. Bricht es ab, bleiben die übrigen Namen im Feld.
+function manyDialog() {
+  let sure = '';
+  const lines = () => $('#mn').value.split('\n').map(x => x.trim()).filter(Boolean);
+  openDialog(`<h2 style="margin-top:0">${esc(t('many_btn'))}</h2><p class="sub">${esc(t('many_hint'))}</p><textarea id="mn" rows="8" style="width:100%;box-sizing:border-box" aria-label="${esc(t('many_btn'))}"></textarea>`, t('add'), async () => {
+    const l = lines(), n = l.length;
+    try { while (l.length) { await capi('POST', '/people', { name: l[0] }); l.shift(); if ($('#mn')) $('#mn').value = l.join('\n'); } }
+    catch (e) { if (n > l.length) refreshAll(); return n > l.length ? t('many_part', { n: n - l.length, why: e.message }) : e.message; }
+    toast(t('many_done', { n })); refreshAll();
+  }, () => {
+    const l = lines(), dup = [...new Set(l.filter((x, i) => sameName(x) || l.findIndex(y => norm(y) === norm(x)) !== i))];
+    if (!l.length || l.some(x => x.length > 40)) return t('many_none');
+    if (!dup.length || sure === l.join('\n')) return ''; sure = l.join('\n'); return t('many_dup', { names: dup.join(', ') });
+  });
+}
 // Schalter wirken sofort; klappt das Speichern nicht, springt der Schalter zurück
 const flip = (el, body) => act(async () => {
   try { await capi('PATCH', '', body); saved('#' + el.id); }
@@ -1836,7 +2016,7 @@ function viewClub() {
         <div id="tbls" style="margin-top:10px"></div><p><button class="ghost small" id="tbadd">${esc(t('tbl_add'))}</button></p>` : ''}
       <h2>${esc(t('add_person'))}</h2>
       <p class="sub">${esc(t('add_person_hint'))}</p>
-      <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form>${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="apg" style="width:auto;flex:none"> ${esc(t('guest_as'))}</label>` : ''}
+      <form class="inline" id="apf"><input id="apn" maxlength="40" required placeholder="${esc(t('person_name_ph'))}" aria-label="${esc(t('person_name_ph'))}"><button class="btn">${esc(t('add'))}</button></form><p><button class="ghost small" id="apm">${esc(t('many_btn'))}</button></p>${c.games ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="apg" style="width:auto;flex:none"> ${esc(t('guest_as'))}</label>` : ''}
       <h2>${esc(t('members'))}</h2><p class="sub">${esc(countLine())}</p>
       <div class="filterrow"><select id="msort" aria-label="${esc(t('sort_aria'))}">${['sum', 'first', 'last'].map(k => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${esc(t('sort_' + k))}</option>`).join('')}</select></div>` + sortUsers(state.users).map(u => u.pending ? `<div class="row"><div class="grow">
         <div class="name">${esc(u.name)}<span class="badge">${esc(t(u.guest ? 'guest' : 'pending_badge'))}</span></div></div>
@@ -1874,7 +2054,10 @@ function viewClub() {
     $('#msort').onchange = (e) => { state.sort = e.target.value; LS.set('sort', state.sort); state.keep = keepFields(); viewClub(); restoreFields(); };
     const claimLink = (code) => `${location.origin}/?claim=${code}`;
     const codeOf = (id) => state.users.find(x => x.id === Number(id)).claim_code;
-    $('#apf').onsubmit = (e) => { e.preventDefault();
+    const manyBtn = $('#apm'); manyBtn.onclick = manyDialog;
+    $('#apf').onsubmit = (e, sure) => { e.preventDefault();
+      const nm = $('#apn').value.trim();
+      if (!sure && nm && sameName(nm)) return openDialog(`<h2 style="margin-top:0">${esc(t('dup_title'))}</h2><p>${esc(t('dup_text', { name: nm }))}</p>`, t('dup_ok'), () => { setTimeout(() => $('#apf') && $('#apf').onsubmit(e, true), 0); });
       const guest = !!($('#apg') && $('#apg').checked);
       once('person', '#apf button', () => act(async () => { const r = await capi('POST', '/people', { name: $('#apn').value, ...(guest ? { guest } : {}) });
         saved('#apn,#apg');
@@ -1901,19 +2084,22 @@ function viewClub() {
     document.querySelectorAll('[data-tre]').forEach(b => b.onclick = () => act(() => capi('PUT', `/users/${b.dataset.tre}/treasurer`, { is_treasurer: b.dataset.to === '1' })));
     document.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => Number(b.dataset.adm) === me.id && b.dataset.to === '0'
       ? openDialog(`<h2 style="margin-top:0">${esc(t('demote_title'))}</h2><p>${esc(t('demote_text'))}</p>`, t('demote_ok'), () => dact(() => capi('PUT', `/users/${me.id}/admin`, { is_admin: false })))
-      : act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: b.dataset.to === '1' })));
+      : b.dataset.to === '0' ? act(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: false }))
+      : openDialog(`<h2 style="margin-top:0">${esc(t('adm_title', { name: (state.users.find(x => x.id === Number(b.dataset.adm)) || {}).name }))}</h2><p>${esc(t('adm_text'))}</p>`, t('make_admin'), () => dact(() => capi('PUT', `/users/${b.dataset.adm}/admin`, { is_admin: true }))));
   }
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const self = Number(b.dataset.rm) === me.id, u = state.users.find(x => x.id === Number(b.dataset.rm));
     openDialog(self ? `<h2 style="margin-top:0">${esc(t('leave_title'))}</h2><p class="sub">${esc(t('leave_text', { name: c.name }))}</p>`
       : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>${u.pending ? '' : `<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rmn" style="width:auto;flex:none"> <span>${esc(t('rm_renew', { name: u.name }))}</span></label>`}`,
       self ? t('leave') : t('remove'), async () => {
+        // Bricht die Verbindung ab, ist unklar, ob es schon geklappt hat. Beim zweiten Versuch heißt „nicht gefunden“: erledigt.
+        const del = async (b) => { try { return await capi('DELETE', '/users/' + u.id, b); } catch (e) { if (e.net) throw new Error(t('rm_net', { name: u.name })); if (e.status === 404 && !self) { toast(t('rm_done', { name: u.name })); return {}; } throw e; } };
         const renew = $('#rmn') && $('#rmn').checked ? { new_invite: true } : {}, done = (r) => { if (r.new_invite) toast(t('rm_renewed', { tab: t('tab_group') })); };
-        let r; try { r = await capi('DELETE', '/users/' + u.id, renew); }
+        let r; try { r = await del(renew); }
         catch (e) { const d = e.data || {}; if (e.status !== 409 || d.balance_cents === undefined) return e.status === 401 ? renderLogin() : e.message;
           if (!$('#dlg').open) return t('rm_warn'); // Fenster schon zu: nur melden, keine Rückfrage aufdrängen
           return openDialog(`<h2 style="margin-top:0">${esc(t('rm_warn'))}</h2>${d.balance_cents ? `<p>${esc(t(d.balance_cents > 0 ? 'rm_credit' : 'rm_debt', { name: u.name, amount: eur(Math.abs(d.balance_cents)) }))}</p>` : ''}${d.waiting_cents ? `<p>${esc(t('rm_wait', { amount: eur(d.waiting_cents) }))}</p>` : ''}
-            <p class="sub">${esc(state.club.account_mode ? t('rm_tip_acc', { title: t('former_title') }) : t('rm_tip'))}${admin && d.balance_cents > 0 ? ' ' + esc(t('rm_tip_pay')) : ''}</p>`, t(self ? 'leave_force' : 'rm_force'), () => dact(async () => done(await capi('DELETE', '/users/' + u.id, { force: true, ...renew })))); }
+            <p class="sub">${esc(state.club.account_mode ? t('rm_tip_acc', { title: t('former_title') }) : t('rm_tip'))}${admin && d.balance_cents > 0 ? ' ' + esc(t('rm_tip_pay')) : ''}</p>`, t(self ? 'leave_force' : 'rm_force'), () => dact(async () => done(await del({ force: true, ...renew })))); }
         return dact(async () => done(r));
       });
   });
@@ -1982,7 +2168,7 @@ async function changesDialog() {
 
 // ---------- Spiele ----------
 // cat: 0 = alle Kategorien; type: 0 = alle Spiele der Kategorie
-const gs = { view: 'table', cat: null, type: 0, time: 'year' };
+const gs = { view: 'table', cat: null, type: 0, time: 'year', who: 0, n: 50 };
 const gName = (id) => (state.users.find(u => u.id === id) || {}).name || (state.games.names || {})[id] || '?';
 // Mitglieder und frühere Mitglieder, die in Spielen vorkommen
 const gPeople = () => [...new Set([...state.users.map(u => u.id), ...Object.keys(state.games.names || {}).map(Number)])];
@@ -1990,6 +2176,7 @@ const gSide = (ids) => ids.map(gName).join(' & ');
 // Bei „ein Sieger“ und „Reihenfolge“ steht der Sieger allein auf Seite a, alle anderen der Reihe nach auf Seite b
 const gWon = (g, uid) => (g.a.includes(uid) ? g.la > g.lb : g.lb > g.la);
 const gHas = (g, uid) => g.a.includes(uid) || g.b.includes(uid);
+const gTie = (g) => g.kind === 'side' && g.la === g.lb;
 const gAll = (g) => [...g.a, ...g.b];
 const gType = (id) => state.games.types.find(x => x.id === id);
 const gCat = (id) => state.games.groups.find(x => x.id === id);
@@ -1998,7 +2185,7 @@ const gCatOf = (g) => (gType(g.type_id) || {}).group_id;
 function gDuel(g, u, v) {
   if (!gHas(g, u) || !gHas(g, v)) return null;
   if (g.kind === 'rank') { const l = gAll(g); return l.indexOf(u) < l.indexOf(v); }
-  return g.a.includes(u) === g.a.includes(v) ? null : gWon(g, u);
+  return gTie(g) || g.a.includes(u) === g.a.includes(v) ? null : gWon(g, u);
 }
 // Gibt es die Auswahl nicht (andere Gruppe, gelöscht), gilt die Kategorie des letzten Spiels
 function gFix() {
@@ -2011,15 +2198,15 @@ function gFiltered(time = gs.time) {
   return state.games.list.filter(g => (gs.type ? g.type_id === gs.type : !gs.cat || gCatOf(g) === gs.cat) && new Date(g.at) >= from);
 }
 function gStat(uid, games) {
-  const my = games.filter(g => gHas(g, uid)), r = { id: uid, n: my.length, w: 0, lf: 0, la: 0, x180: 0, fin: 0, streak: 0 };
+  const my = games.filter(g => gHas(g, uid)), r = { id: uid, n: my.length, w: 0, d: 0, lf: 0, la: 0, x180: 0, fin: 0, streak: 0 };
   let run = 0;
   for (const g of my.slice().reverse()) {
     const inA = g.a.includes(uid), won = gWon(g, uid);
-    r.w += won; if (g.kind === 'side') { r.lf += inA ? g.la : g.lb; r.la += inA ? g.lb : g.la; }
+    r.w += won; r.d += gTie(g); if (g.kind === 'side') { r.lf += inA ? g.la : g.lb; r.la += inA ? g.lb : g.la; }
     run = won ? run + 1 : 0; r.streak = Math.max(r.streak, run);
     const x = (g.extra || {})[uid]; if (x) { r.x180 += x.n180 || 0; r.fin = Math.max(r.fin, x.fin || 0); }
   }
-  r.pts = r.w * state.club.win_points; r.q = r.n ? Math.round(r.w / r.n * 100) : 0; return r;
+  r.pts = r.w * state.club.win_points + r.d * Math.floor(state.club.win_points / 2); r.q = r.n ? Math.round(r.w / r.n * 100) : 0; return r;
 }
 // Auswahlfeld mit Suche, nach Kategorien gegliedert. whole: auch ganze Kategorien wählbar (für Tabelle und Liste)
 const gCol = (id) => { const i = state.games.groups.findIndex(x => x.id === id); return i < 0 ? 4 : [1, 0, 2, 3, 5][i % 5]; };
@@ -2061,17 +2248,21 @@ function drawGames() {
   const times = [['year', t('g_t_year')], ['30', t('g_t_30')], ['all', t('g_t_all')]];
   $('#view').innerHTML = `${gPicker(gs.cat, gs.type, true)}<button class="btn" id="gadd" style="width:100%">${esc(t('g_add'))}</button>
     <div class="seg">${[['table', 'g_table'], ['list', 'g_list'], ['best', 'g_best']].map(([k, l]) => `<button data-gv="${k}" aria-pressed="${gs.view === k}">${esc(t(l))}</button>`).join('')}</div>
-    <div class="filterrow"><select id="gfz" aria-label="${esc(t('g_time'))}" style="flex:1 1 0;max-width:none">${times.map(([v, x]) => `<option value="${v}" ${v === gs.time ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div id="gbody"></div>
+    <div class="filterrow"><select id="gfz" aria-label="${esc(t('g_time'))}" style="flex:1 1 0;max-width:none">${times.map(([v, x]) => `<option value="${v}" ${v === gs.time ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><select id="gfp" aria-label="${esc(t('g_who'))}" style="flex:1 1 0;max-width:none" hidden><option value="0">${esc(t('g_everyone'))}</option>${gPeople().filter(id => state.games.list.some(g => gHas(g, id))).map(id => [id, gName(id)]).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${id}" ${id === gs.who ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div id="gbody"></div>
     ${isAdmin() ? `<p style="margin-top:16px"><button class="ghost" id="gman">${esc(t('gm_title'))}</button></p>` : ''}`;
   bindPicker($('#view'), gs.cat, gs.type, true, (c, ty) => { gs.cat = c; gs.type = ty; drawGames(); });
-  $('#gadd').onclick = gameDialog;
+  $('#gadd').onclick = () => gameDialog();
   if ($('#gman')) $('#gman').onclick = openGameAdmin;
   document.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { gs.view = b.dataset.gv; document.querySelectorAll('[data-gv]').forEach(x => x.setAttribute('aria-pressed', x === b)); gBody(); });
+  if (gs.who && $('#gfp').value === '0') gs.who = 0; // andere Gruppe
+  $('#gfp').onchange = (e) => { gs.who = Number(e.target.value); gBody(); };
   $('#gfz').onchange = (e) => { gs.time = e.target.value; gBody(); };
   gBody();
 }
-function gBody() {
-  const games = gFiltered(), el = $('#gbody');
+const delGame = (id) => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => dact(async () => { await capi('DELETE', '/games/' + id); toast(t('g_deleted')); }));
+function gBody(more) {
+  if (more !== true) gs.n = 50;
+  const games = gFiltered(), el = $('#gbody'); $('#gfp').hidden = gs.view !== 'list';
   if (!games.length) {
     // Es gibt Spiele, nur nicht in diesem Zeitraum (z. B. am Jahresanfang)
     const older = gs.time !== 'all' && gFiltered('all').length;
@@ -2086,16 +2277,19 @@ function gBody() {
     el.innerHTML = st.map((x, i) => `<div class="row"><div class="sum zero" style="min-width:1.4em">${i + 1}</div><div class="grow"><button class="who-link name" data-gp="${x.id}">${esc(gName(x.id))}</button><div class="sub">${cats.map(c => esc(c.name) + ' ' + games.filter(g => gCatOf(g) === c.id && gHas(g, x.id) && gWon(g, x.id)).length).join(' · ')}</div></div><div class="sum" style="color:var(--ink)">${esc(t(x.w === 1 ? 'g_wins_1' : 'g_wins_n', { n: x.w }))}</div></div>`).join('') + `<p class="sub">${esc(t('g_legend_t'))}</p>`;
   } else if (gs.view === 'table') {
     el.innerHTML = `<table class="gt"><thead><tr><th></th><th class="l">${esc(t('g_player'))}</th>${['n', 'w'].map(k => `<th><abbr title="${esc(t('g_' + k + '_l'))}" style="text-decoration:none">${esc(t('g_' + k))}</abbr></th>`).join('')}${rounds ? `<th>${esc(t('g_legs'))}</th>` : ''}<th>${esc(t('g_pts'))}</th></tr></thead><tbody>
-      ${st.map((x, i) => `<tr class="${x.id === state.me.id ? 'me' : ''}"><td>${i + 1}</td><td class="l"><button class="who-link" data-gp="${x.id}" style="min-height:0"><span class="name">${esc(gName(x.id))}</span><div class="sub">${esc(t('g_quote', { p: x.q }))}</div></button></td><td>${x.n}</td><td>${x.w}</td>${rounds ? `<td>${x.lf}:${x.la}</td>` : ''}<td>${x.pts}</td></tr>`).join('')}</tbody></table>
-      <p class="sub">${esc(t(rounds ? 'g_legend' : 'g_legend_m', { n: state.club.win_points }))}</p>`;
+      ${st.map((x, i) => `<tr class="${x.id === state.me.id ? 'me' : ''}"><td>${i + 1}</td><td class="l"><button class="who-link" data-gp="${x.id}" style="min-height:0"><span class="name">${esc(gName(x.id))}</span><div class="sub">${esc(t('g_quote', { p: x.q }))}${x.d ? ' · ' + esc(t('g_draws', { n: x.d })) : ''}</div></button></td><td>${x.n}</td><td>${x.w}</td>${rounds ? `<td>${x.lf}:${x.la}</td>` : ''}<td>${x.pts}</td></tr>`).join('')}</tbody></table>
+      <p class="sub">${esc(t(rounds ? 'g_legend' : 'g_legend_m', { n: state.club.win_points }))}${games.some(gTie) ? ' ' + esc(t('g_legend_d', { n: Math.floor(state.club.win_points / 2) })) : ''}</p>`;
   } else if (gs.view === 'list') {
-    el.innerHTML = games.map(g => { const w = g.la > g.lb, note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && (g.kind === 'side' ? t('g_booked_r', { d: g.round }) : g.payer ? t('g_booked_p', { name: gName(g.payer), d: g.round }) : g.round)].filter(Boolean).join(' · ');
+    // Nach Person filtern, und lange Listen in Abschnitten zeigen
+    const all = gs.who ? games.filter(g => gHas(g, gs.who)) : games;
+    el.innerHTML = (all.length ? '' : `<p class="sub">${esc(t('g_none'))}</p>`) + all.slice(0, gs.n).map(g => { const w = g.la > g.lb, tie = gTie(g), note = [when(g.at), g.stake_cents && t('g_booked', { a: eur(g.stake_cents) }), g.round && (g.kind === 'side' ? t('g_booked_r', { d: g.round }) : g.payer ? t('g_booked_p', { name: gName(g.payer), d: g.round }) : g.round)].filter(Boolean).join(' · ');
       const res = g.kind === 'rank' ? `<div class="pls">${gAll(g).map((u, i) => `<span class="${i ? 'lose' : 'win'}"><i>${i + 1}</i>${esc(gName(u))}</span>`).join('')}</div>`
         : g.kind === 'one' ? `<div class="pls"><span class="win">${icon('games')}${esc(gSide(g.a))}</span><span class="lose">${esc(t('g_before', { l: g.b.map(gName).join(', ') }))}</span></div>`
-        : `<div class="match"><span class="${w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>`;
+        : `<div class="match"><span class="${tie ? '' : w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${tie ? '' : w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>`;
       return `<div class="row">${res}
-        <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('');
-    document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => dact(async () => { await capi('DELETE', '/games/' + b.dataset.gd); toast(t('g_deleted')); })));
+        <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('') + (all.length > gs.n ? `<p><button class="ghost" id="gmo">${esc(t('g_more_n', { n: all.length - gs.n }))}</button></p>` : '');
+    document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => delGame(b.dataset.gd));
+    if ($('#gmo')) $('#gmo').onclick = () => { const y = scrollY; gs.n += 50; gBody(true); scrollTo(0, y); };
   } else {
     const top = (title, k, f) => { const l = st.filter(x => x[k]).sort((a, b) => b[k] - a[k]).slice(0, 3);
       return `<h2>${esc(t(title))}</h2>${l.length ? l.map((x, i) => `<div class="row"><div class="grow name">${i + 1}. ${esc(gName(x.id))}</div><b>${esc(f(x[k]))}</b></div>`).join('') : `<p class="sub">${esc(t('g_no_val'))}</p>`}`; };
@@ -2110,26 +2304,28 @@ function gPlayer(uid) {
   const kv = (l, v) => `<div class="kv"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
   const rec = (l) => `${l.filter(Boolean).length}:${l.filter(x => !x).length}`;
   const opp = gPeople().filter(id => id !== uid).map(id => [gName(id), games.map(g => gDuel(g, uid, id)).filter(x => x !== null)]).filter(x => x[1].length);
-  const ty = [...new Set(games.map(g => g.type_name))].map(n => [n, games.filter(g => g.type_name === n).map(g => gWon(g, uid))]);
-  openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${kv(t('g_pts_l'), s.pts)}${games.some(g => g.kind === 'side') ? kv(t('g_legs'), `${s.lf}:${s.la}`) : ''}${gX01(games) ? kv(t('g_180'), s.x180) + kv(t('g_fin'), s.fin || '–') : ''}
-    <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return `<span class="frm ${w ? 'w' : ''}" title="${esc(g.kind === 'rank' ? t('g_place', { n: gAll(g).indexOf(uid) + 1 }) : t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(g.kind === 'rank' ? gAll(g).indexOf(uid) + 1 : t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
+  const ty = [...new Set(games.map(g => g.type_name))].map(n => [n, games.filter(g => g.type_name === n && !gTie(g)).map(g => gWon(g, uid))]);
+  openDialog(`<h2 style="margin-top:0">${esc(gName(uid))}</h2>${kv(t('g_n_l'), s.n)}${kv(t('g_w_l'), `${s.w} (${s.q} %)`)}${s.d ? kv(t('g_draw'), s.d) : ''}${kv(t('g_pts_l'), s.pts)}${games.some(g => g.kind === 'side') ? kv(t('g_legs'), `${s.lf}:${s.la}`) : ''}${gX01(games) ? kv(t('g_180'), s.x180) + kv(t('g_fin'), s.fin || '–') : ''}
+    <h2>${esc(t('g_form'))}</h2><div>${games.slice(0, 8).map(g => { const w = gWon(g, uid); return gTie(g) ? `<span class="frm" title="${esc(t('g_draw'))}">${esc(t('g_draw_s'))}</span>` : `<span class="frm ${w ? 'w' : ''}" title="${esc(g.kind === 'rank' ? t('g_place', { n: gAll(g).indexOf(uid) + 1 }) : t(w ? 'g_won_l' : 'g_lost_l'))}">${esc(g.kind === 'rank' ? gAll(g).indexOf(uid) + 1 : t(w ? 'g_won' : 'g_lost'))}</span>`; }).join('')}</div>
     ${opp.length ? `<h2>${esc(t('g_vs'))}</h2>${opp.map(([n, l]) => kv(n, rec(l))).join('')}` : ''}<h2>${esc(t('g_by_type'))}</h2>${ty.map(([n, l]) => kv(n, rec(l))).join('')}`, t('close'), () => {});
 }
 // Mit drei Darts und Doppel-Aus nicht erreichbar
 const NO_FINISH = [159, 162, 163, 165, 166, 168, 169];
-function gameDialog() {
+// pre: Revanche, gleiche Besetzung wie beim vorigen Spiel
+function gameDialog(pre) {
   // a, b: zwei Seiten; one: Mitspieler, win: Sieger; rank: Reihenfolge; pay: wer zahlt
   const G = state.games, d = { a: [state.me.id], b: [], la: 0, lb: 0, extra: {}, one: [state.me.id], win: null, rank: [], pay: null, all: false };
   const active = G.types.filter(x => x.active), drinks = state.types.filter(x => x.kind === 'drink');
   if (!active.length) return toast(t('g_no_types'));
   // Vorschlag: das gewählte Spiel, sonst das zuletzt gespielte (der gewählten Kategorie)
   const ok = (id) => active.find(x => x.id === id), last = G.list.find(g => ok(g.type_id) && (!gs.cat || gCatOf(g) === gs.cat));
-  let ty = ok(gs.type) || (last && ok(last.type_id)) || active.find(x => x.group_id === gs.cat) || active[0];
+  if (pre && pre.a) Object.assign(d, pre, { la: 0, lb: 0, extra: {}, win: null, pay: null });
+  let ty = (pre && ok(pre.type)) || ok(gs.type) || (last && ok(last.type_id)) || active.find(x => x.group_id === gs.cat) || active[0];
   const users = state.users.filter(u => !u.hidden).sort((x, y) => x.name.localeCompare(y.name));
   openDialog(`<h2 style="margin-top:0">${esc(t('g_new'))}</h2><div id="gpk"></div>
     <div id="gsd">${['a', 'b'].map((k, i) => `<label id="gl_${k}">${esc(t('g_side' + (i + 1)))}</label><div class="chips" role="group" aria-labelledby="gl_${k}">${users.map(u => `<button type="button" data-s="${k}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="${k}">${esc(t('guest_new'))}</button></div>`).join('')}
     <p class="sub" style="margin:8px 0 0">${esc(t('g_side_hint'))}</p>
-    <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><output id="go_${k}">0</output><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div></div>
+    <label>${esc(t('g_result'))}</label><div class="legs">${['a', 'b'].map((k, i) => `<div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${esc(t('g_minus', { s: t('g_side' + (i + 1)) }))}">−</button><input class="scr" id="go_${k}" inputmode="numeric" maxlength="2" autocomplete="off" value="0" aria-label="${esc(t('g_result') + ', ' + t('g_side' + (i + 1)))}"><button type="button" data-st="${k}" data-d="1" aria-label="${esc(t('g_plus', { s: t('g_side' + (i + 1)) }))}">+</button></div>`).join('<b>:</b>')}</div></div>
     <div id="gmu"><label id="gl_m"></label><div class="chips" role="group" aria-labelledby="gl_m">${users.map(u => `<button type="button" data-s="m" data-u="${u.id}">${esc(u.name)}</button>`).join('')}<button type="button" class="addg" data-ag="m">${esc(t('guest_new'))}</button></div>
     <p class="sub" id="gmh" style="margin:8px 0 0"></p><div id="gwb"><label id="gl_w">${esc(t('g_who_won'))}</label><div class="chips" id="gwin" role="group" aria-labelledby="gl_w"></div></div></div>
     <div id="ggf" class="filterrow" style="margin:10px 0 0" hidden><input id="ggn" maxlength="40" autocomplete="off" placeholder="${esc(t('guest_name'))}" aria-label="${esc(t('guest_name'))}" aria-describedby="gge" style="flex:1;min-width:0;margin:0"><button type="button" class="btn" id="gga">${esc(t('add'))}</button></div><p class="err" id="gge" role="alert" style="margin:6px 0 0"></p>
@@ -2146,7 +2342,7 @@ function gameDialog() {
   const multi = () => (ty.kind === 'one' ? d.one : d.rank);
   // Ergebnis: w Gewinner, l Verlierer, all Mitspielende; null, solange etwas fehlt
   const result = () => {
-    if (ty.kind === 'side') return d.a.length && d.b.length && d.la !== d.lb ? { w: d.la > d.lb ? d.a : d.b, l: d.la > d.lb ? d.b : d.a, all: [...d.a, ...d.b] } : null;
+    if (ty.kind === 'side') return d.a.length && d.b.length && d.la === d.lb && d.la && !ty.x01 ? { tie: true, w: [], l: [], all: [...d.a, ...d.b] } : d.a.length && d.b.length && d.la !== d.lb ? { w: d.la > d.lb ? d.a : d.b, l: d.la > d.lb ? d.b : d.a, all: [...d.a, ...d.b] } : null;
     if (ty.kind === 'one') return d.one.length > 1 && d.one.includes(d.win) ? { w: [d.win], l: d.one.filter(u => u !== d.win), all: [d.win, ...d.one.filter(u => u !== d.win)] } : null;
     return d.rank.length > 1 ? { w: [d.rank[0]], l: [d.rank.at(-1)], all: d.rank } : null;
   };
@@ -2157,17 +2353,18 @@ function gameDialog() {
     document.querySelectorAll('#dlg [data-s]').forEach(b => { const u = Number(b.dataset.u), k = b.dataset.s;
       if (k !== 'm') { b.setAttribute('aria-pressed', d[k].includes(u)); b.disabled = d[k === 'a' ? 'b' : 'a'].includes(u); return; }
       const i = multi().indexOf(u); b.setAttribute('aria-pressed', i >= 0); b.innerHTML = (i >= 0 && !one ? `<i class="no">${i + 1}</i>` : '') + esc(gName(u)); });
-    $('#go_a').textContent = d.la; $('#go_b').textContent = d.lb;
+    for (const k of ['a', 'b']) if (document.activeElement !== $('#go_' + k)) $('#go_' + k).value = d['l' + k];
     if (!side) { $('#gl_m').textContent = t(one ? 'g_who_m' : 'g_order'); $('#gmh').textContent = one ? (d.one.length < 2 ? t('g_need2') : '') : t('g_order_hint'); $('#gwb').hidden = !one || d.one.length < 2; if (one) pressed($('#gwin'), d.one, d.win, u => { d.win = u; }); }
     const r = result(), dr = drinks.find(x => x.id === Number($('#grd').value));
-    $('#gres').textContent = !r ? '' : side ? t(r.w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(r.w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : one ? t('g_win1', { name: gName(d.win) }) : t('g_win_last', { name: gName(r.w[0]), last: gName(r.l[0]), n: r.all.length });
+    $('#gres').textContent = !r ? '' : r.tie ? `${t('g_draw')} ${d.la}:${d.lb}` : side ? t(r.w.length > 1 ? 'g_win_team' : 'g_wins', { name: gSide(r.w), a: Math.max(d.la, d.lb), b: Math.min(d.la, d.lb) }) : one ? t('g_win1', { name: gName(d.win) }) : t('g_win_last', { name: gName(r.w[0]), last: gName(r.l[0]), n: r.all.length });
     $('#grl').textContent = t(side ? 'g_round' : one ? 'g_round_one' : 'g_round_last');
     $('#gfor').hidden = side || !dr; document.querySelectorAll('[data-gf]').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.gf === d.all));
     const can = one && r ? r.l.filter(u => !isG(u)) : [];
     if (!can.includes(d.pay)) d.pay = null;
     $('#gpb').hidden = !(one && dr && r); if (one && dr && r) pressed($('#gpay'), can, d.pay, u => { d.pay = u; });
     // Mit Gästen auf der Verliererseite: nur zeigen, was die übrigen tatsächlich zahlen (Anteil des Gasts entfällt)
-    if (side && dr && r && r.l.some(isG)) { const all = dr.amount_cents * r.w.length; $('#grdi').textContent = r.l.map((u, i) => (isG(u) ? '' : `${gName(u)}: ${eur(Math.floor(all / r.l.length) + (i < all % r.l.length ? 1 : 0))}`)).filter(Boolean).join(', '); }
+    if (r && r.tie) $('#grdi').textContent = dr ? t('g_draw_free') : '';
+    else if (side && dr && r && r.l.some(isG)) { const all = dr.amount_cents * r.w.length; $('#grdi').textContent = r.l.map((u, i) => (isG(u) ? '' : `${gName(u)}: ${eur(Math.floor(all / r.l.length) + (i < all % r.l.length ? 1 : 0))}`)).filter(Boolean).join(', '); }
     else if (side) $('#grdi').textContent = dr && r ? t(r.l.length > 1 ? 'g_round_info_t' : 'g_round_info', { l: gSide(r.l), n: r.w.length, d: dr.name, a: eur(dr.amount_cents * r.w.length) }) : '';
     else { const pay = one ? d.pay : r && r.l[0], n = d.all && r ? r.all.length - 1 : 1;
       $('#grdi').textContent = !dr || !r ? '' : one && !can.length ? t('g_pay_guest') : !pay ? '' : isG(pay) ? t('g_pay_guest') : t(d.all ? 'g_round_info' : 'g_pay_win', { l: gName(pay), n, d: dr.name, w: gName(r.w[0]), a: eur(dr.amount_cents * n) }); }
@@ -2200,6 +2397,8 @@ function gameDialog() {
   };
   $('#gga').onclick = addGuest;
   $('#ggn').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addGuest(); } };
+  // Ergebnis lässt sich auch eintippen
+  for (const k of ['a', 'b']) { const i = $('#go_' + k); i.onfocus = () => i.select(); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); d['l' + k] = Number(i.value) || 0; upd(); }; i.onblur = () => { i.value = d['l' + k]; }; }
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
   document.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { d.all = !!b.dataset.gf; upd(); });
   $('#grd').onchange = upd; choose(); upd();
@@ -2212,7 +2411,8 @@ function gameDialog() {
     const r = result(), dr = Number($('#grd').value) || null, body = { type_id: ty.id, stake: !!($('#gst') && $('#gst').checked), round_type_id: dr };
     if (ty.kind === 'side') {
       if (!d.a.length || !d.b.length) return err(t('g_pick'));
-      if (!r) return err(t('g_tie'));
+      if (!r) return err(t(ty.x01 ? 'g_tie' : 'g_zero'));
+      if (r.tie) body.round_type_id = null;
       const extra = {}; if (ty.x01) for (const u of r.all) { const x = d.extra[u]; if (!x) continue; if (x.fin && (x.fin < 2 || x.fin > 170 || NO_FINISH.includes(x.fin))) return err(t('g_fin_bad', { n: x.fin })); extra[u] = x; }
       Object.assign(body, { a: d.a, b: d.b, la: d.la, lb: d.lb, extra });
     } else {
@@ -2222,12 +2422,13 @@ function gameDialog() {
       if (ty.kind === 'one' && dr) { if (r.l.every(isG)) body.round_type_id = null; else if (!d.pay) return err(t('g_who_pays')); else body.payer = d.pay; }
     }
     const my = openDialog.cur; sending = true; dlgBusy(true);
-    try { await capi('POST', '/games', body); } catch (er) {
+    let res; try { res = await capi('POST', '/games', body); } catch (er) {
       if (er.status === 400) capi('GET', '/games').then(x => { if (openDialog.cur !== my || x.types.some(y => y.id === ty.id && y.active)) return; Object.assign(G, x); state.games = G; active.splice(0, active.length, ...x.types.filter(y => y.active)); if (active.length) { ty = active.find(y => y.group_id === ty.group_id) || active[0]; const m = $('#gerr').textContent; choose(); upd(); $('#gerr').textContent = m; } }).catch(() => {});
       if (openDialog.cur === my && $('#dlg').open) err(er.message); else toast(er.message); return; } finally { sending = false; if (openDialog.cur === my) dlgBusy(false); }
     // Das neue Spiel soll in der Ansicht danach zu sehen sein
     if (gs.type && gs.type !== ty.id) gs.type = 0; if (gs.cat && gs.cat !== ty.group_id) gs.cat = ty.group_id;
-    if (openDialog.cur === my) $('#dlg').close(); act(async () => toast(t('g_saved')));
+    if (openDialog.cur === my) $('#dlg').close(); act(async () => toastUndo(t('g_saved'), () => act(async () => { await capi('DELETE', '/games/' + res.id); toast(t('g_deleted')); }),
+      [t('g_again'), () => { if (state.tab === 'games' && state.games) gameDialog({ type: ty.id, a: d.a, b: d.b, one: d.one }); }]));
   };
 }
 // ---- Pflegeseite (nur Admins): Kategorien und Spiele ----
