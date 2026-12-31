@@ -333,6 +333,7 @@ mit('Kassenbuch: Einnahme und Differenz ausbuchen', async (s, { hans }) => {
   // Auch die vorige Version rechnet damit richtig: gespeichert als Ausgabe mit negativem Betrag
   assert.deepEqual(s.db.prepare('SELECT kind, amount_cents FROM cash_entries WHERE id = ?').get(id), { kind: 'expense', amount_cents: -1000 });
   for (const [n, d] of [[900, -100], [950, 50]]) { const r = (await post({ kind: 'count', amount_cents: n, fix: true })).d; eq(r.diff_cents, d); eq(r.fixed, true); c = await letzte(); eq(c.balance_cents, n); eq(c.last_count.counted_cents, n); assert.ok(c.last_count.note); }
+  eq((await post({ kind: 'count', amount_cents: 1, fix: true, expected_cents: 940 })).s, 409, 'angezeigtes Soll veraltet'); eq((await letzte()).entries.length, c.entries.length);
   const n = c.entries.length; await post({ kind: 'count', amount_cents: 950, fix: true }); eq((await letzte()).entries.length, n + 1, 'stimmt: keine Ausbuchung'); await post({ kind: 'count', amount_cents: 1 }); eq((await letzte()).balance_cents, 950, 'ohne Haken bleibt der Stand');
   eq((await s.api('chef', 'DELETE', `${C}/cash/${id}`)).s, 200); eq((await letzte()).balance_cents, -50); const l = (await s.api('chef', 'GET', C + '/log')).d[0]; eq(l.amount_cents, 1000); eq(JSON.parse(l.detail).kind, 'income');
 });
@@ -380,6 +381,10 @@ mit('Konto löschen nimmt den Namen aus dem Protokoll', async (s, { hans, eva, c
   eq((await s.api('hans', 'DELETE', '/api/me', { confirm: 'hans@x.at' })).s, 200);
   const zeilen = (X) => s.db.prepare('SELECT * FROM audit_log WHERE club_id = ?').all(X.split('/').pop()), t = JSON.stringify(zeilen(C)); assert.ok(!/Hansi|Hans(?! Peter)/.test(t), t); assert.ok(t.includes('Hans Peter') && t.includes('Chef & Gelöschtes Konto 3:1 Hans Peter') && t.includes('Hans Peter 3:1 Gelöschtes Konto'), t);
   assert.ok(JSON.stringify(zeilen(D)).includes('"Hans"'), 'offener Betrag: Name bleibt');
+  // Eigene Umbenennung, „Das bin ich“ und eine schon verlassene Gruppe
+  const ida = s.user('ida'), E = await s.club('strafe', ['ida']), V = await s.club('kaffee', ['ida']); await s.api('ida', 'PATCH', '/api/me', { name: 'Idefix' }); await s.api('chef', 'PATCH', `${V}/people/${ida}`, { name: 'Igel' }); eq((await s.api('ida', 'DELETE', `${V}/users/${ida}`)).s, 200);
+  const W = await s.club('strafe'), pia = (await s.api('chef', 'POST', W + '/people', { name: 'Iris' })).d.id; await s.api('ida', 'POST', '/api/join', { code: (await s.api('chef', 'GET', W)).d.invite_code }); eq((await s.api('ida', 'POST', W + '/self-claim', { person_id: pia })).s, 200);
+  eq((await s.api('ida', 'DELETE', '/api/me', { confirm: 'ida@x.at' })).s, 200); for (const X of [E, V, W]) assert.ok(!/Ida|Idefix|Igel|Iris/.test(JSON.stringify(zeilen(X))), JSON.stringify(zeilen(X))); eq(s.db.prepare('SELECT COUNT(*) n FROM old_names WHERE user_id = ?').get(ida).n, 0);
 });
 
 for (const [user, off, ok] of [['x', false, false], ['x', true, true], ['', false, true]]) test(`Mailversand ${user ? 'mit' : 'ohne'} Zugangsdaten${off ? ', SMTP_TLS=off' : ''}: ${ok ? 'sendet' : 'nur verschlüsselt'}`, async () => {

@@ -35,7 +35,7 @@ const EMAIL_CHANGE_DAYS = Math.max(0, Number(process.env.EMAIL_CHANGE_DAYS ?? 10
 // Mailadressen erscheinen in Logs nur gekürzt
 const maskMail = (e) => { const [l, d] = String(e).split('@'); return `${(l || '').slice(0, 2)}…@${d || ''}`; };
 // Erhöhen, wenn sich die Datenbankstruktur ändert: Vor der Umstellung wird dann automatisch eine Sicherung angelegt.
-const SCHEMA_VERSION = 18;
+const SCHEMA_VERSION = 19;
 
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.sqlite');
 const db = new Database(DB_FILE);
@@ -524,7 +524,16 @@ db.transaction(() => {
   }
 })();
 // Einträge einer Person gehen auf ein anderes Konto über: auch ihre Spiele
+// Frühere Namen einer Person, damit beim Löschen des Kontos auch sie aus dem Protokoll verschwinden. club_id 0 = Kontoname
+db.exec('CREATE TABLE IF NOT EXISTS old_names (user_id INTEGER NOT NULL, club_id INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL, PRIMARY KEY (user_id, club_id, name))');
+// Vor dem Umbenennen, Verlassen und Zusammenführen aufrufen; to: Konto, zu dem die Person ab jetzt gehört
+const rememberNames = (uid, to = uid) => {
+  db.prepare('INSERT OR IGNORE INTO old_names SELECT ?, 0, name FROM users WHERE id = ?').run(to, uid);
+  db.prepare('INSERT OR IGNORE INTO old_names SELECT ?, m.club_id, COALESCE(m.display_name, u.name) FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.user_id = ?').run(to, uid);
+  if (to !== uid) { db.prepare('INSERT OR IGNORE INTO old_names SELECT ?, club_id, name FROM old_names WHERE user_id = ?').run(to, uid); db.prepare('DELETE FROM old_names WHERE user_id = ?').run(uid); }
+};
 const moveGames = (from, to) => {
+  rememberNames(from, to);
   db.prepare('UPDATE games SET created_by = ? WHERE created_by = ?').run(to, from);
   db.prepare('UPDATE games SET payer_id = ? WHERE payer_id = ?').run(to, from);
   db.prepare('UPDATE OR IGNORE game_players SET user_id = ? WHERE user_id = ?').run(to, from);
@@ -991,6 +1000,7 @@ app.patch('/api/me', auth, jsonOnly, (req, res) => {
   }
   const name = clean(req.body.name, 40);
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
+  rememberNames(req.user.id);
   db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
   res.json({ ok: true });
 });
@@ -1077,10 +1087,12 @@ app.post('/auth/email', wrap(async (req, res) => {
 // Einträge bleiben für die Abrechnung der Gruppen erhalten, erscheinen aber als „Gelöschtes Konto“.
 // Gruppen, in denen die Person Mitglied ist oder Spuren hinterlassen hat
 const clubsOf = (uid) => db.prepare(`SELECT club_id c FROM memberships WHERE user_id = @u UNION SELECT club_id FROM penalties WHERE receiver_id = @u OR giver_id = @u
-  UNION SELECT club_id FROM deposits WHERE user_id = @u OR created_by = @u UNION SELECT club_id FROM game_players WHERE user_id = @u`).all({ u: uid }).map((x) => x.c);
+  UNION SELECT club_id FROM deposits WHERE user_id = @u OR created_by = @u UNION SELECT club_id FROM game_players WHERE user_id = @u
+  UNION SELECT club_id FROM old_names WHERE user_id = @u AND club_id != 0`).all({ u: uid }).map((x) => x.c);
 // Name (auch frühere) im Protokoll einer Gruppe durch „Gelöschtes Konto“ ersetzen. Heißt dort noch jemand so, bleibt der Name stehen.
 function forgetName(cid, uid, to) {
-  const rows = db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC').all(cid), names = new Set([mName(cid, uid), db.prepare('SELECT name FROM users WHERE id = ?').get(uid).name]);
+  const rows = db.prepare('SELECT * FROM audit_log WHERE club_id = ? ORDER BY id DESC').all(cid), names = new Set([mName(cid, uid), db.prepare('SELECT name FROM users WHERE id = ?').get(uid).name,
+    ...db.prepare('SELECT name FROM old_names WHERE user_id = ? AND club_id IN (0, ?)').all(uid, cid).map((x) => x.name)]);
   for (const x of rows) if (x.action === 'rename' && names.has(x.receiver_name) && x.detail) names.add(x.detail);
   const others = db.prepare('SELECT DISTINCT user_id u FROM memberships WHERE club_id = @c UNION SELECT receiver_id FROM penalties WHERE club_id = @c UNION SELECT user_id FROM deposits WHERE club_id = @c UNION SELECT user_id FROM game_players WHERE club_id = @c').all({ c: cid }).filter((x) => x.u !== uid);
   for (const o of others) names.delete(mName(cid, o.u));
@@ -1115,6 +1127,7 @@ app.delete('/api/me', auth, jsonOnly, (req, res) => {
     // Namen aus dem Protokoll nehmen. Ist noch Geld offen, bleibt er in dieser Gruppe stehen, sonst wüsste niemand mehr, um wen es geht
     for (const [cid, o] of open) if (!o.balance_cents && !o.waiting_cents) forgetName(cid, uid, M(req, 'deleted_name'));
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM old_names WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM login_tokens WHERE email = ?').run(email);
     db.prepare('DELETE FROM email_changes WHERE user_id = ?').run(uid);
@@ -1245,6 +1258,7 @@ club.post('/self-claim', jsonOnly, (req, res) => {
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(p.id);
     // Hat das Konto noch den automatischen Namen (Teil der Mailadresse), wird der angelegte Name zum Kontonamen
     const auto = req.user.name === req.user.email.split('@')[0].slice(0, 40);
+    rememberNames(uid);
     if (auto) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(p.name, uid);
     db.prepare('UPDATE memberships SET claim_open = 0, claimed_from = ?, display_name = ?, is_admin = MAX(is_admin, ?) WHERE club_id = ? AND user_id = ?')
       .run(p.name, auto || p.name === req.user.name ? null : p.name, pm ? pm.is_admin : 0, cid, uid);
@@ -1567,6 +1581,8 @@ club.post('/cash', cashOnly, cashEdit, jsonOnly, (req, res) => {
   const real = /^20\d{2}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
   if (!real || date > new Date().toLocaleDateString('sv-SE', { timeZone: TZ })) return res.status(400).json({ error: M(req, 'e_date') });
   const expected = kind === 'count' ? cashState(req.club.id).balance_cents : null;
+  // Hat inzwischen jemand gebucht, stimmt die angezeigte Differenz nicht mehr
+  if (kind === 'count' && req.body.fix === true && req.body.expected_cents !== undefined && req.body.expected_cents !== expected) return res.status(409).json({ error: M(req, 'e_changed'), expected_cents: expected });
   // Es gibt nur einen Anfangsbestand: ein neuer ersetzt den bisherigen
   if (kind === 'opening') for (const e of db.prepare("SELECT * FROM cash_entries WHERE club_id = ? AND kind = 'opening'").all(req.club.id)) {
     db.prepare('DELETE FROM cash_entries WHERE id = ?').run(e.id);
@@ -1624,6 +1640,7 @@ club.delete('/users/:id', jsonOnly, (req, res) => {
   const open = openMoney(req.club.id, id);
   if ((open.balance_cents || open.waiting_cents) && req.body.force !== true) return res.status(409).json({ error: M(req, 'e_open_balance', { name: mName(req.club.id, id) }), ...open });
   logEvent(req.club.id, id === req.user.id ? 'member_leave' : 'member_remove', mName(req.club.id, req.user.id), { receiver_name: mName(req.club.id, id), ...(open.balance_cents ? { amount_cents: open.balance_cents } : {}), ...(open.waiting_cents ? { detail: String(open.waiting_cents) } : {}) });
+  rememberNames(id);
   db.prepare('DELETE FROM memberships WHERE club_id = ? AND user_id = ?').run(req.club.id, id);
   // Eine nicht angemeldete Person ohne weitere Mitgliedschaft: der persönliche Link wird ungültig
   const u = db.prepare('SELECT pending FROM users WHERE id = ?').get(id);
@@ -1668,6 +1685,7 @@ club.patch('/people/:id', adminOnly, jsonOnly, (req, res) => {
   if (!name) return res.status(400).json({ error: M(req, 'e_name_empty') });
   // gilt nur in dieser Gruppe; entspricht der Name dem Kontonamen, wird der Gruppenname wieder aufgehoben
   const oldName = mName(req.club.id, u.id);
+  rememberNames(u.id);
   db.prepare('UPDATE memberships SET display_name = ? WHERE club_id = ? AND user_id = ?').run(name === u.name ? null : name, req.club.id, u.id);
   if (oldName !== name) logEvent(req.club.id, 'rename', mName(req.club.id, req.user.id), { receiver_name: name, detail: oldName });
   res.json({ ok: true });

@@ -1182,7 +1182,8 @@ async function boot() {
     try { const r = await api('POST', '/api/join', { code: pj, check: true }); if (r.member) { state.clubId = r.club_id; toast(t('joined', { name: r.club_name })); } else ask = r; }
     catch (e) { if (e.net) { LS.set('pendingJoin', pj); return renderOffline(); } toast(e.message); }
   }
-  await enter();
+  askName.wait = !!ask; // erst die Frage zum Beitritt, dann die nach dem Namen
+  await enter(); askName.wait = false;
   if (!ask) return;
   if (!['app', 'welcome', 'claim'].includes(state.screen)) return LS.set('pendingJoin', pj); // Netz weg oder abgemeldet: beim nächsten Mal fragen
   // Ein Einladungslink allein genügt nicht zum Beitreten, er könnte von irgendwem stammen
@@ -1215,6 +1216,7 @@ function applyBrand(name) {
 }
 
 async function enter() {
+  if ($('#undoBtn')) $('#toast').style.display = 'none'; // „Rückgängig“ gehört zur vorigen Gruppe
   if (!state.me.clubs.length) return renderWelcome();
   const saved = Number((/^\/g\/(\d+)\//.exec(location.pathname) || [])[1]) || Number(new URLSearchParams(location.search).get('c')) || Number(LS.get('club'));
   if (!state.me.clubs.some(c => c.id === state.clubId))
@@ -1229,12 +1231,12 @@ async function enter() {
 const sameName = (n, not) => (state.users || []).some(u => u.id !== not && norm(u.name).trim() === norm(n).trim());
 function askName() {
   const me = state.me, key = 'named_' + me.id;
-  if (me.name !== me.email.split('@')[0].slice(0, 40) || LS.get(key) || $('#dlg').open || mineUser().name !== me.name) return;
-  LS.set(key, '1'); let sure = '';
+  if (me.name !== me.email.split('@')[0].slice(0, 40) || LS.get(key) || $('#dlg').open || askName.wait || mineUser().name !== me.name) return;
+  let sure = '';
   openDialog(`<h2 style="margin-top:0">${esc(t('name_title'))}</h2><p class="sub">${esc(t('name_text'))}</p><label for="nn">${esc(t('person_name_ph'))}</label><input id="nn" maxlength="40" autocomplete="name" value="${esc(me.name)}">`, t('save'),
     () => dact(() => api('PATCH', '/api/me', { name: $('#nn').value })),
     () => { const n = $('#nn').value.trim(); if (!n || !sameName(n, me.id) || sure === n) return ''; sure = n; return t('name_same', { name: n }); });
-  $('#nn').select();
+  $('#nn').select(); LS.set(key, '1');
 }
 
 // Nach dem Beitritt über den allgemeinen Link: „Wer bist du?“ aus den noch nicht angemeldeten Personen der Gruppe
@@ -1518,7 +1520,7 @@ const countLine = () => { const n = state.users.length, r = state.users.filter(u
 // Standard: der eigene Stand als ganzer Satz mit Knopf (in Modern gibt es dafür die Karte)
 function oweLine() {
   const b = mineUser().balance_cents || 0;
-  return `<div class="notice" id="owe"><b>${esc(t(b < 0 ? 'you_owe' : b > 0 ? 'you_credit' : 'you_even', { amount: eur(Math.abs(b)) }))}</b><button class="btn" id="mdep">${esc(t('md_dep'))}</button></div>`;
+  return `<div class="notice" id="owe"><b>${esc(t(b < 0 ? 'you_owe' : b > 0 ? 'you_credit' : 'you_even', { amount: eur(Math.abs(b)) }))}</b><button class="btn" id="mdep" style="font-size:14px;padding:7px 12px">${esc(t('md_dep'))}</button></div>`;
 }
 // Neue Gruppe, in der noch nichts passiert ist: was als Nächstes zu tun ist (nur Admins)
 function startCard() {
@@ -1595,17 +1597,20 @@ async function viewCash(quiet) {
     ${canCash() ? `<div class="acts" style="margin:10px 0;margin-left:0;flex-wrap:wrap"><button class="btn" id="cexp">${esc(t('cash_add_expense'))}</button><button class="btn alt" id="cinc">${esc(t('cash_add_income'))}</button><button class="btn alt" id="ccnt">${esc(t('cash_add_count'))}</button><button class="btn alt" id="copn">${esc(t('cash_add_opening'))}</button></div>` : ''}
     <h3>${esc(t('cash_entries'))}</h3>${c.entries.length ? c.entries.map(row).join('') : `<p class="sub">${esc(t('cash_empty'))}</p>`}`;
   if (!canCash()) return;
-  const save = async (body, msg) => { try { const r = await capi('POST', '/cash', body); toast(msg ? msg(r) : t('cash_saved')); viewCash(); } catch (e) { return e.message; } };
+  const save = async (body, msg) => { try { const r = await capi('POST', '/cash', body); toast(msg ? msg(r) : t('cash_saved')); viewCash(); } catch (e) {
+    // Inzwischen wurde etwas gebucht: neues Soll und neue Differenz zeigen
+    if (e.data && e.data.expected_cents !== undefined && $('#cexs')) { c.balance_cents = e.data.expected_cents; $('#cexs').textContent = t('cash_expected', { amount: eur(c.balance_cents) }); $('#ca').oninput(); }
+    return e.message; } };
   $('#cexp').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_expense'))}</h2><label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off">
     <label for="cn">${esc(t('cash_what'))}</label><input id="cn" maxlength="80" placeholder="${esc(t('cash_what_ph'))}"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}" max="${isoDay()}">`, t('save'),
     () => save({ kind: 'expense', amount_cents: toCents($('#ca').value), note: $('#cn').value, date: $('#cd').value }), badAmount('#ca', 1));
   $('#cinc').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_income'))}</h2><p class="sub">${esc(t('cash_income_hint'))}</p><label for="ca">${esc(t('acc_amount'))}</label><input id="ca" inputmode="decimal" autocomplete="off">
     <label for="cn">${esc(t('cash_from'))}</label><input id="cn" maxlength="80" placeholder="${esc(t('cash_from_ph'))}"><label for="cd">${esc(t('cash_date'))}</label><input id="cd" type="date" value="${isoDay()}" max="${isoDay()}">`, t('save'),
     () => save({ kind: 'income', amount_cents: toCents($('#ca').value), note: $('#cn').value, date: $('#cd').value }), badAmount('#ca', 1));
-  $('#ccnt').onclick = () => { openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_count'))}</h2><p class="sub">${esc(t('cash_expected', { amount: eur(c.balance_cents) }))}</p>
+  $('#ccnt').onclick = () => { openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_count'))}</h2><p class="sub" id="cexs">${esc(t('cash_expected', { amount: eur(c.balance_cents) }))}</p>
     <label for="ca">${esc(t('cash_counted'))}</label><input id="ca" inputmode="decimal" autocomplete="off">
     <div id="cfx" hidden><p id="cfd" style="margin:10px 0 0"><b></b></p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cfc" style="width:auto;flex:none"> <span>${esc(t('cash_fix'))}</span></label></div>`, t('save'),
-    () => save({ kind: 'count', amount_cents: toCents($('#ca').value), date: isoDay(), ...(!$('#cfx').hidden && $('#cfc').checked ? { fix: true } : {}) }, (r) => t(r.fixed ? 'cash_fix_saved' : 'cash_count_saved', { diff: diff(r.diff_cents) })), badAmount('#ca', 0));
+    () => save({ kind: 'count', amount_cents: toCents($('#ca').value), date: isoDay(), ...(!$('#cfx').hidden && $('#cfc').checked ? { fix: true, expected_cents: c.balance_cents } : {}) }, (r) => t(r.fixed ? 'cash_fix_saved' : 'cash_count_saved', { diff: diff(r.diff_cents) })), badAmount('#ca', 0));
     // Schon beim Tippen zeigen, was fehlt oder zu viel ist
     $('#ca').oninput = () => { const n = toCents($('#ca').value), d = n === null ? 0 : n - c.balance_cents; $('#cfx').hidden = !d; $('#cfd b').textContent = diff(d); }; };
   $('#copn').onclick = () => openDialog(`<h2 style="margin-top:0">${esc(t('cash_add_opening'))}</h2><p class="sub">${esc(t('cash_opening_hint'))}</p>${c.entries.some(e => e.kind === 'opening') ? `<p><b>${esc(t('cash_opening_replace', { amount: eur(c.opening_cents) }))}</b></p>` : ''}
@@ -1941,13 +1946,13 @@ function settleDialog() {
 
 // Mehrere Personen ohne Anmeldung auf einmal: ein Name pro Zeile. Bricht es ab, bleiben die übrigen Namen im Feld.
 function manyDialog() {
-  let sure = '';
+  let sure = ''; const cid = state.clubId;
   const lines = () => $('#mn').value.split('\n').map(x => x.trim()).filter(Boolean);
   openDialog(`<h2 style="margin-top:0">${esc(t('many_btn'))}</h2><p class="sub">${esc(t('many_hint'))}</p><textarea id="mn" rows="8" style="width:100%;box-sizing:border-box" aria-label="${esc(t('many_btn'))}"></textarea>`, t('add'), async () => {
-    const l = lines(), n = l.length;
-    try { while (l.length) { await capi('POST', '/people', { name: l[0] }); l.shift(); if ($('#mn')) $('#mn').value = l.join('\n'); } }
+    const l = lines(), n = l.length, my = openDialog.cur;
+    try { while (l.length) { await api('POST', `/api/clubs/${cid}/people`, { name: l[0] }); l.shift(); if (openDialog.cur === my && $('#mn')) $('#mn').value = l.join('\n'); if (l.length && !$('#dlg').open) break; /* geschlossen: der Rest wird nicht mehr angelegt */ } }
     catch (e) { if (n > l.length) refreshAll(); return n > l.length ? t('many_part', { n: n - l.length, why: e.message }) : e.message; }
-    toast(t('many_done', { n })); refreshAll();
+    toast(t('many_done', { n: n - l.length })); refreshAll();
   }, () => {
     const l = lines(), dup = [...new Set(l.filter((x, i) => sameName(x) || l.findIndex(y => norm(y) === norm(x)) !== i))];
     if (!l.length || l.some(x => x.length > 40)) return t('many_none');
@@ -2093,7 +2098,7 @@ function viewClub() {
       : `<h2 style="margin-top:0">${esc(t('remove_title', { name: u.name }))}</h2><p class="sub">${esc(t('remove_text', { name: u.name }))}</p>${u.pending ? '' : `<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rmn" style="width:auto;flex:none"> <span>${esc(t('rm_renew', { name: u.name }))}</span></label>`}`,
       self ? t('leave') : t('remove'), async () => {
         // Bricht die Verbindung ab, ist unklar, ob es schon geklappt hat. Beim zweiten Versuch heißt „nicht gefunden“: erledigt.
-        const del = async (b) => { try { return await capi('DELETE', '/users/' + u.id, b); } catch (e) { if (e.net) throw new Error(t('rm_net', { name: u.name })); if (e.status === 404 && !self) { toast(t('rm_done', { name: u.name })); return {}; } throw e; } };
+        const my = openDialog.cur, del = async (b) => { try { return await capi('DELETE', '/users/' + u.id, b); } catch (e) { if (e.net) { my.lost = true; throw new Error(t('rm_net', { name: u.name })); } if (e.status === 404 && !self && my.lost) { toast(t('rm_done', { name: u.name })); return {}; } throw e; } };
         const renew = $('#rmn') && $('#rmn').checked ? { new_invite: true } : {}, done = (r) => { if (r.new_invite) toast(t('rm_renewed', { tab: t('tab_group') })); };
         let r; try { r = await del(renew); }
         catch (e) { const d = e.data || {}; if (e.status !== 409 || d.balance_cents === undefined) return e.status === 401 ? renderLogin() : e.message;
@@ -2250,18 +2255,17 @@ function drawGames() {
     <div class="seg">${[['table', 'g_table'], ['list', 'g_list'], ['best', 'g_best']].map(([k, l]) => `<button data-gv="${k}" aria-pressed="${gs.view === k}">${esc(t(l))}</button>`).join('')}</div>
     <div class="filterrow"><select id="gfz" aria-label="${esc(t('g_time'))}" style="flex:1 1 0;max-width:none">${times.map(([v, x]) => `<option value="${v}" ${v === gs.time ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><select id="gfp" aria-label="${esc(t('g_who'))}" style="flex:1 1 0;max-width:none" hidden><option value="0">${esc(t('g_everyone'))}</option>${gPeople().filter(id => state.games.list.some(g => gHas(g, id))).map(id => [id, gName(id)]).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${id}" ${id === gs.who ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div id="gbody"></div>
     ${isAdmin() ? `<p style="margin-top:16px"><button class="ghost" id="gman">${esc(t('gm_title'))}</button></p>` : ''}`;
-  bindPicker($('#view'), gs.cat, gs.type, true, (c, ty) => { gs.cat = c; gs.type = ty; drawGames(); });
+  bindPicker($('#view'), gs.cat, gs.type, true, (c, ty) => { gs.cat = c; gs.type = ty; gs.n = 50; drawGames(); });
   $('#gadd').onclick = () => gameDialog();
   if ($('#gman')) $('#gman').onclick = openGameAdmin;
   document.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { gs.view = b.dataset.gv; document.querySelectorAll('[data-gv]').forEach(x => x.setAttribute('aria-pressed', x === b)); gBody(); });
   if (gs.who && $('#gfp').value === '0') gs.who = 0; // andere Gruppe
-  $('#gfp').onchange = (e) => { gs.who = Number(e.target.value); gBody(); };
-  $('#gfz').onchange = (e) => { gs.time = e.target.value; gBody(); };
+  $('#gfp').onchange = (e) => { gs.who = Number(e.target.value); gs.n = 50; gBody(); };
+  $('#gfz').onchange = (e) => { gs.time = e.target.value; gs.n = 50; gBody(); };
   gBody();
 }
 const delGame = (id) => openDialog(`<h2 style="margin-top:0">${esc(t('g_del_t'))}</h2><p>${esc(t('g_del_x'))}</p>`, t('g_del'), () => dact(async () => { await capi('DELETE', '/games/' + id); toast(t('g_deleted')); }));
-function gBody(more) {
-  if (more !== true) gs.n = 50;
+function gBody() {
   const games = gFiltered(), el = $('#gbody'); $('#gfp').hidden = gs.view !== 'list';
   if (!games.length) {
     // Es gibt Spiele, nur nicht in diesem Zeitraum (z. B. am Jahresanfang)
@@ -2287,9 +2291,9 @@ function gBody(more) {
         : g.kind === 'one' ? `<div class="pls"><span class="win">${icon('games')}${esc(gSide(g.a))}</span><span class="lose">${esc(t('g_before', { l: g.b.map(gName).join(', ') }))}</span></div>`
         : `<div class="match"><span class="${tie ? '' : w ? 'win' : 'lose'}">${esc(gSide(g.a))}</span><span class="sc">${g.la} : ${g.lb}</span><span class="${tie ? '' : w ? 'lose' : 'win'}">${esc(gSide(g.b))}</span></div>`;
       return `<div class="row">${res}
-        <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || g.by === state.me.id ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('') + (all.length > gs.n ? `<p><button class="ghost" id="gmo">${esc(t('g_more_n', { n: all.length - gs.n }))}</button></p>` : '');
+        <div class="grow sub"><b>${esc(g.type_name)}</b> · ${esc(note)}</div>${isAdmin() || (g.by === state.me.id && (inTime(g.at) || !(g.stake_cents || g.round))) ? `<button class="ghost small" data-gd="${g.id}">${esc(t('g_del'))}</button>` : ''}</div>`; }).join('') + (all.length > gs.n ? `<p><button class="ghost" id="gmo">${esc(t('g_more_n', { n: all.length - gs.n }))}</button></p>` : '');
     document.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => delGame(b.dataset.gd));
-    if ($('#gmo')) $('#gmo').onclick = () => { const y = scrollY; gs.n += 50; gBody(true); scrollTo(0, y); };
+    if ($('#gmo')) $('#gmo').onclick = () => { const y = scrollY; gs.n += 50; gBody(); scrollTo(0, y); };
   } else {
     const top = (title, k, f) => { const l = st.filter(x => x[k]).sort((a, b) => b[k] - a[k]).slice(0, 3);
       return `<h2>${esc(t(title))}</h2>${l.length ? l.map((x, i) => `<div class="row"><div class="grow name">${i + 1}. ${esc(gName(x.id))}</div><b>${esc(f(x[k]))}</b></div>`).join('') : `<p class="sub">${esc(t('g_no_val'))}</p>`}`; };
@@ -2398,8 +2402,9 @@ function gameDialog(pre) {
   $('#gga').onclick = addGuest;
   $('#ggn').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addGuest(); } };
   // Ergebnis lässt sich auch eintippen
-  for (const k of ['a', 'b']) { const i = $('#go_' + k); i.onfocus = () => i.select(); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); d['l' + k] = Number(i.value) || 0; upd(); }; i.onblur = () => { i.value = d['l' + k]; }; }
-  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); upd(); });
+  for (const k of ['a', 'b']) { const i = $('#go_' + k); i.onfocus = () => i.select(); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); d['l' + k] = Number(i.value) || 0; upd(); }; i.onblur = () => { i.value = d['l' + k]; };
+    i.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (k === 'a') $('#go_b').focus(); else i.blur(); } }; } // Enter speichert nicht, das zweite Feld fehlt oft noch
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = 'l' + b.dataset.st; d[k] = Math.min(99, Math.max(0, d[k] + Number(b.dataset.d))); $('#go_' + b.dataset.st).value = d[k]; upd(); });
   document.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { d.all = !!b.dataset.gf; upd(); });
   $('#grd').onchange = upd; choose(); upd();
   // Bei fehlenden Angaben bleibt der Dialog offen
@@ -2428,7 +2433,7 @@ function gameDialog(pre) {
     // Das neue Spiel soll in der Ansicht danach zu sehen sein
     if (gs.type && gs.type !== ty.id) gs.type = 0; if (gs.cat && gs.cat !== ty.group_id) gs.cat = ty.group_id;
     if (openDialog.cur === my) $('#dlg').close(); act(async () => toastUndo(t('g_saved'), () => act(async () => { await capi('DELETE', '/games/' + res.id); toast(t('g_deleted')); }),
-      [t('g_again'), () => { if (state.tab === 'games' && state.games) gameDialog({ type: ty.id, a: d.a, b: d.b, one: d.one }); }]));
+      [t('g_again'), () => { if (state.games) gameDialog({ type: ty.id, a: d.a, b: d.b, one: d.one }); }]));
   };
 }
 // ---- Pflegeseite (nur Admins): Kategorien und Spiele ----
