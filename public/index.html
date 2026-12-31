@@ -62,6 +62,7 @@ input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-r
 .langsel{width:auto;padding:4px 6px;font-size:13px;margin:0;min-height:32px}
 .langrow{text-align:right;margin-bottom:8px}
 select#clubsel{width:auto;min-width:0;max-width:100%;text-overflow:ellipsis;font-weight:600;margin:4px 0 2px;padding:5px 8px}
+#meb{display:none}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(420px,92vw);max-height:90vh;overflow:auto;padding:18px}
 dialog::backdrop{background:#0008}
@@ -224,6 +225,23 @@ dialog .seg button{background:none;color:var(--ink)}dialog .seg button[aria-pres
   main{padding:12px 10px 80px}
   header{flex-direction:column}
   .who{align-items:flex-start}.whobtns{justify-content:flex-start}
+  /* Standard: Gruppe und eigener Name in einer Zeile. Die Gruppenauswahl liegt unsichtbar über dem Gruppennamen. */
+  header.top{flex-direction:row;align-items:center;margin-bottom:6px}
+  header.top .who,header.top .hl .sub{display:none}
+  header.top .hl{position:relative;border-radius:6px;padding:6px 26px 6px 0;flex:1 1 0}
+  header.top h1{font-size:20px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  header.top .hl::after{content:"";position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  header.top #clubsel{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  header.top .hl:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+  #meb{display:flex;align-items:center;gap:8px;flex:0 0 auto;max-width:42%;min-height:40px}
+  #meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #meb::after{content:"";flex:none;width:6px;height:6px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  nav.top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  nav.top::-webkit-scrollbar{display:none}
+  nav.top button{flex:none}nav.top button:focus-visible{outline-offset:-3px}
+  nav.top.mr{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  nav.top.ml{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
+  nav.top.ml.mr{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
   .row .ea{width:100%!important}
   .row>button,.row .btns{margin-left:auto}
   .login{margin-top:4vh}
@@ -976,7 +994,7 @@ function toastUndo(msg, fn, more) {
   $('#undoBtn').onclick = () => { el.style.display = 'none'; clearTimeout(toast.h); fn(); };
 }
 function toast(m) { m = withTwice(m); const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 4000); }
-const langSelect = () => `<select id="lang" class="langsel" aria-label="${esc(t('lang_label'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+const langSelect = (id = 'lang') => `<select id="${id}" class="langsel" aria-label="${esc(t('lang_label'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 function bindLang() {
   const sel = $('#lang'); if (!sel) return;
   sel.onchange = () => {
@@ -1460,24 +1478,44 @@ function renderWelcome() {
     catch (er) { toast(er.message); } };
 }
 
+// Standard am Handy: Die Reiter stehen in einer wischbaren Zeile. Der gewählte bleibt sichtbar, der Rand zeigt, wo es weitergeht.
+function navScroll(x) {
+  const n = $('nav.top'), a = n.querySelector('[aria-selected=true]'), edge = () => { n.classList.toggle('ml', n.scrollLeft > 2); n.classList.toggle('mr', n.scrollLeft + n.clientWidth < n.scrollWidth - 2); };
+  n.scrollLeft = x;
+  if (a) { const l = a.offsetLeft - n.offsetLeft; if (l < n.scrollLeft + 28 || l + a.offsetWidth > n.scrollLeft + n.clientWidth - 28) n.scrollLeft = l - (n.clientWidth - a.offsetWidth) / 2; }
+  n.onscroll = edge; edge();
+}
+addEventListener('resize', () => { if ($('nav.top')) navScroll($('nav.top').scrollLeft); });
+// Standard am Handy: Was am Computer oben steht, liegt hinter dem Knopf mit dem eigenen Namen
+function meDialog() {
+  const cur = curSeason(), to = (id, fn) => { $(id).onclick = () => { $('#dlg').close(); fn(); }; };
+  openDialog(`<h2 style="margin-top:0">${esc(state.me.name)}${isAdmin() ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</h2>
+    <p class="sub">${esc(myClub().name)}: ${esc(state.club.account_mode ? t('acc_line') : t('since', { name: cur.name, date: day(cur.started_at) }))}</p>
+    <p class="btns"><button type="button" class="ghost" id="meacc">${esc(t('account_btn'))}</button><button type="button" class="ghost" id="meout">${esc(t('logout'))}</button></p>
+    <label for="melang">${esc(t('lang_label'))}</label>${langSelect('melang')}`, t('close'), () => {});
+  to('#meacc', accountDialog); to('#meout', doLogout);
+  $('#melang').onchange = (e) => { const l = $('#lang'); l.value = e.target.value; $('#dlg').close(); l.onchange(); };
+}
+
 function render() {
   const at = `${state.clubId}|${state.tab}`;
   state.keep = state.screen === 'app' && state.drawn === at && EDIT_TABS.includes(state.tab) && $('#view') ? keepFields() : null;
   // Wer gerade in „Gruppe“ oder „Katalog“ tippt, behält beim Auffrischen den Cursor
   const typing = state.keep && $('#view').contains(document.activeElement) ? fieldKey(document.activeElement) : '', caret = typing && document.activeElement.selectionStart;
-  state.drawn = at; state.screen = 'app';
+  state.drawn = at; state.screen = 'app'; const navX = $('nav.top') ? $('nav.top').scrollLeft : 0;
   applyDesign(state.me.design);
   const { me } = state, admin = isAdmin(), cur = curSeason();
   const tabs = [['board', boardName()], ...(state.club.games ? [['games', t('tab_games')]] : []), ['log', state.club.games ? t('tab_history') : T().term_items], ...(state.club.cashbook ? [['cash', t('tab_cash')]] : []), ...(state.club.self_only ? [] : [['stats', t('tab_stats')]]), ['audit', t('tab_audit')], ...(state.club.account_mode && !(admin && state.seasons.some(x => x.closed_at && x.paid)) ? [] : [['archive', t('tab_archive')]]), ...(admin ? [['catalog', t('tab_catalog')]] : []), ['club', t('tab_group')]];
   if (!tabs.some(x => x[0] === state.tab) && !(modern() && state.tab === 'more') && !(state.tab === 'gadmin' && admin && state.club.games)) state.tab = 'board';
   $('#app').innerHTML = modern() ? modernFrame(tabs) : `
-    <header><div class="hl"><h1>${esc(myClub().name)}</h1>
+    <header class="top"><div class="hl"><h1>${esc(myClub().name)}</h1>
       <select id="clubsel" aria-label="${esc(t('group_aria'))}"><option value="" selected hidden>${esc(t('switch_group'))}</option>${me.clubs.map(c => `<option value="${c.id}" ${c.id === state.clubId ? 'style="font-weight:700"' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">${esc(me.can_create_club ? t('sel_create') : t('sel_join'))}</option></select>
       <div class="sub">${esc(state.club.account_mode ? t('acc_line') : t('since', { name: cur.name, date: day(cur.started_at) }))}</div></div>
+      <button class="ghost small" id="meb" aria-haspopup="dialog"><span>${esc(me.name)}</span></button>
       <div class="who"><span>${esc(me.name)}${admin ? `<span class="badge">${esc(t('admin'))}</span>` : ''}</span>
       <span class="whobtns"><button class="ghost small" id="rename">${esc(t('account_btn'))}</button>
       <button class="ghost small" id="logout">${esc(t('logout'))}</button>${langSelect()}</span></div></header>
-    <nav role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
+    <nav role="tablist" class="top">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === state.tab}" data-tab="${k}">${esc(l)}</button>`).join('')}</nav>
     <div id="inst"></div>
     <section id="view"></section>
     <p class="sub" style="text-align:center;margin-top:24px"><a href="#" data-changes>${esc(t('version', { v: state.cfg.version || '' }))}</a> · <a href="#" data-privacy>${esc(t('privacy'))}</a> · <a href="#" data-devices>${esc(t('devices'))}</a>${me.is_operator ? ` · <a href="#" data-texts>${esc(t('tx_title'))}</a>` : ''}</p>`;
@@ -1488,6 +1526,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => goTab(b.dataset.tab));
   if ($('#logout')) $('#logout').onclick = doLogout;
   $('#rename').onclick = accountDialog;
+  if ($('#meb')) { $('#meb').onclick = meDialog; navScroll(navX); }
   if ($('#madd')) $('#madd').onclick = addSheet;
   state.shown = snap(); forgetKeys(state.loadedAt, /\/(penalties|deposits|payout|close|reopen)\{/);
   const filled = ({ more: () => viewMore(tabs), board: viewBoard, log: viewLog, audit: viewAudit, catalog: viewCatalog, archive: viewArchive, club: viewClub, stats: viewStats, cash: viewCash, games: viewGames, gadmin: viewGameAdmin })[state.tab]();

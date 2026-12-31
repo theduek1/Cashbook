@@ -192,19 +192,30 @@ test('Oberfläche', { skip: chromium ? false : 'playwright-core fehlt', timeout:
       eq(await g.evaluate(() => document.documentElement.scrollWidth > innerWidth), false); await go(g, 'neu'); eq(await g.$('#start'), null);
       // Entfernen bei abgebrochener Verbindung: klare Meldung, zweiter Versuch geht
       const id = s.db.prepare('SELECT u.id FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.club_id = ? AND u.name = ?').get(N, 'Ada').id; await g.click('[data-tab=club]'); await g.route(`**/users/${id}`, async (r) => { await r.fetch(); await r.abort(); }); await g.click(`[data-rm="${id}"]`); await g.click('#dok'); await g.waitForFunction(() => /Ada schon entfernt/.test(document.querySelector('#dce').textContent)); await g.unroute(`**/users/${id}`); await g.click('#dok'); await da(); assert.match(await g.innerText('#toast'), /nicht mehr in der Gruppe/); eq(leute(), 3);
-      await g.click('#logout'); await g.waitForSelector('dialog[open]'); await g.click('#dc'); await da(); assert.ok(await g.$('[data-tab]')); await g.context().close();
+      await g.click('#meb'); await g.click('#meout'); await g.waitForSelector('dialog[open]'); await g.click('#dc'); await da(); assert.ok(await g.$('[data-tab]')); await g.context().close();
     });
     await t.test('Neuer Name wird einmal erfragt, Einladungscode fragt nach, Mailseite führt zurück', async () => {
       s.user('mia'); s.db.prepare("UPDATE users SET name = 'mia' WHERE email = 'mia@x.at'").run(); const code = (await s.api('chef', 'GET', C.strafe)).d.invite_code, g = await open('mia', ''), da = () => g.waitForFunction(() => !document.querySelector('dialog[open]'));
       await g.goto(s.url); await g.fill('#jc', code); await g.click('#jf button'); await g.waitForSelector('dialog[open]'); assert.match(await g.innerText('dialog'), /Gruppe strafe/); await g.click('#dok'); await g.waitForSelector('#nn, #nopick'); if (await g.$('#nopick')) await g.click('#nopick'); await g.waitForSelector('#nn');
       await g.fill('#nn', 'Hans'); await g.click('#dok'); assert.match(await g.innerText('#dce'), /gibt es in dieser Gruppe schon/); await g.fill('#nn', 'Mia'); await g.click('#dok'); await da(); eq(s.db.prepare("SELECT name FROM users WHERE email = 'mia@x.at'").get().name, 'Mia'); await g.reload(); await g.waitForSelector('[data-tab]'); await g.waitForTimeout(300); eq(await g.$('dialog[open]'), null);
-      await g.click('#logout'); await g.click('#dok'); await g.waitForSelector('#lf'); await g.fill('#em', 'hans@x.at'); await g.click('#lf button'); await g.waitForSelector('#mother'); assert.match(await g.innerText('#app'), /Spam/); await g.click('#mother'); await g.waitForSelector('#lf'); eq(await g.inputValue('#em'), 'hans@x.at'); await g.context().close();
+      await g.click('#meb'); await g.click('#meout'); await g.click('#dok'); await g.waitForSelector('#lf'); await g.fill('#em', 'hans@x.at'); await g.click('#lf button'); await g.waitForSelector('#mother'); assert.match(await g.innerText('#app'), /Spam/); await g.click('#mother'); await g.waitForSelector('#lf'); eq(await g.inputValue('#em'), 'hans@x.at'); await g.context().close();
     });
     await t.test('Mehrere Personen: Gruppenwechsel während des Speicherns, Namensfrage nach abgelehnter Einladung', async () => {
       const g = await open('chef', ''), da = () => g.waitForFunction(() => !document.querySelector('dialog[open]')); await go(g, 'strafe'); await g.click('[data-tab=club]'); await g.click('#apm'); await g.fill('#mn', 'Quax\nQuax2\nQuax3'); const mem = (x) => s.db.prepare("SELECT COUNT(*) n FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.club_id = ? AND u.name LIKE 'Quax%'").get(C[x].split('/').pop()).n;
       await g.route('**/people', async (r) => { await new Promise((f) => setTimeout(f, 500)); await r.continue(); }); await g.click('#dok'); await g.evaluate((id) => { document.querySelector('#dlg').close(); const e = document.querySelector('#clubsel'); e.value = id; e.onchange({ target: e }); }, C.kaffee.split('/').pop()); await g.waitForTimeout(2200); eq(mem('kaffee'), 0); eq(mem('strafe'), 1); await g.context().close();
       const m = s.user('uwe'); s.db.prepare("UPDATE users SET name = 'uwe' WHERE id = ?").run(m); await s.api('uwe', 'POST', '/api/join', { code: (await s.api('chef', 'GET', C.kaffee)).d.invite_code }); await s.api('uwe', 'POST', C.kaffee + '/self-claim', { none: true });
       const h = await open('uwe', ''); await h.goto(`${s.url}/?join=${(await s.api('chef', 'GET', C.strafe)).d.invite_code}`); await h.waitForSelector('dialog[open]'); eq(await h.$('#nn'), null); await h.click('#dc'); await h.reload(); await h.waitForSelector('#nn'); await h.context().close();
+    });
+    await t.test('Kopfbereich in Standard: am Handy klein, am Computer wie bisher', async () => {
+      for (const w of [320, 390, 1200]) {
+        const g = await open('chef', '', { w }), klein = w < 480; await go(g, 'dart'); eq(await g.isVisible('#meb'), klein); eq(await g.isVisible('#logout'), !klein); eq(await g.isVisible('.who'), !klein);
+        if (klein) {
+          assert.ok(await g.evaluate(() => document.querySelector('nav.top').getBoundingClientRect().bottom) < 130, 'Kopfbereich zu hoch'); await g.click('[data-tab=club]'); await g.waitForTimeout(200);
+          assert.ok(await g.evaluate(() => { const n = document.querySelector('nav.top').getBoundingClientRect(), a = document.querySelector('nav.top [aria-selected=true]').getBoundingClientRect(); return a.left >= n.left && a.right <= n.right + 1; }), 'gewählter Reiter sichtbar');
+          await g.click('#meb'); await g.click('#meacc'); await g.waitForSelector('#nn'); await g.click('#dc'); await g.click('#meb'); await g.selectOption('#melang', 'en'); await g.waitForFunction(() => /Drinks|Games/.test(document.querySelector('nav.top').textContent) && !document.querySelector('dialog[open]'));
+        }
+        await g.selectOption('#clubsel', C.kaffee.split('/').pop()); await g.waitForFunction((x) => location.pathname.includes(`/g/${x}`), C.kaffee.split('/').pop()); await g.context().close();
+      }
     });
     assert.deepEqual(errors, []);
   } finally { await b.close(); await s.stop(); }
